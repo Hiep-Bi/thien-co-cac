@@ -1,12 +1,21 @@
-import { env, pipeline } from "@huggingface/transformers";
-
-// Ensure browser-only Hugging Face Hub loading with Cache API (zero API key!)
-env.allowLocalModels = false;
-env.useBrowserCache = true;
+const TRANSFORMERS_CDN_URL =
+  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.web.min.js";
 
 export const HF_OPEN_SOURCE_MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
 
 export type LocalLlmStatus = "idle" | "loading" | "ready" | "error";
+
+type TransformersModule = {
+  env: {
+    allowLocalModels: boolean;
+    useBrowserCache: boolean;
+  };
+  pipeline: (
+    task: string,
+    model: string,
+    options?: Record<string, unknown>
+  ) => Promise<unknown>;
+};
 
 type GeneratorFn = (
   messages: Array<{ role: "system" | "user"; content: string }>,
@@ -26,6 +35,14 @@ export async function loadHuggingFaceModel(
   if (generatorInstance) return;
   if (!loadingPromise) {
     loadingPromise = (async () => {
+      const { env, pipeline } = (await import(
+        /* @vite-ignore */ TRANSFORMERS_CDN_URL
+      )) as TransformersModule;
+
+      // Ensure browser-only Hugging Face Hub loading with Cache API (zero API key!)
+      env.allowLocalModels = false;
+      env.useBrowserCache = true;
+
       const hasWebGpu =
         typeof navigator !== "undefined" &&
         "gpu" in navigator &&
