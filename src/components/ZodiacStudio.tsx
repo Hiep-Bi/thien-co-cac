@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Bookmark, Check, AlertCircle } from "lucide-react";
 import { ZODIAC_SIGNS, findZodiacByDate } from "../data/zodiacSigns";
-import { SavedReading, ZodiacReading, ZodiacSign } from "../types/divination";
+import { SavedReading, UserBirthProfile, ZodiacReading, ZodiacSign } from "../types/divination";
 import { ZodiacGlyph } from "./CelestialGlyphs";
 import { synthesizeZodiacReading } from "../ai/esotericEngine";
 
@@ -15,14 +15,29 @@ const PERIOD_LABELS: Record<ZodiacPeriod, string> = {
 };
 
 interface ZodiacStudioProps {
+  profile?: UserBirthProfile;
+  onUpdateProfile?: (patch: Partial<UserBirthProfile>) => void;
   onSaveReading: (reading: SavedReading) => void;
 }
 
-export default function ZodiacStudio({ onSaveReading }: ZodiacStudioProps) {
-  const [selectedSign, setSelectedSign] = useState<ZodiacSign>(ZODIAC_SIGNS[8]); // Nhân Mã (Dec)
+export default function ZodiacStudio({
+  profile,
+  onUpdateProfile,
+  onSaveReading,
+}: ZodiacStudioProps) {
+  const initialSign = (profile?.birthDate && findZodiacByDate(profile.birthDate)) || ZODIAC_SIGNS[8];
+  const [selectedSign, setSelectedSign] = useState<ZodiacSign>(initialSign);
   const [partnerSign, setPartnerSign] = useState<ZodiacSign>(ZODIAC_SIGNS[4]); // Sư Tử
   const [period, setPeriod] = useState<ZodiacPeriod>("daily");
-  const [birthDateLookup, setBirthDateLookup] = useState("");
+  const [birthDateLookup, setBirthDateLookup] = useState(profile?.birthDate || "");
+
+  useEffect(() => {
+    if (profile?.birthDate && profile.birthDate !== birthDateLookup) {
+      setBirthDateLookup(profile.birthDate);
+      const found = findZodiacByDate(profile.birthDate);
+      if (found) setSelectedSign(found);
+    }
+  }, [profile?.birthDate]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +46,7 @@ export default function ZodiacStudio({ onSaveReading }: ZodiacStudioProps) {
 
   const handleDateLookup = (val: string) => {
     setBirthDateLookup(val);
+    onUpdateProfile?.({ birthDate: val });
     const found = findZodiacByDate(val);
     if (found) {
       setSelectedSign(found);
@@ -88,7 +104,7 @@ export default function ZodiacStudio({ onSaveReading }: ZodiacStudioProps) {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-8">
         <div className="space-y-2 max-w-2xl">
           <p className="text-xs uppercase tracking-[0.18em] text-[#C8A25A]">
-            04 · Chiêm Tinh Học 12 Chòm Sao
+            06 · Chiêm Tinh Học 12 Chòm Sao
           </p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-[#F3EFE6]">
             Tử Vi 12 Cung Hoàng Đạo &amp; Độ Hòa Hợp

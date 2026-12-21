@@ -1,4 +1,19 @@
-export type StudioTab = "scan" | "tarot" | "numerology" | "zodiac" | "iching";
+export type StudioTab =
+  | "bazi"
+  | "fortune"
+  | "scan"
+  | "tarot"
+  | "numerology"
+  | "zodiac"
+  | "iching";
+
+export interface UserBirthProfile {
+  fullName: string;
+  birthDate: string; // YYYY-MM-DD
+  birthHour: string; // "00"-"23" or "unknown"
+  birthMinute: string; // "00"-"59"
+  gender: "Nam" | "Nữ";
+}
 
 export interface DetectedFeature {
   id: string;
@@ -193,7 +208,7 @@ export interface IChingReading {
 
 export interface SavedReading {
   id: string;
-  kind: "palm" | "face" | "tarot" | "numerology" | "zodiac" | "iching";
+  kind: "bazi" | "fortune" | "palm" | "face" | "tarot" | "numerology" | "zodiac" | "iching";
   kindLabel: string;
   title: string;
   subtitle: string;

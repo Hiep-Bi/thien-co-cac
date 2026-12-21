@@ -211,7 +211,7 @@ export default function TarotStudio({ onSaveReading }: TarotStudioProps) {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-8">
         <div className="space-y-2 max-w-2xl">
           <p className="text-xs uppercase tracking-[0.18em] text-[#C8A25A]">
-            02 · Tarot Ẩn Chính Giao Hòa Đạo Giáo &amp; Nho Giáo
+            04 · Tarot Ẩn Chính Giao Hòa Đạo Giáo &amp; Nho Giáo
           </p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-[#F3EFE6]">
             Trải Bài Tarot Minh Triết Đông – Tây

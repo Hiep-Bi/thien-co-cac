@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Bookmark, Check, AlertCircle } from "lucide-react";
-import { NumerologyReading, SavedReading } from "../types/divination";
+import { NumerologyReading, SavedReading, UserBirthProfile } from "../types/divination";
 import { calculateNumerology } from "../utils/numerology";
 import { synthesizeNumerologyReading } from "../ai/esotericEngine";
 import numerologyArtImg from "../assets/images/numerology_astrolabe_1797582016500.jpg";
@@ -18,12 +18,37 @@ const BIRTH_CHART_ROWS = [
 ];
 
 interface NumerologyStudioProps {
+  profile?: UserBirthProfile;
+  onUpdateProfile?: (patch: Partial<UserBirthProfile>) => void;
   onSaveReading: (reading: SavedReading) => void;
 }
 
-export default function NumerologyStudio({ onSaveReading }: NumerologyStudioProps) {
-  const [fullName, setFullName] = useState("Nguyễn Minh Khang");
-  const [birthDate, setBirthDate] = useState("1995-08-14");
+export default function NumerologyStudio({
+  profile,
+  onUpdateProfile,
+  onSaveReading,
+}: NumerologyStudioProps) {
+  const [fullName, setFullName] = useState(profile?.fullName || "Nguyễn Minh Anh");
+  const [birthDate, setBirthDate] = useState(profile?.birthDate || "1996-08-15");
+
+  useEffect(() => {
+    if (profile?.fullName && profile.fullName !== fullName) {
+      setFullName(profile.fullName);
+    }
+    if (profile?.birthDate && profile.birthDate !== birthDate) {
+      setBirthDate(profile.birthDate);
+    }
+  }, [profile?.fullName, profile?.birthDate]);
+
+  const handleNameChange = (val: string) => {
+    setFullName(val);
+    onUpdateProfile?.({ fullName: val });
+  };
+
+  const handleDateChange = (val: string) => {
+    setBirthDate(val);
+    onUpdateProfile?.({ birthDate: val });
+  };
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +111,7 @@ export default function NumerologyStudio({ onSaveReading }: NumerologyStudioProp
       {/* Header */}
       <div className="border-b border-white/10 pb-8 space-y-2 max-w-2xl">
         <p className="text-xs uppercase tracking-[0.18em] text-[#C8A25A]">
-          03 · Hệ Thống Thần Số Học Pythagoras
+          05 · Hệ Thống Thần Số Học Pythagoras
         </p>
         <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-[#F3EFE6]">
           Giải Mã Con Số Chủ Đạo &amp; Biểu Đồ Ngày Sinh
@@ -128,7 +153,7 @@ export default function NumerologyStudio({ onSaveReading }: NumerologyStudioProp
                 required
                 value={fullName}
                 onChange={(e) => {
-                  setFullName(e.target.value);
+                  handleNameChange(e.target.value);
                   setReading(null);
                   setSavedNotice(false);
                 }}
@@ -147,7 +172,7 @@ export default function NumerologyStudio({ onSaveReading }: NumerologyStudioProp
                 required
                 value={birthDate}
                 onChange={(e) => {
-                  setBirthDate(e.target.value);
+                  handleDateChange(e.target.value);
                   setReading(null);
                   setSavedNotice(false);
                 }}

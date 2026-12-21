@@ -10,7 +10,7 @@ import {
   Image as ImageIcon,
   X,
 } from "lucide-react";
-import { PalmFaceReading, SavedReading } from "../types/divination";
+import { PalmFaceReading, SavedReading, UserBirthProfile } from "../types/divination";
 import { captureVideoFrame, compressImageToBase64 } from "../utils/imageHelper";
 import {
   calculateBirthYearDestiny,
@@ -42,16 +42,31 @@ function getBirthSeasonElement(dateStr: string): string | null {
 }
 
 interface PalmFaceScannerProps {
+  profile?: UserBirthProfile;
+  onUpdateProfile?: (patch: Partial<UserBirthProfile>) => void;
   onSaveReading: (reading: SavedReading) => void;
 }
 
-export default function PalmFaceScanner({ onSaveReading }: PalmFaceScannerProps) {
+export default function PalmFaceScanner({
+  profile,
+  onUpdateProfile,
+  onSaveReading,
+}: PalmFaceScannerProps) {
   const [mode, setMode] = useState<"palm" | "face">("palm");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageMime, setImageMime] = useState<string>("image/jpeg");
-  const [gender, setGender] = useState<string>("Không xác định");
-  const [birthDate, setBirthDate] = useState<string>("");
+  const [gender, setGender] = useState<string>(profile?.gender || "Không xác định");
+  const [birthDate, setBirthDate] = useState<string>(profile?.birthDate || "");
   const [focusQuestion, setFocusQuestion] = useState<string>("");
+
+  useEffect(() => {
+    if (profile?.birthDate && profile.birthDate !== birthDate) {
+      setBirthDate(profile.birthDate);
+    }
+    if (profile?.gender && profile.gender !== gender) {
+      setGender(profile.gender);
+    }
+  }, [profile?.birthDate, profile?.gender]);
 
   const [cameraActive, setCameraActive] = useState(false);
   const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
@@ -262,7 +277,7 @@ export default function PalmFaceScanner({ onSaveReading }: PalmFaceScannerProps)
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-8">
         <div className="space-y-2 max-w-2xl">
           <p className="text-xs uppercase tracking-[0.18em] text-[#C8A25A]">
-            01 · Thị Giác AI · Ngũ Hành Tương Sinh Tương Khắc &amp; Âm Dương Phong Thủy
+            03 · Thị Giác AI · Ngũ Hành Tương Sinh Tương Khắc &amp; Âm Dương Phong Thủy
           </p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-[#F3EFE6]">
             {mode === "palm"
@@ -586,7 +601,11 @@ export default function PalmFaceScanner({ onSaveReading }: PalmFaceScannerProps)
               <select
                 id="scan-gender"
                 value={gender}
-                onChange={(e) => setGender(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setGender(val);
+                  if (val === "Nam" || val === "Nữ") onUpdateProfile?.({ gender: val });
+                }}
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0E14] border border-white/10 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
               >
                 <option value="Không xác định">Không xác định</option>
@@ -603,7 +622,10 @@ export default function PalmFaceScanner({ onSaveReading }: PalmFaceScannerProps)
                 id="scan-dob"
                 type="date"
                 value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
+                onChange={(e) => {
+                  setBirthDate(e.target.value);
+                  onUpdateProfile?.({ birthDate: e.target.value });
+                }}
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0E14] border border-white/10 text-sm text-[#F3EFE6] font-mono tabular-nums focus:outline-none focus:border-[#C8A25A]"
               />
             </div>

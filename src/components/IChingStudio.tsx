@@ -148,7 +148,7 @@ export default function IChingStudio({ onSaveReading }: IChingStudioProps) {
       {/* Header */}
       <div className="border-b border-white/10 pb-8 space-y-2 max-w-2xl">
         <p className="text-xs uppercase tracking-[0.18em] text-[#C8A25A]">
-          05 · 64 Quẻ Kinh Dịch · Âm Dương &amp; Phong Thủy Ứng Dụng
+          07 · 64 Quẻ Kinh Dịch · Âm Dương &amp; Phong Thủy Ứng Dụng
         </p>
         <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-[#F3EFE6]">
           Gieo Quẻ Lục Hào &amp; Điều Hòa Âm Dương Phong Thủy
