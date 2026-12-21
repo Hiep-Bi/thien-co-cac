@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Shuffle, Bookmark, Check, AlertCircle, RotateCcw } from "lucide-react";
 import { MAJOR_ARCANA } from "../data/tarotDeck";
-import { DrawnTarotCard, SavedReading, TarotCardData, TarotReading } from "../types/divination";
+import { DrawnTarotCard, SavedReading, TarotCardData, TarotReading, UserBirthProfile } from "../types/divination";
 import { calculateBirthYearDestiny } from "../utils/fiveElements";
 import { synthesizeTarotReading } from "../ai/esotericEngine";
 import { TarotArcanaEngraving } from "./CelestialGlyphs";
@@ -70,13 +70,25 @@ function shuffleDeck(deck: TarotCardData[]): TarotCardData[] {
 }
 
 interface TarotStudioProps {
+  profile?: UserBirthProfile;
+  onUpdateProfile?: (patch: Partial<UserBirthProfile>) => void;
   onSaveReading: (reading: SavedReading) => void;
 }
 
-export default function TarotStudio({ onSaveReading }: TarotStudioProps) {
+export default function TarotStudio({
+  profile,
+  onUpdateProfile,
+  onSaveReading,
+}: TarotStudioProps) {
   const [spread, setSpread] = useState<SpreadType>("three");
   const [philosophyLens, setPhilosophyLens] = useState<PhilosophyLens>("balanced");
-  const [birthDate, setBirthDate] = useState<string>("");
+  const [birthDate, setBirthDate] = useState<string>(profile?.birthDate || "");
+
+  useEffect(() => {
+    if (profile?.birthDate && profile.birthDate !== birthDate) {
+      setBirthDate(profile.birthDate);
+    }
+  }, [profile?.birthDate]);
   const [question, setQuestion] = useState<string>("");
   const [deck, setDeck] = useState<TarotCardData[]>(() => shuffleDeck(MAJOR_ARCANA));
   const [drawn, setDrawn] = useState<DrawnTarotCard[]>([]);
@@ -270,7 +282,10 @@ export default function TarotStudio({ onSaveReading }: TarotStudioProps) {
               id="tarot-dob"
               type="date"
               value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
+              onChange={(e) => {
+                setBirthDate(e.target.value);
+                onUpdateProfile?.({ birthDate: e.target.value });
+              }}
               className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0E14] border border-white/10 text-sm text-[#F3EFE6] font-mono tabular-nums focus:outline-none focus:border-[#C8A25A]"
             />
           </div>

@@ -177,7 +177,13 @@ export async function synthesizePalmReading(params: {
   return {
     isValidSubject: true,
     invalidReason: "",
-    title: `Thủ Tướng Hành ${dom} — ${destiny ? `Hợp Mệnh ${destiny.napAm}` : "Bản Đồ Vận Trình & Ngũ Hành"}`,
+    title: `Thủ Tướng Hành ${dom} — ${
+      destiny
+        ? destiny.element === handCycle.overcomeBy || dom === natalCycle.overcomeBy
+          ? `Cân Bằng Với Mệnh ${destiny.napAm}`
+          : `Hợp Mệnh ${destiny.napAm}`
+        : "Bản Đồ Vận Trình & Ngũ Hành"
+    }`,
     archetypeLabel: `Bàn Tay Hành ${dom}`,
     elementalProfile: `${dom} · ${handCycle.generatedBy} sinh ${dom}`,
     summary,
@@ -427,7 +433,7 @@ export async function synthesizeTarotReading(params: {
     primary.reversed ? "Ngược" : "Xuôi"
   }) tới ${last.card.viName} (${last.reversed ? "Ngược" : "Xuôi"}) dưới ${lensSummary}. ${
     destiny ? `Đối chiếu với bản mệnh ${destiny.canChi} (${destiny.napAm}), ` : ""
-  }vấn đề bạn hỏi đang ở điểm chuyển hóa quan trọng: cần nhận diện rõ điều cốt lõi bên trong trước khi hành động dứt khoát ra bên ngoài.`;
+  }Vấn đề bạn hỏi đang ở điểm chuyển hóa quan trọng: cần nhận diện rõ điều cốt lõi bên trong trước khi hành động dứt khoát ra bên ngoài.`;
 
   if (isLocalLlmReady()) {
     const hfNote = await generateHuggingFaceCommentary({

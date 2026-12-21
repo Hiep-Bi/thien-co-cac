@@ -697,7 +697,7 @@ export default function PalmFaceScanner({
             className="w-full py-3 px-6 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-sm font-semibold hover:bg-[#d8b46d] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             {loading
-              ? "Đang Phân Tích Tướng Mệnh & Ngũ Hành..."
+              ? "Đang tải AI nhận diện & phân tích (lần đầu mất ~5–8 giây)..."
               : mode === "palm"
               ? "Quét Chỉ Tay & Luận Ngũ Hành Phong Thủy"
               : "Quét Tướng Mặt & Luận Ngũ Hành Phong Thủy"}

@@ -1,5 +1,17 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Download, Check, AlertCircle, Cookie, Sparkles } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Sparkles,
+  Cookie,
+  Compass,
+  Hand,
+  Layers,
+  Hash,
+  Sun,
+  CircleDot,
+  SlidersHorizontal,
+  ChevronUp,
+  Bookmark,
+} from "lucide-react";
 import { SavedReading, StudioTab, UserBirthProfile } from "./types/divination";
 import BaziStudio from "./components/BaziStudio";
 import DailyFortuneStudio from "./components/DailyFortuneStudio";
@@ -9,14 +21,10 @@ import NumerologyStudio from "./components/NumerologyStudio";
 import ZodiacStudio from "./components/ZodiacStudio";
 import IChingStudio from "./components/IChingStudio";
 import ArchiveDrawer from "./components/ArchiveDrawer";
-import { calculateBaziChart } from "./utils/bazi";
+import AiAdvisorDrawer from "./components/AiAdvisorDrawer";
+import { calculateBaziChart, HOUR_BRANCH_OPTIONS } from "./utils/bazi";
+import { calculateNumerology } from "./utils/numerology";
 import { findZodiacByDate } from "./data/zodiacSigns";
-import {
-  HF_OPEN_SOURCE_MODEL_ID,
-  loadHuggingFaceModel,
-  LocalLlmStatus,
-} from "./ai/hfLocalLlm";
-import heroAltarImg from "./assets/images/hero_celestial_altar_1797582013669.jpg";
 
 const STORAGE_KEY = "thien_co_cac_readings_v1";
 const PROFILE_STORAGE_KEY = "thien_co_cac_profile_v1";
@@ -29,72 +37,27 @@ const DEFAULT_PROFILE: UserBirthProfile = {
   gender: "Nữ",
 };
 
-const NAV_ITEMS: Array<{
+const NAV_TABS: Array<{
   id: StudioTab;
   label: string;
-  shortDesc: string;
-  num: string;
-  badge?: string;
+  hint: string;
+  icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {
-    id: "bazi",
-    label: "Bát Tự",
-    shortDesc:
-      "Nhập ngày tháng năm & giờ sinh để lập Tứ Trụ, Can Chi, Nhật Chủ, Ngũ Hành, Dụng Thần và Tiền – Trung – Hậu vận.",
-    num: "01",
-    badge: "Mới",
-  },
-  {
-    id: "fortune",
-    label: "Bóc Bánh Mở Vận",
-    shortDesc:
-      "Mở quẻ vui theo thứ trong tuần, bốc thăm 5 nhóm mở vận và khắc chữ lên bánh quy / thẻ kẹp tải ảnh PNG.",
-    num: "02",
-    badge: "Vui",
-  },
-  {
-    id: "scan",
-    label: "Chỉ Tay & Tướng Mặt",
-    shortDesc:
-      "Quét 21 điểm bàn tay và 478 điểm khuôn mặt bằng MediaPipe ngay trên trình duyệt, luận Ngũ Hành & Phong Thủy.",
-    num: "03",
-  },
-  {
-    id: "tarot",
-    label: "Tarot",
-    shortDesc:
-      "Trải 22 lá Ẩn Chính kết hợp minh triết Đạo Giáo (Vô Vi) và Nho Giáo (Trung Dung – Tu Thân).",
-    num: "04",
-  },
-  {
-    id: "numerology",
-    label: "Thần Số Học",
-    shortDesc:
-      "Lập Con Số Chủ Đạo, Biểu Đồ Ngày Sinh 3×3, hướng sự nghiệp và lộ trình 5 năm 2026–2030.",
-    num: "05",
-  },
-  {
-    id: "zodiac",
-    label: "Hoàng Đạo",
-    shortDesc:
-      "Dự báo 12 cung hoàng đạo theo ngày, tuần, tháng và luận độ hòa hợp hai chòm sao.",
-    num: "06",
-  },
-  {
-    id: "iching",
-    label: "Gieo Quẻ",
-    shortDesc:
-      "Gieo 3 đồng xu cổ lập 64 quẻ Kinh Dịch, phân tích thế Âm Dương và điều hòa Phong Thủy.",
-    num: "07",
-  },
+  { id: "bazi", label: "Bát Tự", hint: "Tứ Trụ · Nhật Chủ · Tam Vận", icon: Compass },
+  { id: "fortune", label: "Bóc Bánh Mở Vận", hint: "Quẻ vui theo ngày", icon: Cookie },
+  { id: "scan", label: "Chỉ Tay & Tướng", hint: "Quét ảnh AI", icon: Hand },
+  { id: "tarot", label: "Tarot", hint: "Trải bài Đạo – Nho", icon: Layers },
+  { id: "numerology", label: "Thần Số Học", hint: "Số Chủ Đạo & 3×3", icon: Hash },
+  { id: "zodiac", label: "Hoàng Đạo", hint: "12 Cung sao", icon: Sun },
+  { id: "iching", label: "Gieo Quẻ", hint: "64 Quẻ Kinh Dịch", icon: CircleDot },
 ];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<StudioTab>("bazi");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [hfStatus, setHfStatus] = useState<LocalLlmStatus>("idle");
-  const [hfProgress, setHfProgress] = useState<number>(0);
-  const [hfError, setHfError] = useState<string | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState<string | null>(null);
+  const [profileEditorOpen, setProfileEditorOpen] = useState(false);
 
   const [profile, setProfile] = useState<UserBirthProfile>(() => {
     try {
@@ -118,13 +81,11 @@ export default function App() {
     }
   });
 
-  const studioRef = useRef<HTMLDivElement | null>(null);
-
   useEffect(() => {
     try {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
     } catch {
-      // Ignore quota errors
+      // ignore
     }
   }, [profile]);
 
@@ -132,59 +93,32 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(savedReadings));
     } catch {
-      // Ignore quota errors
+      // ignore
     }
   }, [savedReadings]);
 
-  const liveBaziBadge = useMemo(() => {
-    const chart = calculateBaziChart({
+  const liveSummary = useMemo(() => {
+    const bazi = calculateBaziChart({
       birthDate: profile.birthDate,
       birthHour: profile.birthHour,
       birthMinute: profile.birthMinute,
       gender: profile.gender,
     });
     const zodiac = profile.birthDate ? findZodiacByDate(profile.birthDate) : null;
-    if (!chart) return null;
-    return {
-      canChiYear: chart.pillars.year.canChi,
-      napAm: chart.napAmYear.name,
-      dayMaster: `${chart.dayMaster.stem.name} ${chart.dayMaster.stem.element}`,
-      strength: chart.dayMaster.strengthStatus,
-      dungThan: chart.usefulGod.dungThan,
-      zodiacName: zodiac?.viName,
-    };
+    const num =
+      profile.fullName.trim() && profile.birthDate
+        ? calculateNumerology(profile.fullName, profile.birthDate, 2026)
+        : null;
+    return { bazi, zodiac, num };
   }, [profile]);
 
   const handleUpdateProfile = (patch: Partial<UserBirthProfile>) => {
     setProfile((prev) => ({ ...prev, ...patch }));
   };
 
-  const navigateToStudio = (tab: StudioTab) => {
-    setActiveTab(tab);
-    requestAnimationFrame(() => {
-      studioRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  };
-
-  const handleLoadHfModel = async () => {
-    if (hfStatus === "loading" || hfStatus === "ready") return;
-    setHfStatus("loading");
-    setHfError(null);
-    setHfProgress(5);
-    try {
-      await loadHuggingFaceModel((pct) => {
-        setHfProgress(pct);
-      });
-      setHfStatus("ready");
-      setHfProgress(100);
-    } catch (err) {
-      setHfStatus("error");
-      setHfError(
-        err instanceof Error
-          ? err.message
-          : "Không thể tải mô hình Hugging Face trên thiết bị này. Bạn vẫn có thể sử dụng đầy đủ tính năng luận giải cục bộ."
-      );
-    }
+  const handleOpenAi = (prompt?: string) => {
+    setAiPrompt(prompt ? `${prompt}` : null);
+    setAiOpen(true);
   };
 
   const handleSaveReading = (reading: SavedReading) => {
@@ -199,371 +133,313 @@ export default function App() {
     setSavedReadings([]);
   };
 
+  const handleSwitchTab = (tab: StudioTab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div id="top" className="min-h-screen bg-[#0B0E14] text-[#F3EFE6] flex flex-col">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-40 bg-[#0B0E14]/92 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
-          <a
-            href="#top"
-            className="font-serif text-xl font-semibold tracking-tight text-[#F3EFE6] whitespace-nowrap shrink-0"
+      {/* Clean Single Top Header */}
+      <header className="sticky top-0 z-40 bg-[#0B0E14]/95 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => handleSwitchTab("bazi")}
+            className="flex items-center gap-2.5 text-left cursor-pointer"
           >
-            Thiên Cơ Các
-          </a>
+            <span className="w-8 h-8 rounded-lg bg-[#C8A25A]/15 border border-[#C8A25A]/45 flex items-center justify-center text-[#C8A25A] font-serif font-bold text-sm">
+              天
+            </span>
+            <div className="leading-tight">
+              <span className="font-serif text-lg font-semibold tracking-tight text-[#F3EFE6] block">
+                Thiên Cơ Các
+              </span>
+              <span className="text-[11px] text-[#A9B2C2] hidden sm:block">
+                Bát Tự · Bóc Bánh Mở Vận · Trợ Lý AI
+              </span>
+            </div>
+          </button>
 
-          <nav
-            className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#A9B2C2]"
-            aria-label="Điều hướng bộ môn huyền học"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigateToStudio(item.id)}
-                  className={`py-1 border-b transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
-                    isActive
-                      ? "text-[#F3EFE6] border-[#C8A25A]"
-                      : "border-transparent hover:text-[#F3EFE6] hover:border-white/30"
-                  }`}
-                >
-                  {item.label}
-                  {item.badge && (
-                    <span className="px-1.5 py-0.5 rounded bg-[#C8A25A]/20 text-[#C8A25A] text-[10px] font-semibold">
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => navigateToStudio("fortune")}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#181D2B] border border-[#C8A25A]/40 text-[#C8A25A] text-xs font-semibold hover:bg-[#C8A25A]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => handleOpenAi()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Cookie className="w-3.5 h-3.5" />
-              Bóc Bánh Hôm Nay
+              <Sparkles className="w-3.5 h-3.5" />
+              Hỏi AI Ngay
             </button>
 
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="px-4 py-2 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#151A26] border border-white/12 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors whitespace-nowrap cursor-pointer tabular-nums"
             >
-              {savedReadings.length > 0 ? `Hồ Sơ Lưu (${savedReadings.length})` : "Hồ Sơ Lưu"}
+              <Bookmark className="w-3.5 h-3.5 text-[#C8A25A]" />
+              {savedReadings.length > 0 ? `Đã lưu (${savedReadings.length})` : "Đã lưu"}
             </button>
           </div>
         </div>
-      </header>
 
-      <main className="flex-1">
-        {/* Editorial Hero Section */}
-        <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-14 lg:pt-14 lg:pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            {/* Left Editorial Lead */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-8 py-2">
-              <div className="space-y-6">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#C8A25A]">
-                  Bát Tự Tứ Trụ · Bóc Bánh Mở Vận · Ngũ Hành Âm Dương · AI Cục Bộ
-                </p>
-
-                <h1 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-serif font-semibold text-[#F3EFE6] leading-[1.12]">
-                  Khám Phá Bản Đồ Vận Mệnh &amp; Mở Quẻ Vui Mỗi Ngày
-                </h1>
-
-                <p className="text-base text-[#A9B2C2] leading-[1.75] max-w-xl">
-                  Nhập ngày giờ sinh một lần để tự động lập <strong className="text-[#F3EFE6]">Bát Tự (Can Chi, Nhật Chủ, Mệnh Nạp Âm, Dụng Thần &amp; Tiền – Trung – Hậu vận)</strong>, đồng bộ sang Thần Số Học, Hoàng Đạo, Chỉ Tay – Tướng Mặt, Tarot Đạo–Nho, Kinh Dịch — và nhớ ghé <strong className="text-[#F3EFE6]">Bóc Bánh Mở Vận</strong> mỗi sáng cho tâm khai sáng, vận lành tự kéo tới!
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => navigateToStudio("bazi")}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-sm font-semibold hover:bg-[#d8b46d] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Lập Lá Số Bát Tự
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigateToStudio("fortune")}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#181D2B] border border-[#C8A25A]/50 text-[#F3EFE6] text-sm font-semibold hover:border-[#C8A25A] hover:text-[#C8A25A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Cookie className="w-4 h-4 text-[#C8A25A]" />
-                    Bóc Bánh Mở Vận
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigateToStudio("scan")}
-                    className="text-sm font-medium text-[#A9B2C2] hover:text-[#C8A25A] underline decoration-white/25 underline-offset-8 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Quét Chỉ Tay &amp; Tướng Mặt
-                  </button>
-                </div>
-              </div>
-
-              <div className="pt-6 border-t border-white/10 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#A9B2C2]">
-                <span>Tứ Trụ &amp; Nhật Chủ theo Giờ Sinh</span>
-                <span aria-hidden="true">·</span>
-                <span>Bóc Bánh &amp; In Tem Quẻ PNG</span>
-                <span aria-hidden="true">·</span>
-                <span>MediaPipe 21 &amp; 478 Landmarks</span>
-                <span aria-hidden="true">·</span>
-                <span>100% Miễn Phí Trên Trình Duyệt</span>
-              </div>
-            </div>
-
-            {/* Right Museum Exhibition Photograph */}
-            <figure className="lg:col-span-6 flex flex-col">
-              <div className="relative flex-1 min-h-[280px] rounded-xl overflow-hidden border border-white/10 bg-[#131722]">
-                <img
-                  src={heroAltarImg}
-                  alt="Thiên cầu nghi bằng đồng cổ, bản đồ sao và các lá bài Tarot mạ vàng trên bàn đá đen"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <figcaption className="text-xs font-serif italic text-[#A9B2C2] mt-3">
-                Hình 01 — Thiên cầu nghi cổ, tập bản đồ chiêm tinh và các lá bài Ẩn Chính tại bàn
-                luận giải Thiên Cơ Các.
-              </figcaption>
-            </figure>
-          </div>
-
-          {/* Full-Width 7-Discipline Curatorial Index Strip Below Hero */}
-          <div className="mt-12 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-5">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeTab === item.id;
+        {/* Single Unified Navigation Strip — The ONLY tab menu on the entire page */}
+        <div className="border-t border-white/8 bg-[#0E121B]">
+          <div
+            className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto py-2"
+            role="tablist"
+            aria-label="Chọn bộ môn"
+          >
+            {NAV_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
               return (
                 <button
-                  key={item.id}
+                  key={tab.id}
+                  id={`tab-${tab.id}`}
                   type="button"
-                  onClick={() => navigateToStudio(item.id)}
-                  className={`text-left group space-y-2 pb-4 border-b transition-colors cursor-pointer ${
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`panel-${tab.id}`}
+                  onClick={() => handleSwitchTab(tab.id)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     isActive
-                      ? "border-[#C8A25A]"
-                      : "border-white/10 hover:border-white/30"
+                      ? "bg-[#C8A25A] text-[#0B0E14] font-semibold shadow-sm"
+                      : "text-[#A9B2C2] hover:text-[#F3EFE6] hover:bg-white/5"
                   }`}
                 >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-mono text-xs text-[#C8A25A] tabular-nums inline-flex items-center gap-1.5">
-                      {item.num}
-                      {item.badge && (
-                        <span className="px-1.5 py-0.5 rounded bg-[#C8A25A]/20 text-[9px] font-sans font-semibold uppercase">
-                          {item.badge}
-                        </span>
-                      )}
-                    </span>
-                    <span
-                      className={`text-xs transition-colors ${
-                        isActive ? "text-[#C8A25A]" : "text-[#A9B2C2] group-hover:text-[#F3EFE6]"
-                      }`}
-                    >
-                      {isActive ? "Đang mở" : "Mở phòng"}
-                    </span>
-                  </div>
-                  <h2 className="text-base font-serif font-semibold text-[#F3EFE6] group-hover:text-[#C8A25A] transition-colors">
-                    {item.label}
-                  </h2>
-                  <p className="text-xs text-[#A9B2C2] leading-relaxed">{item.shortDesc}</p>
+                  <Icon className="w-3.5 h-3.5" />
+                  {tab.label}
                 </button>
               );
             })}
           </div>
-        </section>
+        </div>
+      </header>
 
-        {/* Active Divination Studio Workspace */}
-        <div
-          ref={studioRef}
-          id="studio"
-          className="scroll-mt-20 border-t border-white/10 bg-[#0D1119]"
-        >
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 lg:py-16 space-y-8">
-            {/* Live Synced Profile Summary Ribbon */}
-            {liveBaziBadge && (
-              <div className="px-4 py-3 rounded-xl bg-[#131722] border border-[#C8A25A]/25 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#A9B2C2]">
-                  <span className="inline-flex items-center gap-1.5 text-[#C8A25A] font-semibold">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Hồ Sơ Đang Đồng Bộ:
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        {/* Compact Synced Birth Profile Bar (1 place to edit for all 7 modules) */}
+        <section className="rounded-2xl bg-[#131722] border border-white/10 p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-[#F3EFE6]">
+                  {profile.fullName || "Chưa nhập họ tên"}
+                </span>
+                <span className="text-[#A9B2C2] font-mono tabular-nums">
+                  {liveSummary.bazi
+                    ? `${liveSummary.bazi.inputSummary.solarDate} · ${liveSummary.bazi.inputSummary.timeLabel} · ${profile.gender}`
+                    : profile.birthDate}
+                </span>
+              </div>
+
+              {liveSummary.bazi && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#F3EFE6]">
+                    Mệnh: <strong className="text-[#C8A25A]">{liveSummary.bazi.napAmYear.name}</strong>
                   </span>
-                  <span className="text-[#F3EFE6] font-medium">
-                    {profile.fullName || "Chưa nhập tên"}
+                  <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#F3EFE6]">
+                    Nhật Chủ:{" "}
+                    <strong className="text-[#C8A25A]">
+                      {liveSummary.bazi.dayMaster.stem.name} {liveSummary.bazi.dayMaster.stem.element}
+                    </strong>{" "}
+                    ({liveSummary.bazi.dayMaster.strengthStatus})
                   </span>
-                  <span>·</span>
-                  <span>
-                    Bản Mệnh: <strong className="text-[#F3EFE6]">{liveBaziBadge.napAm}</strong> ({liveBaziBadge.canChiYear})
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-400/25 text-emerald-300">
+                    Dụng Thần: <strong>{liveSummary.bazi.usefulGod.dungThan}</strong>
                   </span>
-                  <span>·</span>
-                  <span>
-                    Nhật Chủ: <strong className="text-[#C8A25A]">{liveBaziBadge.dayMaster}</strong> ({liveBaziBadge.strength})
-                  </span>
-                  <span>·</span>
-                  <span>
-                    Dụng Thần: <strong className="text-emerald-300">{liveBaziBadge.dungThan}</strong>
-                  </span>
-                  {liveBaziBadge.zodiacName && (
-                    <>
-                      <span>·</span>
-                      <span>Cung: {liveBaziBadge.zodiacName}</span>
-                    </>
+                  {liveSummary.num && (
+                    <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#A9B2C2]">
+                      Số Chủ Đạo: <strong className="text-[#F3EFE6]">{liveSummary.num.lifePath}</strong>
+                    </span>
+                  )}
+                  {liveSummary.zodiac && (
+                    <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#A9B2C2]">
+                      Cung: <strong className="text-[#F3EFE6]">{liveSummary.zodiac.viName}</strong>
+                    </span>
                   )}
                 </div>
-
-                {activeTab !== "bazi" && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("bazi")}
-                    className="text-[#C8A25A] hover:underline font-medium whitespace-nowrap cursor-pointer"
-                  >
-                    Đổi ngày giờ sinh / Xem Bát Tự →
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Open-Source Hugging Face In-Browser LLM Activation Bar */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
-              <div className="space-y-1">
-                <p className="text-xs text-[#C8A25A]">
-                  Công Nghệ Mã Nguồn Mở Cục Bộ · Không Dùng API Key Cá Nhân
-                </p>
-                <p className="text-sm text-[#A9B2C2]">
-                  Hệ lập lá số Bát Tự, MediaPipe Vision &amp; tri thức Ngũ Hành đang hoạt động sẵn.
-                  Bạn có thể bật thêm mô hình ngôn ngữ Hugging Face{" "}
-                  <span className="font-mono text-xs text-[#F3EFE6]">
-                    {HF_OPEN_SOURCE_MODEL_ID}
-                  </span>{" "}
-                  chạy trực tiếp trên trình duyệt (miễn phí 100%).
-                </p>
-                {hfError && (
-                  <p className="inline-flex items-center gap-1.5 text-xs text-amber-300 pt-1">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    {hfError}
-                  </p>
-                )}
-              </div>
-
-              <div className="shrink-0">
-                {hfStatus === "ready" ? (
-                  <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#C8A25A]/50 text-xs font-medium text-[#C8A25A] whitespace-nowrap">
-                    <Check className="w-4 h-4" />
-                    AI Qwen 2.5 (Hugging Face) Đã Sẵn Sàng
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={hfStatus === "loading"}
-                    onClick={handleLoadHfModel}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#181D2B] border border-white/15 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] disabled:opacity-70 transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
-                  >
-                    <Download className="w-3.5 h-3.5 text-[#C8A25A]" />
-                    {hfStatus === "loading"
-                      ? `Đang tải Qwen 2.5 từ Hugging Face (${hfProgress}%)...`
-                      : "Kích Hoạt AI Qwen 2.5 (Hugging Face)"}
-                  </button>
-                )}
-              </div>
+              )}
             </div>
 
-            {/* Quick Studio Switcher Tabs (always visible for effortless switching) */}
-            <div
-              className="flex items-center gap-2 overflow-x-auto pb-2"
-              role="tablist"
-              aria-label="Chuyển đổi bộ môn"
+            <button
+              type="button"
+              onClick={() => setProfileEditorOpen((v) => !v)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1A2030] border border-[#C8A25A]/40 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors shrink-0 cursor-pointer"
             >
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                      isActive
-                        ? "bg-[#C8A25A] text-[#0B0E14] font-semibold"
-                        : "bg-[#131722] text-[#A9B2C2] border border-white/10 hover:text-[#F3EFE6] hover:border-white/25"
-                    }`}
-                  >
-                    {item.num}. {item.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {activeTab === "bazi" && (
-              <BaziStudio
-                profile={profile}
-                onUpdateProfile={handleUpdateProfile}
-                onSaveReading={handleSaveReading}
-                onNavigateStudio={navigateToStudio}
-              />
-            )}
-            {activeTab === "fortune" && (
-              <DailyFortuneStudio profile={profile} onSaveReading={handleSaveReading} />
-            )}
-            {activeTab === "scan" && (
-              <PalmFaceScanner
-                profile={profile}
-                onUpdateProfile={handleUpdateProfile}
-                onSaveReading={handleSaveReading}
-              />
-            )}
-            {activeTab === "tarot" && <TarotStudio onSaveReading={handleSaveReading} />}
-            {activeTab === "numerology" && (
-              <NumerologyStudio
-                profile={profile}
-                onUpdateProfile={handleUpdateProfile}
-                onSaveReading={handleSaveReading}
-              />
-            )}
-            {activeTab === "zodiac" && (
-              <ZodiacStudio
-                profile={profile}
-                onUpdateProfile={handleUpdateProfile}
-                onSaveReading={handleSaveReading}
-              />
-            )}
-            {activeTab === "iching" && <IChingStudio onSaveReading={handleSaveReading} />}
+              {profileEditorOpen ? (
+                <>
+                  <ChevronUp className="w-3.5 h-3.5 text-[#C8A25A]" />
+                  Thu gọn
+                </>
+              ) : (
+                <>
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#C8A25A]" />
+                  Nhập ngày giờ sinh của bạn
+                </>
+              )}
+            </button>
           </div>
+
+          {profileEditorOpen && (
+            <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+              <label className="lg:col-span-3 space-y-1">
+                <span className="text-[11px] text-[#A9B2C2]">Họ và tên</span>
+                <input
+                  type="text"
+                  value={profile.fullName}
+                  onChange={(e) => handleUpdateProfile({ fullName: e.target.value })}
+                  placeholder="VD: Nguyễn Minh Anh"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
+                />
+              </label>
+
+              <label className="lg:col-span-3 space-y-1">
+                <span className="text-[11px] text-[#A9B2C2]">Ngày sinh (Dương lịch)</span>
+                <input
+                  type="date"
+                  value={profile.birthDate}
+                  onChange={(e) => handleUpdateProfile({ birthDate: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A] tabular-nums"
+                />
+              </label>
+
+              <label className="lg:col-span-3 space-y-1">
+                <span className="text-[11px] text-[#A9B2C2]">Giờ sinh (để tính đúng Bát Tự)</span>
+                <select
+                  value={profile.birthHour}
+                  onChange={(e) => handleUpdateProfile({ birthHour: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
+                >
+                  <option value="unknown">Chưa rõ giờ sinh</option>
+                  {HOUR_BRANCH_OPTIONS.map((opt) => (
+                    <option key={opt.branchIndex} value={opt.hourValue}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="lg:col-span-1 space-y-1">
+                <span className="text-[11px] text-[#A9B2C2]">Phút</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={59}
+                  disabled={profile.birthHour === "unknown"}
+                  value={profile.birthMinute}
+                  onChange={(e) =>
+                    handleUpdateProfile({
+                      birthMinute: String(
+                        Math.max(0, Math.min(59, Number(e.target.value) || 0))
+                      ).padStart(2, "0"),
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] disabled:opacity-40 focus:outline-none focus:border-[#C8A25A] tabular-nums"
+                />
+              </label>
+
+              <div className="lg:col-span-2 space-y-1">
+                <span className="text-[11px] text-[#A9B2C2] block">Giới tính</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(["Nữ", "Nam"] as const).map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => handleUpdateProfile({ gender: g })}
+                      className={`py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                        profile.gender === g
+                          ? "bg-[#C8A25A] text-[#0B0E14] border-[#C8A25A]"
+                          : "bg-[#0B0E14] text-[#A9B2C2] border-white/15 hover:text-[#F3EFE6]"
+                      }`}
+                    >
+                      {g}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Active Studio Panel */}
+        <div
+          id={`panel-${activeTab}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${activeTab}`}
+        >
+          {activeTab === "bazi" && (
+            <BaziStudio
+              profile={profile}
+              onUpdateProfile={handleUpdateProfile}
+              onSaveReading={handleSaveReading}
+              onNavigateStudio={handleSwitchTab}
+              onAskAi={handleOpenAi}
+            />
+          )}
+          {activeTab === "fortune" && (
+            <DailyFortuneStudio
+              profile={profile}
+              onSaveReading={handleSaveReading}
+              onAskAi={handleOpenAi}
+            />
+          )}
+          {activeTab === "scan" && (
+            <PalmFaceScanner
+              profile={profile}
+              onUpdateProfile={handleUpdateProfile}
+              onSaveReading={handleSaveReading}
+            />
+          )}
+          {activeTab === "tarot" && (
+            <TarotStudio
+              profile={profile}
+              onUpdateProfile={handleUpdateProfile}
+              onSaveReading={handleSaveReading}
+            />
+          )}
+          {activeTab === "numerology" && (
+            <NumerologyStudio
+              profile={profile}
+              onUpdateProfile={handleUpdateProfile}
+              onSaveReading={handleSaveReading}
+            />
+          )}
+          {activeTab === "zodiac" && (
+            <ZodiacStudio
+              profile={profile}
+              onUpdateProfile={handleUpdateProfile}
+              onSaveReading={handleSaveReading}
+            />
+          )}
+          {activeTab === "iching" && (
+            <IChingStudio
+              profile={profile}
+              onUpdateProfile={handleUpdateProfile}
+              onSaveReading={handleSaveReading}
+            />
+          )}
         </div>
       </main>
 
-      {/* Quiet Archival Footer */}
-      <footer className="border-t border-white/10 bg-[#0B0E14]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6 text-xs text-[#A9B2C2]">
-          <div className="space-y-1.5 max-w-xl">
-            <p className="font-serif text-sm text-[#F3EFE6]">Thiên Cơ Các</p>
-            <p className="leading-relaxed">
-              Vận hành 100% cục bộ trên trình duyệt bằng hệ tính Bát Tự Tứ Trụ, MediaPipe Vision và
-              Hugging Face Transformers.js — ảnh và ngày giờ sinh của bạn không bao giờ bị gửi lên
-              máy chủ bên thứ ba. Nội dung mang tính chiêm nghiệm văn hóa và truyền năng lượng tích
-              cực mỗi ngày.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 shrink-0">
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigateToStudio(item.id)}
-                className="hover:text-[#F3EFE6] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+      {/* Minimal Quiet Footer */}
+      <footer className="border-t border-white/8 bg-[#0B0E14]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#A9B2C2]">
+          <p>
+            <strong className="font-serif text-[#F3EFE6]">Thiên Cơ Các</strong> — Dữ liệu ngày sinh
+            và ảnh của bạn được xử lý cục bộ ngay trên trình duyệt, không lưu lên máy chủ.
+          </p>
+          <p className="text-[11px] text-[#A9B2C2]/75">
+            Nội dung mang tính chiêm nghiệm &amp; truyền năng lượng tích cực mỗi ngày.
+          </p>
         </div>
       </footer>
+
+      <AiAdvisorDrawer
+        open={aiOpen}
+        profile={profile}
+        initialPrompt={aiPrompt}
+        onClose={() => setAiOpen(false)}
+      />
 
       <ArchiveDrawer
         open={drawerOpen}

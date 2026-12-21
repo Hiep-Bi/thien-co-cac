@@ -1,5 +1,4 @@
-const TRANSFORMERS_CDN_URL =
-  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.web.min.js";
+const TRANSFORMERS_ESM_URL = "https://esm.sh/@huggingface/transformers@3.5.1";
 
 export const HF_OPEN_SOURCE_MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
 
@@ -35,20 +34,19 @@ export async function loadHuggingFaceModel(
   if (generatorInstance) return;
   if (!loadingPromise) {
     loadingPromise = (async () => {
-      const { env, pipeline } = (await import(
-        /* @vite-ignore */ TRANSFORMERS_CDN_URL
+      const mod = (await import(
+        /* @vite-ignore */ TRANSFORMERS_ESM_URL
       )) as TransformersModule;
 
-      // Ensure browser-only Hugging Face Hub loading with Cache API (zero API key!)
-      env.allowLocalModels = false;
-      env.useBrowserCache = true;
+      mod.env.allowLocalModels = false;
+      mod.env.useBrowserCache = true;
 
       const hasWebGpu =
         typeof navigator !== "undefined" &&
         "gpu" in navigator &&
         Boolean((navigator as Navigator & { gpu?: unknown }).gpu);
 
-      const created = await pipeline("text-generation", HF_OPEN_SOURCE_MODEL_ID, {
+      const created = await mod.pipeline("text-generation", HF_OPEN_SOURCE_MODEL_ID, {
         dtype: "q4",
         device: hasWebGpu ? "webgpu" : "wasm",
         progress_callback: (info: { status?: string; progress?: number; file?: string }) => {
@@ -80,17 +78,17 @@ export async function generateHuggingFaceCommentary(params: {
         {
           role: "system",
           content:
-            "Bạn là cố vấn huyền học Đông Phương tại Thiên Cơ Các. Hãy viết đúng 2-3 câu lời khuyên tiếng Việt trang nhã, sâu sắc, tích cực và thực tế.",
+            "Bạn là cố vấn huyền học Đông Phương tại Thiên Cơ Các. Hãy viết 2-3 câu lời khuyên tiếng Việt dễ hiểu, sâu sắc, tích cực và thực tế.",
         },
         {
           role: "user",
-          content: `Chủ đề: ${params.topic}\nDữ liệu đã phân tích: ${params.contextSummary}\n${
-            params.userQuestion ? `Câu hỏi của người xem: ${params.userQuestion}\n` : ""
-          }Hãy viết 2-3 câu lời khuyên trọng tâm bằng tiếng Việt.`,
+          content: `Chủ đề: ${params.topic}\nDữ liệu: ${params.contextSummary}\n${
+            params.userQuestion ? `Câu hỏi: ${params.userQuestion}\n` : ""
+          }Hãy trả lời ngắn gọn, dễ hiểu bằng tiếng Việt.`,
         },
       ],
       {
-        max_new_tokens: 140,
+        max_new_tokens: 150,
         do_sample: true,
         temperature: 0.7,
         top_p: 0.9,

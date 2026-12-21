@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { RotateCcw, Bookmark, Check, AlertCircle } from "lucide-react";
 import { lookupHexagram } from "../data/ichingHexagrams";
-import { HexagramLine, IChingReading, SavedReading } from "../types/divination";
+import { HexagramLine, IChingReading, SavedReading, UserBirthProfile } from "../types/divination";
 import { calculateBirthYearDestiny } from "../utils/fiveElements";
 import { synthesizeIChingReading } from "../ai/esotericEngine";
 
@@ -30,14 +30,29 @@ function tossThreeCoins(lineNumber: number): HexagramLine {
 }
 
 interface IChingStudioProps {
+  profile?: UserBirthProfile;
+  onUpdateProfile?: (patch: Partial<UserBirthProfile>) => void;
   onSaveReading: (reading: SavedReading) => void;
 }
 
-export default function IChingStudio({ onSaveReading }: IChingStudioProps) {
+export default function IChingStudio({
+  profile,
+  onUpdateProfile,
+  onSaveReading,
+}: IChingStudioProps) {
   const [question, setQuestion] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0]);
-  const [birthDate, setBirthDate] = useState("");
-  const [gender, setGender] = useState("Không xác định");
+  const [birthDate, setBirthDate] = useState(profile?.birthDate || "");
+  const [gender, setGender] = useState<string>(profile?.gender || "Không xác định");
+
+  useEffect(() => {
+    if (profile?.birthDate && profile.birthDate !== birthDate) {
+      setBirthDate(profile.birthDate);
+    }
+    if (profile?.gender && profile.gender !== gender) {
+      setGender(profile.gender);
+    }
+  }, [profile?.birthDate, profile?.gender]);
   const [lines, setLines] = useState<HexagramLine[]>([]);
   const [tossing, setTossing] = useState(false);
 
@@ -186,7 +201,10 @@ export default function IChingStudio({ onSaveReading }: IChingStudioProps) {
                 id="iching-dob"
                 type="date"
                 value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
+                onChange={(e) => {
+                  setBirthDate(e.target.value);
+                  onUpdateProfile?.({ birthDate: e.target.value });
+                }}
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0E14] border border-white/10 text-sm text-[#F3EFE6] font-mono tabular-nums focus:outline-none focus:border-[#C8A25A]"
               />
             </div>
@@ -198,7 +216,11 @@ export default function IChingStudio({ onSaveReading }: IChingStudioProps) {
               <select
                 id="iching-gender"
                 value={gender}
-                onChange={(e) => setGender(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setGender(val);
+                  if (val === "Nam" || val === "Nữ") onUpdateProfile?.({ gender: val });
+                }}
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0E14] border border-white/10 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
               >
                 <option value="Không xác định">Không xác định</option>
@@ -249,8 +271,8 @@ export default function IChingStudio({ onSaveReading }: IChingStudioProps) {
                       tossing ? "scale-90 opacity-60 rotate-180" : "scale-100"
                     }`}
                   >
-                    <div className="w-5 h-5 border border-[#C8A25A]/60 flex items-center justify-center text-[10px] font-mono text-[#C8A25A]">
-                      {isYangCoin ? "D" : "Â"}
+                    <div className="w-6 h-6 border border-[#C8A25A]/70 flex items-center justify-center text-xs font-mono font-semibold text-[#C8A25A] leading-none">
+                      {lastLine ? (isYangCoin ? "3" : "2") : "•"}
                     </div>
                     <span className="text-[10px] text-[#A9B2C2] mt-1">
                       {lastLine ? (isYangCoin ? "Dương · 3" : "Âm · 2") : "Xu Cổ"}
