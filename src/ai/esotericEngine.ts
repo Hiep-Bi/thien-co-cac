@@ -100,6 +100,95 @@ function buildFiveElementYearForecast(
   });
 }
 
+const PALM_DOMAINS_BY_ELEMENT: Record<
+  ElementName,
+  {
+    career: string;
+    love: string;
+    vitality: string;
+    heartNote: string;
+    fateNote: string;
+    quote: string;
+  }
+> = {
+  Kim: {
+    career: "Bàn tay hành Kim nổi bật ở sự sắc sảo, chuẩn mực và khả năng giữ kỷ luật cao — càng làm nghề đòi hỏi độ chính xác, tài chính, pháp lý hay quản trị thì uy tín càng tăng nhanh.",
+    love: "Yêu lý trí, chung thủy và thể hiện tình cảm qua hành động cụ thể hơn lời nói hoa mỹ; học cách bày tỏ sự mềm mại sẽ khiến nửa kia thấy ấm áp hơn rất nhiều.",
+    vitality: "Cần chú ý giấc ngủ sâu và dưỡng hệ hô hấp, cổ vai gáy; đi bộ hít khí trời buổi sáng giúp giải tỏa căng thẳng cực tốt.",
+    heartNote: "Đường Tâm Đạo hành Kim rõ nét thể hiện tiêu chuẩn tình cảm cao, trọng sự tôn trọng và chân thành bền lâu.",
+    fateNote: "Đường Sự Nghiệp hành Kim thẳng gọn báo hiệu bước tiến dựa trên thực lực, danh tiếng và năng lực quản trị sắc bén.",
+    quote: "Vàng thật không sợ lửa — bản lĩnh chuẩn mực của bàn tay hành Kim càng rèn càng sáng.",
+  },
+  Mộc: {
+    career: "Bàn tay hành Mộc có sức sáng tạo, tư duy mở rộng và năng lực nuôi dưỡng dự án dài hạn; hợp phát triển giáo dục, thiết kế, chăm sóc sức khỏe, thời trang hoặc kinh doanh thương hiệu có hồn.",
+    love: "Giàu sự ân cần, thích chăm lo và mong muốn đồng hành cùng nhau lớn lên; tránh để tâm quá nhiều vào lỗi nhỏ khiến bản thân mệt mỏi.",
+    vitality: "Dễ hao sức khi suy nghĩ quá nhiều về đêm; ngủ trước 23h và gần cây xanh, không gian thoáng sẽ hồi năng lượng rất nhanh.",
+    heartNote: "Tâm Đạo hành Mộc giàu lòng trắc ẩn, dễ đồng cảm và luôn muốn vun vén ấm áp cho gia đình, bạn bè.",
+    fateNote: "Đường Sự Nghiệp hành Mộc phát triển kiểu 'cây mọc từ gốc': càng đào sâu tay nghề và uy tín, hậu vận càng xum xuê.",
+    quote: "Cây lớn từ rễ sâu — sự kiên nhẫn và lòng tử tế của hành Mộc sẽ nở hoa đúng mùa.",
+  },
+  Thủy: {
+    career: "Bàn tay hành Thủy linh hoạt, nhạy bén xu thế và giỏi kết nối con người; hợp thương mại, du lịch, truyền thông, pha chế – F&B, tư vấn hoặc các ngành sáng tạo tự do.",
+    love: "Cảm xúc tinh tế, sâu sắc và trực giác mạnh — dễ hiểu lòng người khác nhưng cũng cần chia sẻ rõ mong muốn của mình thay vì để đối phương tự đoán.",
+    vitality: "Nhạy cảm với thời tiết và nhịp cảm xúc; uống đủ nước ấm, giữ ấm chân và nghe nhạc thư giãn giúp tinh thần sáng suốt.",
+    heartNote: "Tâm Đạo hành Thủy mềm mại và nhiều cảm xúc, mang nét duyên thu hút tự nhiên trong giao tiếp.",
+    fateNote: "Đường Sự Nghiệp hành Thủy hay mở ra bước ngoặt nhờ thay đổi môi trường, đi xa hoặc kết giao quý nhân mới.",
+    quote: "Nước mềm mà xuyên đá — sự linh hoạt và thấu cảm chính là sức mạnh riêng của bàn tay hành Thủy.",
+  },
+  Hỏa: {
+    career: "Bàn tay hành Hỏa giàu nhiệt huyết, dám nghĩ dám làm và có sức hút tự nhiên; tỏa sáng trong ẩm thực – tiệm bánh, marketing, bán hàng, sự kiện, thẩm mỹ hoặc dẫn dắt đội nhóm.",
+    love: "Yêu nồng nhiệt, chân thành và mang lại nguồn năng lượng tích cực cho người bên cạnh; giữ nhịp bình tĩnh lúc nóng giận sẽ giúp tình cảm bền chặt.",
+    vitality: "Năng lượng bùng nổ nhưng dễ kiệt sức nếu làm việc dồn dập; xen kẽ nghỉ ngắn và uống trà thảo mộc mát giúp điều hòa nhịp tim.",
+    heartNote: "Tâm Đạo hành Hỏa ấm áp, sống hết mình và thích thể hiện tình cảm rõ ràng, phóng khoáng.",
+    fateNote: "Đường Sự Nghiệp hành Hỏa thường có những cú bật nhanh khi gặp đúng đam mê và sân chơi cho phép chủ động.",
+    quote: "Lửa sáng nhờ giữ ngọn đều — kết hợp nhiệt huyết với nhịp nghỉ hợp lý, đường đi sẽ rực rỡ lâu dài.",
+  },
+  Thổ: {
+    career: "Bàn tay hành Thổ chắc chắn, kiên trì và có duyên tích lũy tài sản bền vững; hợp bất động sản, xây dựng, vận hành, nông sản – đặc sản, lưu trú hoặc quản trị gia nghiệp.",
+    love: "Chỗ dựa vững vàng, trọng nghĩa tình và sẵn sàng hy sinh vì tổ ấm; đừng ngại mở lòng đón nhận sự quan tâm ngược lại từ người thân.",
+    vitality: "Sức bền tốt nhưng cần ăn uống đúng giờ để dưỡng dạ dày và tránh ngồi quá lâu một chỗ.",
+    heartNote: "Tâm Đạo hành Thổ đằm thắm, đã thương ai là thương lâu dài và giữ trọn chữ tín.",
+    fateNote: "Đường Sự Nghiệp hành Thổ đi lên vững chắc từng nấc, càng ngoài 30 tuổi càng gặt hái thành quả rõ ràng.",
+    quote: "Đất dày chở muôn vật — sự bền bỉ và chữ tín của hành Thổ là nền móng vững nhất của phú quý.",
+  },
+};
+
+const FACE_DOMAINS_BY_ELEMENT: Record<
+  ElementName,
+  { career: string; love: string; vitality: string; quote: string }
+> = {
+  Kim: {
+    career: "Khuôn mặt hành Kim toát lên vẻ thanh gọn, dứt khoát và đáng tin cậy — dễ tạo ấn tượng chuyên nghiệp trong tài chính, luật, quản lý và các ngành thẩm mỹ cao cấp.",
+    love: "Trọng sự bình đẳng, rõ ràng và tôn trọng lẫn nhau; khi mở lòng chia sẻ niềm vui đời thường, gia đạo rất ấm êm.",
+    vitality: "Giữ da và hệ hô hấp khỏe nhờ uống đủ nước, ngủ đủ giấc và giữ phòng làm việc thông thoáng.",
+    quote: "Thần thái sáng trong như ngọc — giữ tâm điềm tĩnh và chính trực chính là quý tướng lâu bền.",
+  },
+  Mộc: {
+    career: "Khuôn mặt hành Mộc thanh tú, toát khí chất tri thức và sáng tạo — hợp giảng dạy, thiết kế, y dược, viết lách hoặc dẫn dắt các dự án giàu giá trị nhân văn.",
+    love: "Nhẹ nhàng, biết lắng nghe và trân trọng sự đồng điệu tâm hồn hơn vật chất phô trương.",
+    vitality: "Hợp vận động nhẹ buổi sáng (đi bộ, kéo giãn) và hạn chế làm việc khuya để giữ ánh mắt luôn tươi sáng.",
+    quote: "Khí thanh thì thần vượng — nuôi dưỡng tri thức và lòng bao dung sẽ tự khắc tỏa sáng.",
+  },
+  Thủy: {
+    career: "Khuôn mặt hành Thủy phúc hậu, mềm mại và giàu sức thuyết phục — có duyên mạnh với ngoại giao, dịch vụ khách sạn, du lịch, thương mại và kinh doanh đồ uống – ẩm thực.",
+    love: "Ấm áp, dễ gần và khéo giữ hòa khí; người bên cạnh thường cảm thấy dễ chịu và được thấu hiểu.",
+    vitality: "Ưu tiên ngủ đúng giờ và vận động đều để giữ khí huyết lưu thông, tránh tích nước hay uể oải.",
+    quote: "Phúc tướng sinh từ nụ cười hiền hòa — lòng rộng như biển ắt đón nhiều quý nhân.",
+  },
+  Hỏa: {
+    career: "Khuôn mặt hành Hỏa sắc nét, ánh mắt có thần và giàu khí chất tiên phong — dễ thu hút sự chú ý trong thương hiệu, bán hàng, sự kiện, ẩm thực và nghệ thuật.",
+    love: "Chân thành, nhiệt tình và luôn mang đến cảm giác mới mẻ; giữ chút lắng nghe nhẹ nhàng sẽ làm mối quan hệ sâu sắc hơn.",
+    vitality: "Chú ý giảm căng thẳng buổi tối, hạn chế caffeine muộn để thần sắc luôn rạng rỡ và ngủ ngon.",
+    quote: "Ánh mắt sáng là cửa của tâm khí — giữ niềm vui trong lòng thì sắc diện tự nhiên rạng ngời.",
+  },
+  Thổ: {
+    career: "Khuôn mặt hành Thổ đôn hậu, vững chãi và tạo cảm giác an tâm ngay từ cái nhìn đầu tiên — rất hợp quản lý tài sản, bất động sản, xây dựng, nhân sự và kinh doanh gia đình.",
+    love: "Chung thủy, thực tế và hết lòng vun đắp gia đạo; hậu vận thường được hưởng sự gắn bó ấm áp của người thân.",
+    vitality: "Ăn uống điều độ, tránh bỏ bữa và giữ tinh thần thư thái để sắc diện luôn hồng hào khỏe khoắn.",
+    quote: "Tướng hậu từ tâm an — sống vững vàng và tử tế mỗi ngày chính là cội nguồn của hậu phúc.",
+  },
+};
+
 export async function synthesizePalmReading(params: {
   ocr: PalmOcrResult;
   destiny: BirthYearDestiny | null;
@@ -174,6 +263,8 @@ export async function synthesizePalmReading(params: {
     }
   }
 
+  const palmProfile = PALM_DOMAINS_BY_ELEMENT[dom];
+
   return {
     isValidSubject: true,
     invalidReason: "",
@@ -195,7 +286,9 @@ export async function synthesizePalmReading(params: {
         meaning:
           ocr.lineClarity.life === "sâu rõ"
             ? "Sinh khí dồi dào, sức bền thể chất và khả năng phục hồi sau áp lực tốt; dễ thích nghi khi thay đổi môi trường sống hoặc công tác."
-            : "Tư chất tinh tế, nhạy cảm với nhịp sinh học; khi giữ nếp ngủ nghỉ điều độ và vận động đều đặn sẽ duy trì năng lượng bền bỉ.",
+            : ocr.lineClarity.life === "thanh mảnh"
+              ? "Tư chất tinh tế, nhạy với nhịp sinh học; khi giữ nếp ngủ nghỉ điều độ sẽ duy trì năng lượng rất bền bỉ."
+              : "Nhiều nhánh nhỏ thể hiện đời sống giàu trải nghiệm, hay di chuyển hoặc đổi mới môi trường sống theo hướng tích cực.",
         x: ocr.pins.life.x,
         y: ocr.pins.life.y,
       },
@@ -205,8 +298,8 @@ export async function synthesizePalmReading(params: {
         observation: `Chạy ngang trung tâm lòng tay với đường nét ${ocr.lineClarity.head}, tỷ lệ ngón trỏ/áp út ${ocr.indexToRingRatio}.`,
         meaning:
           ocr.indexToRingRatio >= 0.98
-            ? "Tư duy logic rõ ràng, có tố chất hoạch định, thích làm chủ quy trình và ra quyết định dựa trên phân tích thực tế."
-            : "Tư duy trực giác kết hợp sáng tạo linh hoạt, dễ nhìn ra cơ hội mới trong các lĩnh vực đòi hỏi sự đột phá và nhạy bén thị trường.",
+            ? "Tư duy mạch lạc, có tố chất hoạch định, thích làm chủ quy trình và ra quyết định dựa trên dữ kiện thực tế."
+            : "Tư duy trực giác kết hợp sáng tạo linh hoạt, dễ nhìn ra cơ hội mới trong các lĩnh vực đòi hỏi gu thẩm mỹ và sự nhạy bén.",
         x: ocr.pins.head.x,
         y: ocr.pins.head.y,
       },
@@ -214,8 +307,7 @@ export async function synthesizePalmReading(params: {
         id: "heart",
         name: "Đường Tâm Đạo",
         observation: `Vùng dưới các ngón tay ghi nhận đường chỉ ${ocr.lineClarity.heart}, hài hòa cùng dáng tay hành ${dom}.`,
-        meaning:
-          "Trong tình cảm trọng sự chân thành và chiều sâu hơn hình thức bề ngoài. Khi học cách chia sẻ suy nghĩ sớm thay vì giữ kín trong lòng, nhân duyên sẽ rất ấm êm.",
+        meaning: palmProfile.heartNote,
         x: ocr.pins.heart.x,
         y: ocr.pins.heart.y,
       },
@@ -223,8 +315,7 @@ export async function synthesizePalmReading(params: {
         id: "fate",
         name: "Đường Sự Nghiệp",
         observation: `Trục dọc trung tâm hướng lên gò Thổ Tinh hiện nét ${ocr.lineClarity.fate}.`,
-        meaning:
-          "Vận trình công danh tăng trưởng theo kiểu tích lũy nội lực: giai đoạn đầu tự lực mở đường, càng về trung vận càng có tiếng nói, uy tín và nguồn thu ổn định.",
+        meaning: palmProfile.fateNote,
         x: ocr.pins.fate.x,
         y: ocr.pins.fate.y,
       },
@@ -235,30 +326,29 @@ export async function synthesizePalmReading(params: {
       restrainingElement: handCycle.overcomeBy,
       yinYangNature,
       generatingCycleNote: `${handCycle.generatedBy} sinh ${dom}: ${interactionNote} Nên ưu tiên kết giao với người có tố chất hành ${handCycle.generatedBy} và bồi đắp năng lượng qua chất liệu ${FIVE_ELEMENTS_DATA[handCycle.generatedBy].material.toLowerCase()}.`,
-      overcomingCycleNote: `${handCycle.overcomeBy} khắc ${dom}: Khi gặp áp lực mang tính xung khắc (${handCycle.overcomeBy}), tránh đối đầu trực diện; hãy dùng hành ${handCycle.generatedBy} hoặc nhịp điệu mềm mại làm cầu nối thông quan chuyển khắc thành sinh.`,
+      overcomingCycleNote: `${handCycle.overcomeBy} khắc ${dom}: Khi gặp áp lực mang tính xung khắc (${handCycle.overcomeBy}), tránh đối đầu trực diện; hãy dùng hành ${handCycle.generatedBy} làm cầu nối thông quan chuyển khắc thành sinh.`,
     },
     fengShuiHarmony: {
       auspiciousDirection: destiny?.kuaGroup
         ? `${handCycle.directions} (ưu tiên nhóm ${destiny.kuaGroup} · Quái ${destiny.kuaTrigram})`
         : `${handCycle.directions} (hướng vượng khí của hành ${dom})`,
       balancingColors: `${handCycle.colors} — vật liệu ${handCycle.material}`,
-      livingSpaceTip: `Bàn làm việc nên xoay về hướng ${handCycle.directions.split(",")[0]}, giữ mặt bàn thoáng sáng, đặt thêm điểm nhấn ${FIVE_ELEMENTS_DATA[handCycle.generatedBy].material.toLowerCase()} để kích hoạt dòng khí Tương Sinh.`,
-      dailyRitual: `Điều hòa Âm Dương bằng 10 phút hít thở chậm vào buổi sáng, tránh để cảm xúc quá cực đoan vào ${FIVE_ELEMENTS_DATA[handCycle.overcomeBy].season.toLowerCase()}.`,
+      livingSpaceTip: `Bàn làm việc xoay về hướng ${handCycle.directions.split(",")[0]}, giữ mặt bàn thoáng sáng, thêm điểm nhấn ${FIVE_ELEMENTS_DATA[handCycle.generatedBy].material.toLowerCase()} để kích hoạt khí Tương Sinh.`,
+      dailyRitual: `Giữ nhịp sinh hoạt hài hòa vào ${FIVE_ELEMENTS_DATA[handCycle.overcomeBy].season.toLowerCase()}, dành 10 phút thư giãn mỗi sáng để giữ tâm trí thông suốt.`,
     },
     lifeDomains: {
-      careerAndWealth: `Người mang dáng tay hành ${dom} phát triển mạnh nhất khi đi sâu vào chuyên môn mũi nhọn kết hợp kỷ luật dài hạn. Tài lộc đến bền vững từ giá trị thực và uy tín tích lũy hơn là đầu cơ ngắn hạn.`,
-      loveAndFamily: `Trong gia đạo và tình duyên, bạn là chỗ dựa đáng tin cậy. Sự thấu hiểu nhịp độ cảm xúc giữa hai người là chìa khóa giữ hòa khí lâu dài.`,
-      vitalityAndMind: `Thể chất và tinh thần chịu ảnh hưởng trực tiếp từ chất lượng giấc ngủ và không gian làm việc gọn gàng, cân bằng ánh sáng tự nhiên.`,
+      careerAndWealth: palmProfile.career,
+      loveAndFamily: palmProfile.love,
+      vitalityAndMind: palmProfile.vitality,
     },
     recommendedPaths: ELEMENT_CAREER_PATHS[dom],
     multiYearForecast: buildFiveElementYearForecast(natalEl),
     guidance: [
-      `Tập trung chuyên sâu 1–2 thế mạnh cốt lõi thuộc nhóm hành ${dom} trong 18 tháng tới để tạo lợi thế cạnh tranh rõ rệt.`,
-      `Vận dụng vòng Tương Sinh (${handCycle.generatedBy} → ${dom}) trong môi trường làm việc, trang phục và cộng sự đồng hành.`,
-      `Mỗi khi đứng trước bước ngoặt lớn, giữ tâm tĩnh quan sát kỹ dữ kiện thực tế trước khi ký kết cam kết dài hạn.`,
+      `Phát huy thế mạnh của dáng tay hành ${dom} vào nhóm ngành ${ELEMENT_CAREER_PATHS[dom][0].toLowerCase()}.`,
+      `Vận dụng vòng Tương Sinh (${handCycle.generatedBy} → ${dom}) qua màu sắc ${handCycle.colors.toLowerCase()} và cộng sự hợp hành.`,
+      `Khi đứng trước quyết định lớn, giữ nhịp bình tĩnh đối chiếu thực tế thay vì bị cuốn theo áp lực tức thời.`,
     ],
-    closingQuote:
-      "Tướng do tâm sinh, mệnh do đức chuyển — hiểu rõ Ngũ Hành bàn tay là để làm chủ bước đi của chính mình.",
+    closingQuote: palmProfile.quote,
   };
 }
 
@@ -325,6 +415,8 @@ export async function synthesizeFaceReading(params: {
     }
   }
 
+  const faceProfile = FACE_DOMAINS_BY_ELEMENT[dom];
+
   return {
     isValidSubject: true,
     invalidReason: "",
@@ -349,7 +441,9 @@ export async function synthesizeFaceReading(params: {
         name: "Ấn Đường & Ánh Mắt",
         observation: `Tọa độ trung tâm ngũ quan đạt độ cân xứng ${ocr.symmetryScore}%, khí sắc tập trung rõ.`,
         meaning:
-          "Thần thái ánh mắt là cửa sổ của tâm khí: giữ ánh nhìn điềm tĩnh, cởi mở giúp thu hút quý nhân và củng cố niềm tin trong đàm phán.",
+          ocr.symmetryScore >= 88
+            ? "Ngũ quan cân đối hài hòa cho thấy nội tâm vững vàng, dễ tạo thiện cảm và sự tin tưởng ngay lần gặp đầu."
+            : "Đường nét giàu cá tính và biểu cảm linh hoạt — giữ ánh nhìn điềm tĩnh, cởi mở sẽ tăng mạnh duyên quý nhân.",
         x: ocr.pins.eyes.x,
         y: ocr.pins.eyes.y,
       },
@@ -358,7 +452,9 @@ export async function synthesizeFaceReading(params: {
         name: "Trung Đình & Tài Bạch Cung (Mũi)",
         observation: `Trung Đình chiếm ${ocr.middleThirdPct}% khuôn mặt — chủ về ý chí, sự nghiệp và tài vận tuổi 30–50.`,
         meaning:
-          "Trung vận là giai đoạn bản lề để khẳng định năng lực cá nhân. Biết quản trị dòng tiền kỷ luật và giữ chữ tín sẽ mở rộng tài lộc bền vững.",
+          ocr.middleThirdPct >= 35
+            ? "Trung Đình nở rộng và nổi bật báo hiệu giai đoạn 30–50 tuổi có sức bật sự nghiệp mạnh, dễ nắm vai trò chủ chốt."
+            : "Trung vận đi lên theo hướng tích lũy bền bỉ, thắng nhờ uy tín, tay nghề chắc và mối quan hệ lâu năm.",
         x: ocr.pins.nose.x,
         y: ocr.pins.nose.y,
       },
@@ -393,19 +489,18 @@ export async function synthesizeFaceReading(params: {
       dailyRitual: `Giữ nụ cười thư thái và hít thở sâu trước các cuộc gặp quan trọng — trong Nhân Tướng học, "tâm an thì thần sáng, thần sáng thì vận hanh thông".`,
     },
     lifeDomains: {
-      careerAndWealth: `Tướng diện hành ${dom} có ưu thế nổi bật ở sự nhất quán và phong thái đáng tin cậy. Giai đoạn trung vận mở ra nhiều cơ hội nâng cấp vị trí nếu bạn giữ vững kỷ luật.`,
-      loveAndFamily: `Trọng tình nghĩa và sự tôn trọng lẫn nhau. Khi duy trì giao tiếp chân thành, gia đạo trở thành hậu phương vững chắc cho sự nghiệp.`,
-      vitalityAndMind: `Khí sắc phản ánh trực tiếp nhịp sống: ưu tiên ánh sáng tự nhiên buổi sáng và cân bằng giữa làm việc trí óc với nghỉ ngơi tĩnh tâm.`,
+      careerAndWealth: faceProfile.career,
+      loveAndFamily: faceProfile.love,
+      vitalityAndMind: faceProfile.vitality,
     },
     recommendedPaths: ELEMENT_CAREER_PATHS[dom],
     multiYearForecast: buildFiveElementYearForecast(natalEl),
     guidance: [
       `Phát huy thế mạnh tại ${strongestThird.toLowerCase()} để định vị giá trị cá nhân rõ nét.`,
       `Cân bằng Ngũ Hành bằng môi trường và màu sắc thuộc hành ${faceCycle.generatedBy} nhằm hóa giải áp lực hành ${faceCycle.overcomeBy}.`,
-      `Tu dưỡng thần thái bình tĩnh và lời nói chừng mực — đó là phép cải tướng bền vững nhất của cổ nhân.`,
+      `Tu dưỡng thần thái bình tĩnh và nụ cười cởi mở — đó là phép cải tướng bền vững nhất của cổ nhân.`,
     ],
-    closingQuote:
-      "Hữu tâm vô tướng, tướng tùy tâm sinh — nuôi dưỡng tâm sáng mỗi ngày chính là cội nguồn của quý tướng.",
+    closingQuote: faceProfile.quote,
   };
 }
 
@@ -448,6 +543,27 @@ export async function synthesizeTarotReading(params: {
     }
   }
 
+  const primaryEl = primary.card.element;
+  const tarotActionByElement: Record<string, { step: string; affirmation: string }> = {
+    Lửa: {
+      step: `Bắt tay vào 1 hành động cụ thể ngay trong 48 giờ tới liên quan đến "${question.slice(0, 60)}" thay vì chỉ suy tính trên giấy.`,
+      affirmation: "Ngọn lửa hành động đi cùng tâm thế điềm tĩnh sẽ mở ra cánh cửa mới.",
+    },
+    Nước: {
+      step: `Dành một buổi tối lắng nghe cảm xúc thật của mình trước câu hỏi "${question.slice(0, 60)}", nói rõ điều bạn cần bằng sự chân thành.`,
+      affirmation: "Lòng trong như nước phẳng, tự nhiên thấy rõ người đúng và đường sáng.",
+    },
+    Khí: {
+      step: `Lập danh sách 2 lựa chọn sáng nhất cho "${question.slice(0, 60)}", trao đổi thẳng thắn với 1 người đáng tin cậy để chốt quyết định.`,
+      affirmation: "Tư duy minh bạch và lời nói chuẩn mực là chiếc la bàn tốt nhất.",
+    },
+    Đất: {
+      step: `Chia mục tiêu "${question.slice(0, 60)}" thành 3 việc nhỏ thực tế về thời gian và ngân sách, làm chắc từng bước một.`,
+      affirmation: "Từng bước nhỏ bền bỉ hôm nay sẽ tạo nên thành quả vững vàng ngày mai.",
+    },
+  };
+  const tarotFlavor = tarotActionByElement[primaryEl] || tarotActionByElement["Đất"];
+
   return {
     headline: `${primary.card.viName} & ${last.card.viName} — Thông Điệp Đông Tây Hợp Nhất`,
     coreMessage,
@@ -479,11 +595,15 @@ export async function synthesizeTarotReading(params: {
       }" — nhắc bạn ứng xử vừa linh hoạt vừa có nguyên tắc ở khía cạnh "${d.position}".`,
     })),
     actionSteps: [
-      `Viết rõ 1 mục tiêu trọng tâm nhất liên quan đến câu hỏi "${question.slice(0, 70)}" và bỏ bớt những lo âu ngoài tầm kiểm soát (tinh thần Vô Vi).`,
-      `Giữ đúng cam kết, lịch trình và chuẩn mực đạo đức với người đồng hành hoặc đối tác (chữ Tín & Nghĩa của Nho Gia).`,
-      `Đánh giá lại tiến triển sau 21 ngày theo tinh thần Trung Dung — không nóng vội đốt cháy giai đoạn, cũng không trì hoãn cơ hội chín muồi.`,
+      tarotFlavor.step,
+      `Ứng dụng tinh thần "${last.card.viName}" (${last.reversed ? "nhìn lại và điều chỉnh nhẹ nhàng" : "phát huy trọn vẹn thế mạnh"}) trong giao tiếp và cam kết tuần này.`,
+      philosophyLens === "daoism"
+        ? "Buông bớt 1 nỗi lo ngoài tầm kiểm soát để giữ năng lượng cho điều thực sự quan trọng."
+        : philosophyLens === "confucianism"
+          ? "Chốt lịch hành động rõ ràng và giữ đúng chữ Tín với người đồng hành."
+          : "Kết hợp nhịp tĩnh tâm quan sát (Đạo) với hành động đều đặn từng ngày (Nho) trong 14–21 ngày tới.",
     ],
-    affirmation: "Tâm tĩnh theo Đạo để thấy đường sáng, chí bền theo Nho để bước đi vững vàng.",
+    affirmation: tarotFlavor.affirmation,
   };
 }
 
@@ -589,6 +709,36 @@ const PERSONAL_YEAR_THEMES: Record<number, { label: string; theme: string; opp: 
   9: { label: "Năm Cá Nhân 9 · Khép Lại & Chuyển Giao", theme: "Hoàn Tất Chu Kỳ Cũ, Chuẩn Bị Trang Mới", opp: "Thanh lọc dự án kém hiệu quả, hoàn thiện mục tiêu dang dở và tạo giá trị cho cộng đồng.", adv: "Mạnh dạn buông bỏ lối mòn cũ để sẵn sàng đón chu kỳ 9 năm mới rực rỡ hơn." },
 };
 
+const SOUL_URGE_MEANINGS: Record<number, string> = {
+  1: "khát khao được tự chủ, đứng trên đôi chân mình và tạo dấu ấn riêng",
+  2: "mong muốn sự hòa hợp, yêu thương chân thành và được thấu hiểu nhẹ nhàng",
+  3: "khao khát thể hiện cảm xúc, sáng tạo nghệ thuật và lan tỏa niềm vui sống",
+  4: "đề cao sự an toàn, trật tự, rõ ràng và cảm giác vững chắc trong cuộc sống",
+  5: "yêu tự do, thích khám phá những trải nghiệm mới mẻ và không chịu được sự gò bó",
+  6: "hướng về gia đình, chăm sóc người thân và kiến tạo không gian sống ấm áp, đẹp đẽ",
+  7: "khao khát sự tĩnh lặng để hiểu sâu bản chất cuộc sống và nuôi dưỡng trí tuệ",
+  8: "mong muốn đạt thành tựu thực tế, độc lập tài chính và khẳng định năng lực bản thân",
+  9: "mang lý tưởng sẻ chia, muốn công việc của mình tạo giá trị tử tế cho nhiều người",
+  11: "khao khát sống theo trực giác tinh tế và truyền cảm hứng tích cực cho người xung quanh",
+  22: "ấp ủ ước mơ xây dựng những công trình hoặc dự án thực tế có sức ảnh hưởng lớn",
+  33: "mong muốn nuôi dưỡng, giảng dạy và mang lại sự bình an cho cộng đồng",
+};
+
+const EXPRESSION_MEANINGS: Record<number, string> = {
+  1: "khả năng khởi xướng nhanh, dám đi đầu và ra quyết định dứt khoát",
+  2: "năng lực lắng nghe, hòa giải, chăm sóc đối tác và kết nối lòng người",
+  3: "tài ăn nói duyên dáng, óc thẩm mỹ tươi sáng và sức sáng tạo cuốn hút",
+  4: "năng lực tổ chức chặt chẽ, làm việc bền bỉ và xây dựng nền móng chắc tay",
+  5: "khả năng xoay xở linh hoạt, giao tiếp đa dạng và nắm bắt xu hướng cực nhạy",
+  6: "sự tận tâm, khéo vun vén, gu thẩm mỹ ấm áp và uy tín trong dịch vụ – chăm sóc",
+  7: "tư duy phân tích sâu, khả năng tự nghiên cứu và cố vấn sắc bén",
+  8: "bản lĩnh quản trị tiền bạc, điều hành nguồn lực và chốt mục tiêu lớn",
+  9: "tầm nhìn bao quát, lòng nhân ái và tài truyền tải giá trị cộng đồng",
+  11: "khả năng khai mở ý tưởng mới và dẫn dắt bằng cảm hứng",
+  22: "năng lực biến kế hoạch lớn thành hệ thống vận hành trơn tru",
+  33: "sức lan tỏa ấm áp qua giáo dục, nghệ thuật và chữa lành",
+};
+
 export async function synthesizeNumerologyReading(params: {
   fullName: string;
   birthDate: string;
@@ -623,11 +773,14 @@ export async function synthesizeNumerologyReading(params: {
     }
   }
 
+  const soulDesc = SOUL_URGE_MEANINGS[calc.soulUrge] || SOUL_URGE_MEANINGS[1];
+  const expDesc = EXPRESSION_MEANINGS[calc.expression] || EXPRESSION_MEANINGS[1];
+
   return {
     archetypeTitle: profile.title,
     overview,
     lifePathDeepDive: profile.dive,
-    soulAndExpressionSynergy: `Chỉ số Linh Hồn ${calc.soulUrge} phản ánh động lực sâu thẳm bên trong, trong khi Chỉ số Sứ Mệnh ${calc.expression} là cách bạn tạo giá trị cho xã hội. Khi kết nối cả hai cùng Chỉ số Nhân Cách ${calc.personality}, bạn sẽ làm việc vừa có cảm hứng vừa đạt hiệu quả bền lâu.`,
+    soulAndExpressionSynergy: `Linh Hồn ${calc.soulUrge} cho thấy bên trong bạn ${soulDesc}. Khi kết hợp với Sứ Mệnh ${calc.expression} (${expDesc}) và Nhân Cách ${calc.personality}, bạn dễ hạnh phúc nhất khi chọn công việc vừa nuôi dưỡng cảm hứng thật vừa phát huy đúng tài năng tự nhiên này.`,
     birthChartAndArrows:
       calc.arrows.length > 0
         ? `Biểu đồ ngày sinh nổi bật với: ${calc.arrows
@@ -642,6 +795,128 @@ export async function synthesizeNumerologyReading(params: {
   };
 }
 
+const ZODIAC_DEEP_PROFILES: Record<
+  string,
+  {
+    color: string;
+    time: string;
+    ally: string;
+    love: string;
+    work: string;
+    balance: string;
+    advice: string;
+  }
+> = {
+  aries: {
+    color: "Đỏ san hô, cam ấm, trắng tinh khôi",
+    time: "08:30 – 10:30",
+    ally: "Sư Tử · Nhân Mã · Bảo Bình",
+    love: "Bạch Dương thu hút bằng sự thẳng thắn và nhiệt thành; chủ động hẹn một buổi gặp vui vẻ hoặc nhắn lời khen trực tiếp sẽ làm không khí ấm hẳn lên.",
+    work: "Cực hợp khởi động việc mới, chốt đề xuất nhanh và gỡ nút thắt tồn đọng; nhớ kiểm tra lại chi tiết nhỏ trước khi ký chốt.",
+    balance: "Xả năng lượng dư bằng một buổi chạy bộ, tập thể thao hoặc đi dạo nhanh để đầu óc sáng và ngủ sâu.",
+    advice: "Dũng khí đi đầu là lợi thế lớn nhất của Bạch Dương — chỉ cần thêm 5 giây bình tĩnh lắng nghe trước khi quyết là thắng trọn.",
+  },
+  taurus: {
+    color: "Xanh olive, kem sữa, nâu caramel",
+    time: "14:00 – 16:30",
+    ally: "Xử Nữ · Ma Kết · Cự Giải",
+    love: "Kim Ngưu thể hiện tình cảm qua sự chăm chút thực tế: một món ăn ngon, món quà nhỏ hay cái ôm ấm áp có sức nặng hơn vạn lời hoa mỹ.",
+    work: "Tiến độ chắc tay, dễ ghi điểm về độ tin cậy và khả năng giữ tiền; thuận lợi rà soát ngân sách, định giá sản phẩm hoặc tích lũy dài hạn.",
+    balance: "Tự thưởng cho mình một bữa ăn chỉn chu, mùi hương dễ chịu và không gian gọn gàng để nạp lại pin.",
+    advice: "Đừng ngại thử một cách làm mới nhỏ xíu — sự bền bỉ của Kim Ngưu khi kết hợp thêm chút linh hoạt sẽ mở ra lộc bất ngờ.",
+  },
+  gemini: {
+    color: "Vàng chanh nhạt, xanh trời, bạc sáng",
+    time: "09:30 – 11:30",
+    ally: "Thiên Bình · Bảo Bình · Bạch Dương",
+    love: "Những cuộc trò chuyện dí dỏm và cởi mở là chất xúc tác tuyệt nhất của Song Tử; một tin nhắn hỏi thăm hài hước dễ kéo gần khoảng cách ngay lập tức.",
+    work: "Ý tưởng nảy ra liên tục, rất hợp trao đổi đối tác, viết nội dung, bán hàng hoặc xử lý nhiều đầu việc linh hoạt — nhớ chốt ưu tiên 1 việc quan trọng nhất để hoàn thành dứt điểm.",
+    balance: "Tạm rời màn hình 20 phút buổi tối, đọc vài trang sách hoặc viết nhanh suy nghĩ ra giấy để đầu óc nhẹ tênh.",
+    advice: "Tài ăn nói và sự nhanh nhạy đang lên điểm — chọn đúng 1 mục tiêu sáng nhất để dồn lực sẽ ra kết quả rất ấn tượng.",
+  },
+  cancer: {
+    color: "Trắng ngọc trai, xanh biển dịu, bạc",
+    time: "18:30 – 20:30",
+    ally: "Bọ Cạp · Song Ngư · Kim Ngưu",
+    love: "Cự Giải tỏa ra cảm giác ấm áp và an toàn tự nhiên; hãy nói rõ điều bạn mong muốn với người thương thay vì giữ trong lòng rồi tự buồn.",
+    work: "Trực giác nhạy với tâm lý khách hàng và đồng nghiệp giúp bạn xử lý tình huống cực khéo; hợp chăm sóc khách hàng, dịch vụ, ẩm thực hoặc tổ chức đội nhóm.",
+    balance: "Ở gần người thân yêu, nấu một món ấm bụng hoặc dọn nhẹ góc phòng giúp tinh thần Cự Giải bình yên ngay.",
+    advice: "Trái tim ấm áp là món quà lớn của bạn — hãy đặt ranh giới dịu dàng để vừa thương người vừa bảo vệ năng lượng của chính mình.",
+  },
+  leo: {
+    color: "Vàng hổ phách, đỏ đô, đen ánh kim",
+    time: "10:00 – 12:00",
+    ally: "Bạch Dương · Nhân Mã · Thiên Bình",
+    love: "Sư Tử rực rỡ và hào phóng trong tình yêu; dành lời khen chân thành và lắng nghe câu chuyện của đối phương sẽ khiến tình cảm ngọt ngào hơn gấp đôi.",
+    work: "Thời điểm rất sáng để trình bày ý tưởng, đứng mũi chịu sào, làm thương hiệu cá nhân hoặc dẫn dắt nhóm chốt mục tiêu.",
+    balance: "Cười thật nhiều, mặc bộ đồ khiến bạn tự tin nhất và ngủ đủ giấc để giữ phong độ rạng rỡ.",
+    advice: "Sức hút của Sư Tử mạnh nhất khi bạn tỏa sáng bằng sự rộng lượng — nâng người khác lên một chút, vị thế của bạn càng vững vàng.",
+  },
+  virgo: {
+    color: "Xanh rêu, trắng kem, ghi xám thanh lịch",
+    time: "08:00 – 10:00",
+    ally: "Kim Ngưu · Ma Kết · Cự Giải",
+    love: "Xử Nữ quan tâm sâu sắc qua từng chi tiết nhỏ; thử thả lỏng bớt tiêu chuẩn hoàn hảo và tận hưởng sự dễ thương tự nhiên của đối phương nhé.",
+    work: "Óc quan sát tinh tường giúp bạn bắt lỗi sớm và tối ưu quy trình cực mượt; hợp kiểm soát chất lượng, tài chính, lập kế hoạch và chăm sóc sức khỏe.",
+    balance: "Sắp xếp lại danh sách việc cần làm gọn còn 3 mục chính và thưởng cho mình 15 phút trà ấm không suy nghĩ.",
+    advice: "Làm tốt 85% và hoàn thành đúng lúc thường mang lại hạnh phúc lớn hơn chờ đợi 100% hoàn hảo.",
+  },
+  libra: {
+    color: "Hồng phấn trầm, xanh pastel, vàng champagne",
+    time: "15:00 – 17:30",
+    ally: "Song Tử · Bảo Bình · Sư Tử",
+    love: "Thiên Bình có sức hút thanh lịch và biết tạo không khí dễ chịu; rất hợp hẹn hò nhẹ nhàng, làm hòa hiểu lầm hoặc mở lòng với kết nối mới.",
+    work: "Thế mạnh ngoại giao, thẩm mỹ và đàm phán phát huy rõ rệt — dễ chốt hợp tác đôi bên cùng có lợi hoặc ghi điểm ở các mảng thiết kế, thương hiệu, nhân sự.",
+    balance: "Nghe nhạc dịu, chăm chút không gian đẹp mắt quanh mình và đừng quá bận tâm làm hài lòng tất cả mọi người.",
+    advice: "Cân bằng là nghệ thuật, nhưng đôi khi quyết nhanh theo trực giác đầu tiên lại đưa Thiên Bình đến kết quả đẹp nhất.",
+  },
+  scorpio: {
+    color: "Đỏ rượu vang, đen huyền, xanh lam đậm",
+    time: "19:30 – 21:30",
+    ally: "Cự Giải · Song Ngư · Ma Kết",
+    love: "Bọ Cạp yêu sâu sắc và hết lòng; chia sẻ thêm một chút cảm xúc thật thay vì giữ vẻ bí ẩn sẽ giúp người thương thêm tin tưởng và gắn bó.",
+    work: "Khả năng tập trung cao độ giúp bạn giải quyết những bài toán khó nhất; thuận lợi nghiên cứu sâu, đàm phán tài chính, đầu tư hoặc tái cấu trúc việc cũ.",
+    balance: "Dành thời gian riêng yên tĩnh, tắm nước ấm hoặc tập thở sâu để gột bỏ áp lực tích tụ.",
+    advice: "Sự sắc bén của Bọ Cạp nhìn thấu bản chất vấn đề — hãy dùng trực giác đó để chọn đúng người đồng hành và buông bớt chuyện cũ.",
+  },
+  sagittarius: {
+    color: "Tím đậm, xanh coban, cam đất",
+    time: "10:30 – 12:30",
+    ally: "Bạch Dương · Sư Tử · Bảo Bình",
+    love: "Nhân Mã mang lại tiếng cười và cảm giác tự do; một chuyến đi nhỏ, quán mới hay trải nghiệm thú vị cùng nhau sẽ thổi làn gió tươi mát cho tình cảm.",
+    work: "Tầm nhìn rộng giúp bạn nhìn thấy cơ hội mới trong kinh doanh, du lịch, giáo dục hoặc mở rộng thị trường — nhớ gắn ước mơ với lịch hành động cụ thể.",
+    balance: "Ra ngoài hít gió trời, đổi không gian làm việc hoặc học một mẹo mới thú vị để tinh thần luôn phấn chấn.",
+    advice: "Lạc quan là nam châm hút may của Nhân Mã — giữ trọn lời hứa nhỏ mỗi ngày sẽ biến cảm hứng thành thành tựu thật.",
+  },
+  capricorn: {
+    color: "Nâu espresso, xám than, xanh thông",
+    time: "13:30 – 16:00",
+    ally: "Kim Ngưu · Xử Nữ · Bọ Cạp",
+    love: "Ma Kết trầm ổn và đáng tin cậy bậc nhất; dành trọn một buổi tối không bàn chuyện công việc bên người thương sẽ mang lại sự ấm áp khó ngờ.",
+    work: "Kỷ luật thép và tầm nhìn dài hạn giúp bạn vững bước tiến lên; rất thuận cho quản lý, bất động sản, tài chính, lập kế hoạch quý hoặc thương lượng đãi ngộ.",
+    balance: "Cho phép bản thân nghỉ ngơi mà không thấy áy náy — thư giãn tốt giúp hiệu suất ngày mai tăng gấp đôi.",
+    advice: "Đỉnh núi nào Ma Kết cũng leo được, nhưng nhớ dừng lại ngắm cảnh và mỉm cười trên đường đi nhé.",
+  },
+  aquarius: {
+    color: "Xanh điện dịu, bạc ánh trăng, tím khói",
+    time: "11:00 – 13:00",
+    ally: "Song Tử · Thiên Bình · Nhân Mã",
+    love: "Bảo Bình yêu thích sự đồng điệu trí tuệ và tôn trọng tự do; một cuộc trò chuyện cởi mở về ước mơ tương lai sẽ kéo hai bạn lại gần hơn rất nhiều.",
+    work: "Tư duy khác biệt giúp bạn bật ra giải pháp độc đáo; hợp xây dựng cộng đồng, sáng tạo sản phẩm mới, truyền thông hoặc hợp tác nhóm cởi mở.",
+    balance: "Gặp gỡ một người bạn thú vị hoặc dành 30 phút cho sở thích riêng để làm mới nguồn cảm hứng.",
+    advice: "Ý tưởng của Bảo Bình thường đi trước một nhịp — trình bày thật đơn giản, dễ hiểu là mọi người sẽ ủng hộ ngay.",
+  },
+  pisces: {
+    color: "Xanh ngọc bích, tím oải hương, trắng sữa",
+    time: "19:00 – 21:00",
+    ally: "Cự Giải · Bọ Cạp · Kim Ngưu",
+    love: "Song Ngư dịu dàng, lãng mạn và cực kỳ tinh tế; trực giác tình cảm đang rất nhạy, dễ đón nhận tín hiệu ấm áp hoặc sự quan tâm bất ngờ.",
+    work: "Óc tưởng tượng và sự thấu cảm tỏa sáng trong nghệ thuật, thiết kế, ẩm thực – làm bánh, chăm sóc sức khỏe, tư vấn và sáng tạo nội dung.",
+    balance: "Nghe một bản nhạc nhẹ, uống trà ấm và ngủ sớm giúp trực giác của Song Ngư luôn trong trẻo.",
+    advice: "Mơ mộng là nguồn năng lượng đẹp của bạn — ghép thêm một kế hoạch 3 bước gọn gàng sẽ biến điều đẹp đẽ thành hiện thực.",
+  },
+};
+
 export async function synthesizeZodiacReading(params: {
   sign: ZodiacSign;
   period: "daily" | "weekly" | "monthly" | "compatibility";
@@ -649,17 +924,10 @@ export async function synthesizeZodiacReading(params: {
 }): Promise<ZodiacReading> {
   const { sign, period, partnerSign } = params;
   const isCompat = period === "compatibility" && partnerSign;
-
-  const elementMap: Record<ZodiacSign["element"], { color: string; time: string; ally: string }> = {
-    Lửa: { color: "Đỏ hổ phách, vàng đồng", time: "09:00 – 11:30", ally: "Nhân Mã / Sư Tử / Bảo Bình" },
-    Đất: { color: "Xanh rêu trầm, nâu cát, trắng ngà", time: "14:00 – 16:30", ally: "Kim Ngưu / Ma Kết / Cự Giải" },
-    Khí: { color: "Xanh lam khói, bạc ánh kim", time: "08:00 – 10:30", ally: "Thiên Bình / Song Tử / Bạch Dương" },
-    Nước: { color: "Xanh biển sâu, ngọc lam, trắng bạc", time: "19:00 – 21:30", ally: "Song Ngư / Bọ Cạp / Xử Nữ" },
-  };
-
-  const attr = elementMap[sign.element];
+  const profile = ZODIAC_DEEP_PROFILES[sign.id] || ZODIAC_DEEP_PROFILES.leo;
 
   if (isCompat && partnerSign) {
+    const partnerProfile = ZODIAC_DEEP_PROFILES[partnerSign.id] || ZODIAC_DEEP_PROFILES.aries;
     const sameEl = sign.element === partnerSign.element;
     const harmonicPairs =
       (sign.element === "Lửa" && partnerSign.element === "Khí") ||
@@ -668,15 +936,17 @@ export async function synthesizeZodiacReading(params: {
       (sign.element === "Nước" && partnerSign.element === "Đất");
 
     const theme = sameEl
-      ? "Đồng Nguyên Tố · Tần Số Cộng Hưởng"
+      ? "Đồng Nguyên Tố · Bắt Sóng Cực Nhanh"
       : harmonicPairs
       ? "Bổ Trợ Tự Nhiên · Dễ Đồng Hành Lâu Dài"
-      : "Tương Phản Thú Vị · Bồi Đắp Qua Thấu Hiểu";
+      : "Tương Phản Hút Nhau · Bồi Đắp Qua Thấu Hiểu";
 
     let overview = `Sự kết hợp giữa ${sign.viName} (${sign.element}, chủ tinh ${sign.ruler}) và ${partnerSign.viName} (${partnerSign.element}, chủ tinh ${partnerSign.ruler}) tạo nên bức tranh "${theme}". ${
-      sameEl || harmonicPairs
-        ? "Hai cung dễ bắt nhịp trong giao tiếp, chia sẻ cùng tầm nhìn và hỗ trợ nhau tiến bộ tự nhiên."
-        : "Hai bạn mang hai góc nhìn khác biệt — nếu tôn trọng nhịp sống riêng sẽ trở thành mảnh ghép bổ khuyết cực kỳ đắt giá cho nhau."
+      sameEl
+        ? "Cùng chung nguyên tố nên hai bạn hiểu nhau rất nhanh, chỉ cần nhường nhau một nhịp khi cùng nóng hoặc cùng bướng."
+        : harmonicPairs
+          ? "Năng lượng hai cung nuôi dưỡng nhau tự nhiên — một người khơi nguồn hứng khởi, người kia giữ nhịp bền bỉ."
+          : "Hai bạn mang hai góc nhìn khác biệt — khi tôn trọng nhịp sống riêng sẽ trở thành mảnh ghép bổ khuyết cực kỳ đắt giá cho nhau."
     }`;
 
     if (isLocalLlmReady()) {
@@ -691,23 +961,33 @@ export async function synthesizeZodiacReading(params: {
       title: `Hòa Hợp Chiêm Tinh: ${sign.viName} & ${partnerSign.viName}`,
       celestialTheme: theme,
       overview,
-      loveAndConnection: `${sign.viName} mang nét ${sign.traits.toLowerCase()} còn ${partnerSign.viName} nổi bật ở sự ${partnerSign.traits.toLowerCase()} Chìa khóa gắn kết là đối thoại thẳng thắn và giữ sự tôn trọng không gian riêng.`,
-      workAndFinance: `Trong hợp tác công việc, một người giỏi khởi xướng định hướng, người còn lại giỏi tinh chỉnh chi tiết — phân vai rõ ràng ngay từ đầu sẽ mang lại hiệu suất rất cao.`,
-      innerBalance: `Dành thời gian cùng trải nghiệm hoạt động ngoài trời hoặc trò chuyện sâu không thiết bị điện tử để làm mới kết nối cảm xúc.`,
+      loveAndConnection: `${sign.viName} nổi bật ở nét ${sign.traits.toLowerCase()} còn ${partnerSign.viName} mang sắc thái ${partnerSign.traits.toLowerCase()} ${
+        sameEl || harmonicPairs
+          ? "Dễ tạo nhiều khoảnh khắc vui vẻ, ăn ý từ những câu chuyện đời thường."
+          : "Nên thống nhất cách nói chuyện nhẹ nhàng mỗi khi khác quan điểm để giữ ấm lửa tình."
+      }`,
+      workAndFinance: `Khi kết hợp làm việc, ${sign.viName} mang lại thế mạnh của nguyên tố ${sign.element}, còn ${partnerSign.viName} bổ sung góc nhìn của nguyên tố ${partnerSign.element} — phân vai rõ ngay từ đầu sẽ rất hiệu quả.`,
+      innerBalance: `Gợi ý chung: chọn khung giờ đẹp ${profile.time} hoặc ${partnerProfile.time} cho những buổi trò chuyện quan trọng và trải nghiệm mới cùng nhau.`,
       harmonicAttributes: {
-        color: attr.color,
-        number: "2 · 6 · 9",
-        bestTime: attr.time,
+        color: profile.color,
+        number: `${((sign.startMonth + partnerSign.startMonth) % 9) + 1} · ${((sign.startDay + partnerSign.startDay) % 9) + 1}`,
+        bestTime: profile.time,
         companionSign: partnerSign.viName,
       },
-      advice: `Lấy sự thấu hiểu làm cầu nối: điều khác biệt giữa ${sign.viName} và ${partnerSign.viName} chính là cơ hội để cả hai cùng trưởng thành.`,
+      advice: `Điều khiến ${sign.viName} và ${partnerSign.viName} đi đường dài cùng nhau chính là sự tò mò, tôn trọng và cùng cười trước những khác biệt dễ thương.`,
     };
   }
 
   const periodText =
     period === "daily" ? "hôm nay" : period === "weekly" ? "tuần này" : "tháng này";
+  const periodFocus =
+    period === "daily"
+      ? "Chú trọng tinh thần vui vẻ, xử lý gọn việc trước mắt và tận hưởng niềm vui nhỏ trong ngày."
+      : period === "weekly"
+        ? "Tuần này thích hợp sắp xếp lịch rõ ràng từ đầu tuần, chốt cuộc hẹn quan trọng vào giữa tuần và nạp lại năng lượng cuối tuần."
+        : "Tháng này mở ra nhịp chuyển biến rõ rệt cho kế hoạch dài hơi — ưu tiên chất lượng mối quan hệ và tài chính bền vững.";
 
-  let overview = `Trong chu kỳ ${periodText}, chòm sao ${sign.viName} (nguyên tố ${sign.element}, nhóm ${sign.modality}, chủ tinh ${sign.ruler}) đón luồng khí thuận lợi để tập trung vào mục tiêu cốt lõi. Bản chất "${sign.traits}" giúp bạn giải quyết gọn gàng những đầu việc còn dang dở.`;
+  let overview = `Trong chu kỳ ${periodText}, chòm sao ${sign.viName} (nguyên tố ${sign.element}, nhóm ${sign.modality}, chủ tinh ${sign.ruler}) phát huy rõ nét khí chất "${sign.traits}". ${periodFocus}`;
 
   if (isLocalLlmReady()) {
     const hfNote = await generateHuggingFaceCommentary({
@@ -721,17 +1001,79 @@ export async function synthesizeZodiacReading(params: {
     title: `Bản Đồ Sao ${sign.viName} — Vận Trình ${period === "daily" ? "Hôm Nay" : period === "weekly" ? "Tuần Này" : "Tháng Này"}`,
     celestialTheme: `Vượng Khí ${sign.element} · Chủ Tinh ${sign.ruler}`,
     overview,
-    loveAndConnection: `Sự chân thành và lắng nghe trọn vẹn giúp các mối quan hệ của ${sign.viName} trở nên ấm áp hơn. Người độc thân dễ có cuộc trò chuyện đáng nhớ trong môi trường học tập hoặc công việc.`,
-    workAndFinance: `Ưu tiên hoàn thiện công việc có giá trị dài hạn thay vì chạy theo quá nhiều lời mời cùng lúc. Chi tiêu nên giữ nguyên tắc dự phòng rõ ràng.`,
-    innerBalance: `Năng lượng nguyên tố ${sign.element} cần được tái tạo bằng nhịp sinh hoạt điều độ và 15 phút tĩnh lặng cuối ngày.`,
+    loveAndConnection: profile.love,
+    workAndFinance: profile.work,
+    innerBalance: profile.balance,
     harmonicAttributes: {
-      color: attr.color,
-      number: String((sign.startMonth + sign.startDay) % 9 + 1),
-      bestTime: attr.time,
-      companionSign: attr.ally,
+      color: profile.color,
+      number: String(((sign.startMonth * 2 + sign.startDay) % 9) + 1),
+      bestTime: profile.time,
+      companionSign: profile.ally,
     },
-    advice: `Đi chậm lại một nhịp để nhìn rõ bức tranh toàn cảnh — khi tâm sáng, mọi lựa chọn của ${sign.viName} đều đi đúng quỹ đạo.`,
+    advice: profile.advice,
   };
+}
+
+const TRIGRAM_GUIDANCE: Record<
+  string,
+  { doItem: string; avoidItem: string; proverb: string }
+> = {
+  Càn: {
+    doItem: "Chủ động đứng ra dẫn dắt, đặt mục tiêu rõ ràng và hành động dứt khoát theo chính đạo",
+    avoidItem: "Tự mãn, nóng vội tiến quá mức khi chưa chuẩn bị kỹ hậu phương",
+    proverb: "Thiên hành kiện, quân tử dĩ tự cường bất tức — bền bỉ vươn lên ắt hanh thông.",
+  },
+  Khôn: {
+    doItem: "Lắng nghe, bao dung, chăm lo nền tảng và đồng hành hỗ trợ đội nhóm/đối tác",
+    avoidItem: "Cứng đầu tranh thắng hơn thua hoặc tự ôm hết áp lực mà không chia sẻ",
+    proverb: "Địa thế Khôn, quân tử dĩ hậu đức tải vật — lấy đức dày và sự mềm mại để thu phục lòng người.",
+  },
+  Chấn: {
+    doItem: "Bắt đầu bước khởi động mới thật nhanh nhạy, biến thay đổi bất ngờ thành cơ hội bật lên",
+    avoidItem: "Hoảng loạn trước biến động nhỏ hoặc hành động hấp tấp thiếu kiểm tra",
+    proverb: "Sấm vang mở trời mới — giữ tâm vững giữa biến động thì thời cơ tự hiện ra.",
+  },
+  Tốn: {
+    doItem: "Mềm dẻo thương lượng, thấm dần từng bước như gió nhẹ và tận dụng quan hệ ngoại giao",
+    avoidItem: "Do dự quá lâu khiến cơ hội trôi qua hoặc đổi ý liên tục giữa chừng",
+    proverb: "Gió lành thấm sâu — kiên trì mềm mỏng lại đi xa hơn sức ép cưỡng cầu.",
+  },
+  Khảm: {
+    doItem: "Giữ bình tĩnh quan sát kỹ rủi ro, chuẩn bị phương án dự phòng và đi chậm chắc qua đoạn khó",
+    avoidItem: "Đánh cược liều lĩnh, tin lời hứa suông hoặc bỏ cuộc khi gặp trở ngại đầu tiên",
+    proverb: "Nước chảy qua khe hiểm vẫn ra biển lớn — giữ lòng thành tín ắt vượt mọi thử thách.",
+  },
+  Ly: {
+    doItem: "Trình bày minh bạch, làm nổi bật giá trị thật và dựa vào người đồng hành đáng tin cậy",
+    avoidItem: "Nóng nảy bộc phát cảm xúc hoặc chỉ chú trọng hình thức bề ngoài mà thiếu chiều sâu",
+    proverb: "Ánh sáng rực rỡ nhờ có điểm tựa — tâm sáng và việc minh bạch sẽ tự hút quý nhân.",
+  },
+  Cấn: {
+    doItem: "Tạm dừng lại kiểm điểm, củng cố nội lực, học thêm kiến thức và đợi thời điểm chín muồi",
+    avoidItem: "Cố đấm ăn xôi hoặc ép tiến độ khi các điều kiện khách quan chưa sẵn sàng",
+    proverb: "Vững như núi non — biết dừng đúng lúc chính là trí tuệ cao nhất để bước tiếp xa hơn.",
+  },
+  Đoài: {
+    doItem: "Giao tiếp cởi mở, mang lại niềm vui cho đối tác và chốt thỏa thuận trên tinh thần đôi bên cùng vui",
+    avoidItem: "Nói lời thiếu suy nghĩ, cả nể hứa quá khả năng hoặc chủ quan sau thắng lợi nhỏ",
+    proverb: "Hòa khí sinh tài — lời nói ấm áp và sự chân thành mở ra muôn cửa thuận lợi.",
+  },
+};
+
+const CHANGING_LINE_NOTES: Record<number, string> = {
+  1: "Hào 1 (Khởi đầu): sự việc mới chớm manh nha, cần chuẩn bị nền kỹ và chưa nên vội phô trương.",
+  2: "Hào 2 (Nền tảng): vị trí đắc trung, dễ gặp người hỗ trợ tốt nếu giữ thái độ khiêm tốn và thực tế.",
+  3: "Hào 3 (Chuyển tiếp): giai đoạn nhiều thử thách và ngã rẽ, nên cẩn trọng lời nói và hợp đồng.",
+  4: "Hào 4 (Cận kề cơ hội): cơ hội đang tới rất gần, cần linh hoạt phối hợp và tránh vượt quyền.",
+  5: "Hào 5 (Đỉnh cao – Quân vị): thời vận sáng rõ nhất, thuận lợi ra quyết định chính và gặt hái thành quả.",
+  6: "Hào 6 (Cực điểm – Chuyển chu kỳ): mọi việc đã tới độ chín muồi hoặc sắp đổi chiều, nên biết thu gọn đúng lúc.",
+};
+
+function extractTrigramKey(trigramLabel: string): string {
+  for (const key of Object.keys(TRIGRAM_GUIDANCE)) {
+    if (trigramLabel.includes(key)) return key;
+  }
+  return "Càn";
 }
 
 export async function synthesizeIChingReading(params: {
@@ -745,11 +1087,15 @@ export async function synthesizeIChingReading(params: {
   const { question, category, hexagram, changingLines, yangCount, destiny } = params;
   const yinCount = 6 - yangCount;
   const hasChanging = changingLines.length > 0;
+  const upperKey = extractTrigramKey(hexagram.upperTrigram);
+  const lowerKey = extractTrigramKey(hexagram.lowerTrigram);
+  const upperGuide = TRIGRAM_GUIDANCE[upperKey];
+  const lowerGuide = TRIGRAM_GUIDANCE[lowerKey];
 
-  let answerToQuestion = `Với câu hỏi về ${category.toLowerCase()} ("${question}"), bạn gieo được Quẻ số ${hexagram.number} — ${hexagram.name} (${hexagram.hanViet}). Ý tượng cốt lõi của quẻ là: ${hexagram.essence} ${
+  let answerToQuestion = `Với câu hỏi về ${category.toLowerCase()} ("${question}"), bạn gieo được Quẻ số ${hexagram.number} — ${hexagram.name} (${hexagram.hanViet}). Ý tượng cốt lõi của quẻ: ${hexagram.essence} ${
     destiny
-      ? `Đối chiếu với bản mệnh ${destiny.canChi} (${destiny.napAm}, hành ${destiny.element}), thời vận đang khuyến khích bạn hành sự có kế hoạch và giữ chữ tín làm đầu.`
-      : "Đây là tín hiệu nhắc bạn nắm rõ quy luật thời thế để tiến thoái đúng nhịp."
+      ? `Đối chiếu với bản mệnh ${destiny.canChi} (${destiny.napAm}, hành ${destiny.element}), thời vận khuyên bạn kết hợp khí chất ${lowerKey} ở bên trong với cách ứng xử ${upperKey} ở bên ngoài.`
+      : `Nội quái ${lowerKey} gặp Ngoại quái ${upperKey} nhắc bạn tiến thoái đúng nhịp thời thế.`
   }`;
 
   if (isLocalLlmReady()) {
@@ -761,6 +1107,22 @@ export async function synthesizeIChingReading(params: {
     if (hfNote) answerToQuestion += ` [AI Qwen 2.5]: ${hfNote}`;
   }
 
+  const changingDetail = hasChanging
+    ? `Quẻ có hào động tại Hào ${changingLines.join(", ")}: ${changingLines
+        .slice(0, 2)
+        .map((n) => CHANGING_LINE_NOTES[n] || "")
+        .join(" ")}`
+    : "Quẻ tĩnh (không có hào động) biểu thị cục diện tương đối ổn định — kết quả phụ thuộc chủ yếu vào sự kiên định và nhất quán từ phía bạn.";
+
+  const categoryDo =
+    category.includes("Tài lộc")
+      ? "Rà soát dòng tiền thực tế, ưu tiên kênh chắc chắn và tránh dồn vốn theo tâm lý đám đông"
+      : category.includes("Tình duyên")
+        ? "Mở lòng lắng nghe và chia sẻ chân thành thay vì suy đoán trong im lặng"
+        : category.includes("Phong Thủy")
+          ? "Dọn gọn lối đi, mở sáng góc bàn làm việc và bổ sung vật liệu hợp hành bản mệnh"
+          : "Chốt 1 đầu việc quan trọng nhất trong tuần này để tạo đà hanh thông rõ ràng";
+
   return {
     verdictLabel:
       yangCount >= 4
@@ -770,9 +1132,7 @@ export async function synthesizeIChingReading(params: {
         : "Âm Dương Quân Bình · Thuận Thế Hành Đạo",
     hexagramMeaning: `Thượng Quái ${hexagram.upperTrigram} kết hợp Hạ Quái ${hexagram.lowerTrigram} tạo nên tượng ${hexagram.name}. ${hexagram.essence}`,
     answerToQuestion,
-    changingLinesInsight: hasChanging
-      ? `Quẻ xuất hiện hào động tại vị trí Hào ${changingLines.join(", ")} — cho thấy tình thế không đứng yên mà sắp có chuyển biến rõ nét. Cần chủ động chuẩn bị phương án dự phòng và đón đầu thay đổi.`
-      : "Quẻ tĩnh (không có hào động) biểu thị hoàn cảnh hiện tại tương đối ổn định, kết quả phụ thuộc lớn vào sự bền bỉ và nhất quán trong lựa chọn ban đầu của bạn.",
+    changingLinesInsight: changingDetail,
     yinYangFengShui: {
       yinYangState: `Tỷ lệ ${yangCount} hào Dương / ${yinCount} hào Âm: ${
         yangCount > yinCount
@@ -789,17 +1149,13 @@ export async function synthesizeIChingReading(params: {
         : "Giữ không gian làm việc gọn gàng, thông gió tự nhiên và mở sáng góc phía Đông hoặc Đông Nam để kích hoạt sinh khí mới.",
     },
     dosAndDonts: {
-      shouldDo: [
-        "Giữ thái độ điềm tĩnh, minh bạch các điều khoản và tham khảo thêm ý kiến người có kinh nghiệm",
-        "Hành động theo từng mốc nhỏ chắc chắn, ưu tiên chất lượng bền vững",
-        "Nuôi dưỡng chữ tín và sự hài hòa trong quan hệ với cộng sự",
-      ],
+      shouldDo: [upperGuide.doItem, lowerGuide.doItem, categoryDo],
       shouldAvoid: [
-        "Quyết định theo cảm xúc nhất thời hoặc nghe theo lời đồn thiếu kiểm chứng",
-        "Đốt cháy giai đoạn hoặc dồn toàn bộ nguồn lực vào một kênh rủi ro cao",
-        "Cố chấp giữ cách làm cũ khi hoàn cảnh đã phát tín hiệu chuyển đổi",
+        upperGuide.avoidItem,
+        lowerGuide.avoidItem,
+        "Bỏ qua tín hiệu thực tế chỉ vì cảm xúc nhất thời",
       ],
     },
-    proverb: "Thuận thời mà tiến, giữ đức mà bền — biết đủ và biết dừng chính là gốc của cát tường.",
+    proverb: upperGuide.proverb,
   };
 }

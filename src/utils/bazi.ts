@@ -576,6 +576,83 @@ const WORK_STYLE_BY_DAY_STEM: Record<number, string> = {
   9: "Phong cách Quý Thủy: trực giác nhạy và thấu cảm tốt, hợp tư vấn chuyên sâu, sáng tạo mềm và dịch vụ chăm sóc tinh tế.",
 };
 
+const DA_YUN_THEME_BY_GOD: Record<string, { good: string; mid: string; hard: string }> = {
+  "Chính Quan": {
+    good: "Vận danh vị mở sáng: dễ thăng chức, nhận trọng trách hoặc được tổ chức lớn trọng dụng.",
+    mid: "Vận kỷ luật & ổn định: công việc vào khuôn khổ rõ ràng, uy tín tăng đều qua từng năm.",
+    hard: "Áp lực trách nhiệm & quy chuẩn cao: nên giữ hồ sơ minh bạch và tránh ôm việc vượt sức.",
+  },
+  "Thất Sát": {
+    good: "Vận đột phá mạnh: gặp thử thách lớn nhưng bản lĩnh vượt trội giúp bật lên vị thế mới.",
+    mid: "Giai đoạn đổi mới quyết liệt: hợp tái cấu trúc sự nghiệp hoặc nhận dự án khó có thưởng cao.",
+    hard: "Cạnh tranh gắt và áp lực tâm lý: ưu tiên an toàn, tránh nóng nảy hay đối đầu trực diện.",
+  },
+  "Chính Tài": {
+    good: "Vận tiền bạc bền chắc: thu nhập chính tăng đều, thuận mua tài sản hoặc chốt việc lớn.",
+    mid: "Dòng tiền thực tế ổn định: làm đâu chắc đó, hợp tích lũy dài hạn và quản lý chi tiêu chặt.",
+    hard: "Chi tiêu phát sinh dễ làm hụt quỹ dự phòng: hạn chế vay mượn hoặc đầu tư thiếu chắc chắn.",
+  },
+  "Thiên Tài": {
+    good: "Vận lộc ngoài dự kiến: mở cửa kinh doanh, hợp tác tay trái hoặc đón cơ hội tài chính bất ngờ.",
+    mid: "Năng động giao thương & mở rộng mối quan hệ: tiền đến qua sự nhanh nhạy thị trường.",
+    hard: "Dòng tiền lên xuống thất thường: tránh lướt sóng mạo hiểm hay hùn hạp không rõ hợp đồng.",
+  },
+  "Thực Thần": {
+    good: "Vận hưởng phúc & sáng tạo: tinh thần nhẹ nhàng, tài năng tỏa sáng tự nhiên và có lộc ăn nói.",
+    mid: "Nhịp sống dễ chịu, thích hợp phát triển nghề tay trái, ẩm thực, nghệ thuật hoặc chuyên môn riêng.",
+    hard: "Dễ chùng nhịp hoặc thiếu quyết liệt: đặt mục tiêu rõ ràng để không bỏ lỡ thời cơ tốt.",
+  },
+  "Thương Quan": {
+    good: "Vận tỏa sáng cá tính: ý tưởng độc đáo giúp tạo dấu ấn riêng, hợp làm thương hiệu hoặc tự doanh.",
+    mid: "Tư duy phản biện mạnh, muốn thoát khuôn mẫu cũ — nhớ giữ lời nói mềm mỏng để tránh thị phi.",
+    hard: "Dễ va chạm cấp trên hoặc đối tác vì thẳng tính: chuyển năng lượng vào sáng tạo sản phẩm.",
+  },
+  "Chính Ấn": {
+    good: "Vận quý nhân & bằng cấp: gặp người chỉ đường mát tay, thuận học nâng cao và ổn định gia đạo.",
+    mid: "Mười năm bồi đắp chiều sâu tri thức, uy tín nghề nghiệp và sự bình an tinh thần.",
+    hard: "Dễ do dự nghĩ nhiều hơn làm: chủ động ra quyết định thực tế thay vì chờ hoàn hảo.",
+  },
+  "Thiên Ấn": {
+    good: "Vận linh cảm & ngách riêng: bén duyên với lĩnh vực đặc thù, tư vấn, nghệ thuật hoặc nghiên cứu sâu.",
+    mid: "Tư duy khác biệt giúp tìm lối đi ít cạnh tranh; nên giữ kết nối ấm áp với người thân.",
+    hard: "Tâm trạng dễ khép kín hoặc hay đổi ý giữa chừng: duy trì thói quen sinh hoạt đều đặn.",
+  },
+  "Tỷ Kiên": {
+    good: "Vận đồng hành & tự chủ: có bạn bè, anh em hỗ trợ dựng cơ nghiệp, sức bền cá nhân rất cao.",
+    mid: "Tự lực cánh sinh rõ nét; chia rạch ròi quyền lợi khi hợp tác để giữ tình bền lâu.",
+    hard: "Dễ gặp cạnh tranh ngang hàng hoặc chia sẻ thị phần: cần tạo khác biệt thay vì đua giá.",
+  },
+  "Kiếp Tài": {
+    good: "Vận mở rộng mạng lưới mạnh: giỏi huy động nguồn lực, khuấy động đội nhóm và đánh nhanh thắng nhanh.",
+    mid: "Nhiều cơ hội giao lưu, làm ăn chung nhưng luôn giữ một khoản tích lũy riêng cho gia đình.",
+    hard: "Đề phòng hao tài vì cả nể, đứng tên bảo lãnh hoặc đầu tư theo phong trào đám đông.",
+  },
+};
+
+const HEALTH_NOTE_BY_ELEMENT: Record<ElementName, string> = {
+  Kim: "Lưu ý dưỡng hệ hô hấp, da và cổ vai gáy; không khí thoáng sạch và tập thở sâu rất có lợi.",
+  Mộc: "Chú ý giấc ngủ trước 23h để dưỡng gan mật, mắt và giảm căng thẳng thần kinh.",
+  Thủy: "Giữ ấm bàn chân, uống đủ nước và tránh thức khuya kéo dài để bảo vệ thận và lưng dưới.",
+  Hỏa: "Cân bằng nhịp làm việc để dưỡng tim mạch, huyết áp và tránh nóng trong người khi quá tải.",
+  Thổ: "Ăn uống đúng bữa, hạn chế đồ quá lạnh hoặc bỏ bữa để hệ tiêu hóa và dạ dày luôn khỏe.",
+};
+
+const LOVE_CUE_BY_GOD: Record<TenGodGroup, string> = {
+  tai: "Trong tình cảm chuộng sự thực tế, ấm áp và biết chăm lo đời sống chung; hợp người đồng điệu mục tiêu tài chính – gia đình.",
+  quan: "Coi trọng sự tin cậy, bản lĩnh và trách nhiệm; mối quan hệ bền chặt nhất khi cả hai cùng tôn trọng nguyên tắc sống của nhau.",
+  an: "Cần cảm giác an toàn, được lắng nghe và thấu hiểu tinh thần; hợp người điềm đạm, bao dung và biết chia sẻ chiều sâu.",
+  thuc: "Yêu bằng sự lãng mạn, hài hước và những cử chỉ tinh tế; giữ lửa tình yêu bằng các trải nghiệm mới mẻ thay vì khuôn mẫu khô khan.",
+  ty: "Tình cảm bình đẳng như đôi bạn tri kỷ; cần nhường nhịn cái tôi một bước khi bất đồng để hòa khí luôn ấm êm.",
+};
+
+const HAU_VAN_STYLE_BY_GOD: Record<TenGodGroup, string> = {
+  tai: "Hậu vận có lộc tài sản tích lũy, dễ hưởng nguồn thu thụ động từ nhà đất, cổ tức hoặc cơ sở kinh doanh đã dựng nền.",
+  quan: "Về sau có uy tín và tiếng nói trong gia đình lẫn cộng đồng; hợp vai trò cố vấn, điều phối hoặc quản lý nhẹ nhàng.",
+  an: "Tuổi xế chiều nghiêng về sự thanh nhàn, yêu thích đọc sách, chia sẻ kinh nghiệm, chăm sóc sức khỏe và sum vầy gia đình.",
+  thuc: "Hậu vận tươi trẻ, giàu niềm vui sống — dễ gắn bó với sở thích nghệ thuật, ẩm thực, du lịch hoặc truyền nghề cho lớp sau.",
+  ty: "Cuộc sống về sau tự chủ, không thích lệ thuộc; có hội bạn đồng niên thân thiết và tinh thần rất năng động.",
+};
+
 function mapTenGodToGroup(tenGod: string): TenGodGroup {
   if (tenGod === "Chính Tài" || tenGod === "Thiên Tài") return "tai";
   if (tenGod === "Chính Quan" || tenGod === "Thất Sát") return "quan";
@@ -1021,12 +1098,13 @@ export function calculateBaziChart(params: {
 
     const cycleStartAge = startAge + i * 10;
     const cycleEndAge = cycleStartAge + 9;
+    const godThemes = DA_YUN_THEME_BY_GOD[tenGod] || DA_YUN_THEME_BY_GOD["Chính Ấn"];
     const theme =
       favorability === "Cát Vận"
-        ? `Gặp hành trợ vận (${s.element}/${b.element} chạm Dụng–Hỷ Thần), thuận mở rộng quy mô, thăng tiến và chốt cột mốc lớn.`
+        ? godThemes.good
         : favorability === "Rèn Lực"
-          ? `Vận rèn bản lĩnh (${tenGod}), nên giữ kỷ luật tài chính, tích lũy chuyên môn và tránh đầu tư cảm tính.`
-          : `Nhịp vận ổn định (${tenGod}), thích hợp củng cố nền tảng, mở rộng quan hệ chất lượng và chuẩn bị đà bứt phá.`;
+          ? godThemes.hard
+          : godThemes.mid;
 
     return {
       index: i + 1,
@@ -1048,6 +1126,7 @@ export function calculateBaziChart(params: {
   const trungTone = evaluateStageTone(dayPillar, dungThan, hyThan, kyThan);
   const hauTone = evaluateStageTone(hourPillar, dungThan, hyThan, kyThan);
 
+  const monthGodGroup = mapTenGodToGroup(monthPillar.stemTenGod);
   const tienVan: LifeStageAnalysis = {
     stageKey: "tienVan",
     label: "Tiền Vận",
@@ -1060,19 +1139,23 @@ export function calculateBaziChart(params: {
           ? "Tự Lập Rèn Chí"
           : "Tích Lũy Nền Tảng",
     headline: `Giai đoạn định hình gốc rễ dưới khí ${monthPillar.stemTenGod} (${monthPillar.canChi})`,
-    overview: `Tiền vận chịu ảnh hưởng mạnh từ Trụ Năm ${yearPillar.canChi} (${yearPillar.napAm}) và Lệnh Tháng ${monthPillar.canChi} (${seasonSupport}). Đây là chặng đường bạn ${describeTenGodLifeCue(
+    overview: `Tiền vận chịu ảnh hưởng trực tiếp từ Trụ Năm ${yearPillar.canChi} (${yearPillar.napAm}) và Lệnh Tháng ${monthPillar.canChi} (${seasonSupport}). Đây là chặng đường bạn ${describeTenGodLifeCue(
       monthPillar.stemTenGod
     )}. ${
       tienTone === "Vượng Cát"
-        ? `Nhờ Trụ Tháng mang khí ${monthPillar.stem.element}/${monthPillar.branch.element} tương hợp với Dụng–Hỷ Thần, tuổi trẻ dễ sớm gặp môi trường tốt hoặc quý nhân dẫn lối.`
-        : `Tuổi trẻ có phần tự xoay xở và thử sai nhiều lần, nhưng chính trải nghiệm trước tuổi 30 sẽ tôi luyện độ chín rất vững cho giai đoạn sau.`
+        ? `Nhờ Trụ Tháng mang khí ${monthPillar.stem.element}/${monthPillar.branch.element} chạm Dụng–Hỷ Thần, tuổi trẻ dễ sớm gặp môi trường hợp vía hoặc quý nhân mở đường.`
+        : `Tuổi trẻ có phần tự xoay xở và trải nghiệm nhiều vai trò khác nhau, nhưng chính vốn thực tế trước tuổi 30 lại giúp bạn bật rất chắc về sau.`
     }`,
     careerAndWealth: `Khởi sự dễ bén duyên với nhóm việc ${personalizedCareers[0].toLowerCase()}. ${workStyleHint}`,
-    relationshipsAndHealth: `Học cách cân bằng giữa cái tôi ${dayMasterStem.name} ${dmElement} với kỳ vọng gia đình. Nên giữ lịch sinh hoạt điều độ để không hao lực sớm.`,
-    keyAdvice: `Ưu tiên học một kỹ năng lõi thật sâu và xây dựng uy tín cá nhân trước tuổi 28–30; đừng sốt ruột so sánh tốc độ với người khác.`,
+    relationshipsAndHealth: `${LOVE_CUE_BY_GOD[monthGodGroup]} ${HEALTH_NOTE_BY_ELEMENT[dmElement]}`,
+    keyAdvice:
+      monthGodGroup === "thuc" || monthGodGroup === "tai"
+        ? `Tận dụng sự nhạy bén tuổi trẻ để thử sức thực tế và tạo sản phẩm/kết quả đo đếm được, nhưng nhớ giữ kỷ luật tích lũy.`
+        : `Ưu tiên rèn 1–2 kỹ năng lõi thật sâu và xây dựng uy tín cá nhân trước tuổi 30; nền móng càng chắc thì trung vận bật càng xa.`,
   };
 
   const dayBranchMainGod = dayPillar.hiddenStemsDetail[0]?.tenGod || "Tỷ Kiên";
+  const dayGodGroup = mapTenGodToGroup(dayBranchMainGod);
   const trungVan: LifeStageAnalysis = {
     stageKey: "trungVan",
     label: "Trung Vận",
@@ -1085,19 +1168,23 @@ export function calculateBaziChart(params: {
           ? "Bản Lĩnh Chuyển Mình"
           : "Vững Vàng Tích Sản",
     headline: `Trụ cột cuộc đời xoay quanh Nhật Chủ ${dayMasterStem.name} ${dmElement} & Cung Phu Thê (${dayBranchMainGod})`,
-    overview: `Trung vận là tâm điểm của lá số Bát Tự, phản chiếu trực tiếp qua Trụ Ngày ${dayPillar.canChi}. Với Nhật Chủ ${dayMasterStem.natureTitle} (${strengthStatus}), từ ngoài 30 tuổi bạn bước vào giai đoạn ${describeTenGodLifeCue(
+    overview: `Trung vận phản chiếu trực tiếp qua Trụ Ngày ${dayPillar.canChi}. Với Nhật Chủ ${dayMasterStem.natureTitle} (${strengthStatus}), từ ngoài 30 tuổi bạn bước vào giai đoạn ${describeTenGodLifeCue(
       dayBranchMainGod
     )}. ${
       daYunCycles.slice(2, 5).some((c) => c.favorability === "Cát Vận")
-        ? `Đặc biệt các Đại Vận trung niên có nhịp Cát Vận chạm Dụng Thần ${dungThan}, mở ra cơ hội tạo bước nhảy vọt về tài sản và vị thế.`
-        : `Giai đoạn này thắng lớn nhờ chiến lược chắc chắn, chọn đúng cộng sự bổ hành ${dungThan} và biết giữ nhịp bền bỉ.`
+        ? `Các Đại Vận trung niên có nhịp Cát Vận chạm Dụng Thần ${dungThan}, tạo thời cơ rõ rệt để nâng tầm thu nhập và vị thế.`
+        : `Giai đoạn này thắng lớn nhờ chiến lược chắc chắn, chọn cộng sự bổ hành ${dungThan} và giữ nhịp phát triển đều đặn.`
     }`,
     careerAndWealth: `Từ ngoài 30 tuổi, tài vận mở mạnh nhất khi tập trung sâu vào mảng ${personalizedCareers[1].toLowerCase()} hoặc ${personalizedCareers[2].toLowerCase()} thay vì ôm đồm quá nhiều hướng.`,
-    relationshipsAndHealth: `Cung Phu Thê tọa ${dayPillar.branch.name} (${dayBranchMainGod}) cho thấy người đồng hành lý tưởng là người bổ trợ sự cân bằng cho khí ${dmElement}. Chú ý giữ cân bằng giữa áp lực công việc và nghỉ ngơi.`,
-    keyAdvice: `Mọi quyết định lớn ở trung vận nên soi qua Dụng Thần ${dungThan}: ưu tiên sự minh bạch, đối tác bổ khuyết và tích lũy tài sản bền vững.`,
+    relationshipsAndHealth: `Cung Phu Thê tọa ${dayPillar.branch.name} (${dayBranchMainGod}): ${LOVE_CUE_BY_GOD[dayGodGroup]} ${HEALTH_NOTE_BY_ELEMENT[kyThan]}`,
+    keyAdvice:
+      strengthStatus === "Thân Vượng"
+        ? `Nội lực trung vận rất mạnh — hãy chuyển năng lượng dư thành tài sản, thương hiệu riêng hoặc vai trò dẫn dắt thay vì để áp lực biến thành nóng vội.`
+        : `Đừng tự gánh mọi việc một mình: kết hợp với cộng sự hợp hành ${dungThan} và tập trung vào đúng thế mạnh lõi sẽ giúp bạn đi rất bền.`,
   };
 
   const hourMainGod = hourPillar ? hourPillar.stemTenGod : "Thực Thần";
+  const hourGodGroup = mapTenGodToGroup(hourMainGod);
   const hauVan: LifeStageAnalysis = {
     stageKey: "hauVan",
     label: "Hậu Vận",
@@ -1120,12 +1207,15 @@ export function calculateBaziChart(params: {
         )}. ${
           hauTone === "Vượng Cát"
             ? `Vì Trụ Giờ trợ Dụng–Hỷ Thần (${dungThan}/${hyThan}), càng về sau cuộc sống càng thư thái, con cháu hoặc người kế thừa có lộc và hậu vận viên mãn.`
-            : `Hậu vận an yên khi bạn chủ động chuyển từ "tự gánh tất cả" sang cố vấn, truyền kinh nghiệm và sống gần không gian bổ hành ${dungThan}.`
+            : `Hậu vận an yên khi bạn chủ động trao quyền dần, tận hưởng thành quả và sống gần không gian bổ hành ${dungThan}.`
         }`
-      : `Do bạn chưa chọn giờ sinh cụ thể, phần Hậu Vận đang được luận dựa trên Dụng Thần ${dungThan} và các Đại Vận sau tuổi 55. Hãy chọn đúng khung giờ sinh (12 canh giờ Tý–Hợi) để mở khóa chính xác Trụ Giờ và cung Hậu Vận.`,
-    careerAndWealth: `Xu hướng chuyển sang vai trò cố vấn, đầu tư thụ động hoặc chia sẻ tri thức; tài sản tích lũy từ trung vận phát huy giá trị bảo trợ tuổi già.`,
-    relationshipsAndHealth: `Chăm sóc sức khỏe bằng cách bổ sung năng lượng ${dungThan} (màu ${dungCycle.colors.toLowerCase()}, hướng ${dungCycle.directions.toLowerCase()}) và giữ tinh thần lạc quan, gần gũi gia đình.`,
-    keyAdvice: `Gieo thói quen sống lành mạnh, giữ tâm rộng mở và chia sẻ phúc đức từ trung vận — đó chính là "chìa khóa vàng" giúp hậu vận càng về sau càng sáng.`,
+      : `Do bạn chưa chọn giờ sinh cụ thể, phần Hậu Vận đang được ước lượng từ Dụng Thần ${dungThan} và các Đại Vận sau tuổi 55. Hãy chọn đúng khung giờ sinh (12 canh giờ Tý–Hợi) để mở khóa chính xác Trụ Giờ.`,
+    careerAndWealth: `${HAU_VAN_STYLE_BY_GOD[hourGodGroup]} Mảng ${personalizedCareers[3].toLowerCase()} cũng là hướng nhẹ nhàng, phù hợp nếu muốn duy trì công việc tuổi trung – cao niên.`,
+    relationshipsAndHealth: `${HEALTH_NOTE_BY_ELEMENT[dungThan]} Không gian sống ưu tiên hướng ${dungCycle.directions.toLowerCase()} với sắc ${dungCycle.colors.toLowerCase()} để dưỡng thân tâm.`,
+    keyAdvice:
+      hauTone === "Vượng Cát"
+        ? `Càng về sau càng có lộc hậu phúc — giữ thói quen sẻ chia, truyền kinh nghiệm và tận hưởng niềm vui bên gia đình sẽ giúp tuổi già trọn vẹn.`
+        : `Chủ động chuẩn bị quỹ an dưỡng và nhịp sống lành mạnh từ tuổi 45–50; biết buông bớt lo toan chuyện nhỏ thì hậu vận tự khắc nhẹ nhàng.`,
   };
 
   const whyHourMatters = hasExactHour
