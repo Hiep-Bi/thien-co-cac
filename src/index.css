@@ -53,9 +53,76 @@
   transform: rotateY(180deg);
 }
 
+@keyframes shaker-wiggle {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  12% { transform: rotate(-14deg) translateY(-6px); }
+  25% { transform: rotate(13deg) translateY(3px); }
+  38% { transform: rotate(-16deg) translateY(-8px); }
+  52% { transform: rotate(15deg) translateY(2px); }
+  66% { transform: rotate(-12deg) translateY(-6px); }
+  80% { transform: rotate(10deg) translateY(2px); }
+}
+
+@keyframes stick-rattle {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-10px); }
+  50% { transform: translateY(2px); }
+  75% { transform: translateY(-7px); }
+}
+
+@keyframes stick-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-70px) rotate(-18deg) scale(0.88);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(8px) rotate(4deg) scale(1.03);
+  }
+  78% {
+    transform: translateY(-4px) rotate(-2deg) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes slip-unroll {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-shaker-wiggle {
+  animation: shaker-wiggle 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-stick-rattle {
+  animation: stick-rattle 0.28s ease-in-out infinite;
+}
+
+.animate-stick-drop {
+  animation: stick-drop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slip-unroll {
+  animation: slip-unroll 0.42s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tarot-card-inner {
+  .tarot-card-inner,
+  .animate-shaker-wiggle,
+  .animate-stick-rattle,
+  .animate-stick-drop,
+  .animate-slip-unroll {
     transition: none;
+    animation: none;
   }
   html {
     scroll-behavior: auto;

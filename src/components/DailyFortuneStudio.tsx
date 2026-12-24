@@ -6,10 +6,11 @@ import {
   Bookmark,
   Download,
   RefreshCw,
-  Cookie,
   Calendar,
   Shuffle,
   Stamp,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import {
   COOKIE_STAMP_PHRASES,
@@ -23,8 +24,10 @@ import { calculateBaziChart } from "../utils/bazi";
 
 type FortuneMode = "weekday" | "random" | "stamp";
 type CakeStyle = "cookie" | "dorayaki" | "bao" | "tag";
+type ShakePhase = "idle" | "shaking" | "dropped";
 
 interface ActiveFortuneSlip {
+  stickNumber: number;
   sourceLabel: string;
   vibeTitle: string;
   quote: string;
@@ -38,6 +41,43 @@ interface DailyFortuneStudioProps {
   profile: UserBirthProfile;
   onSaveReading: (reading: SavedReading) => void;
   onAskAi?: (prompt?: string) => void;
+}
+
+// Gentle procedural bamboo-stick rattle sound using Web Audio API (no external audio files needed)
+function playShakeRattleSound() {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const clickTimes = [0.05, 0.16, 0.28, 0.4, 0.52, 0.65, 0.82];
+    clickTimes.forEach((offset, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const isFinalDrop = idx === clickTimes.length - 1;
+      osc.type = isFinalDrop ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(isFinalDrop ? 680 : 320 + (idx % 3) * 75, ctx.currentTime + offset);
+      osc.frequency.exponentialRampToValueAtTime(
+        isFinalDrop ? 420 : 160,
+        ctx.currentTime + offset + (isFinalDrop ? 0.16 : 0.05)
+      );
+      gain.gain.setValueAtTime(isFinalDrop ? 0.12 : 0.06, ctx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        ctx.currentTime + offset + (isFinalDrop ? 0.18 : 0.06)
+      );
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + offset);
+      osc.stop(ctx.currentTime + offset + (isFinalDrop ? 0.2 : 0.07));
+    });
+    window.setTimeout(() => {
+      void ctx.close();
+    }, 1200);
+  } catch {
+    // Ignore audio errors if autoplay policy blocks
+  }
 }
 
 function drawFortuneCardPng(params: {
@@ -71,7 +111,7 @@ function drawFortuneCardPng(params: {
   ctx.fillStyle = "#C8A25A";
   ctx.font = "600 28px 'Be Vietnam Pro', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("THIÊN CƠ CÁC · BÓC BÁNH MỞ VẬN", 540, 140);
+  ctx.fillText("THIÊN CƠ CÁC · LẮC QUẺ MỞ VẬN", 540, 140);
 
   const cx = 540;
   const cy = params.isStampOnly ? 480 : 330;
@@ -199,10 +239,12 @@ export default function DailyFortuneStudio({
   const [mode, setMode] = useState<FortuneMode>("weekday");
   const [selectedWeekdayIdx, setSelectedWeekdayIdx] = useState<number>(todayFortune.dayIndex);
   const [selectedLuckGroup, setSelectedLuckGroup] = useState<LuckGroupId | "all">("all");
-  const [cracking, setCracking] = useState(false);
-  const [isOpened, setIsOpened] = useState(false);
+  const [phase, setPhase] = useState<ShakePhase>("idle");
+  const [dropKey, setDropKey] = useState<number>(0);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
   const [activeSlip, setActiveSlip] = useState<ActiveFortuneSlip>({
+    stickNumber: 68,
     sourceLabel: todayFortune.dayLabel,
     vibeTitle: todayFortune.vibeTitle,
     quote: todayFortune.featuredQuote,
@@ -218,6 +260,7 @@ export default function DailyFortuneStudio({
   const [savedNotice, setSavedNotice] = useState(false);
 
   const altarRef = useRef<HTMLDivElement | null>(null);
+  const timerRef = useRef<number | null>(null);
 
   const baziMini = useMemo(() => {
     if (!profile.birthDate) return null;
@@ -229,21 +272,30 @@ export default function DailyFortuneStudio({
     });
   }, [profile.birthDate, profile.birthHour, profile.birthMinute, profile.gender]);
 
-  const triggerCrack = (nextSlip: ActiveFortuneSlip, scrollToAltar = false) => {
-    setCracking(true);
+  const triggerShakeAndDrop = (nextSlip: Omit<ActiveFortuneSlip, "stickNumber">, scroll = false) => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    setPhase("shaking");
     setSavedNotice(false);
     setCopiedNotice(false);
-    if (scrollToAltar && window.innerWidth < 1024) {
+
+    if (soundEnabled) {
+      playShakeRattleSound();
+    }
+
+    if (scroll && window.innerWidth < 1024) {
       altarRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-    window.setTimeout(() => {
-      setActiveSlip(nextSlip);
-      setCracking(false);
-      setIsOpened(true);
-    }, 340);
+
+    const luckyNumbers = [8, 16, 18, 26, 28, 36, 39, 66, 68, 79, 86, 88, 99];
+    const stickNumber = luckyNumbers[Math.floor(Math.random() * luckyNumbers.length)];
+
+    timerRef.current = window.setTimeout(() => {
+      setActiveSlip({ ...nextSlip, stickNumber });
+      setDropKey((k) => k + 1);
+      setPhase("dropped");
+    }, 850);
   };
 
-  // Guaranteed to pick a DIFFERENT quote when cycling!
   const pickNextDistinct = (pool: string[], current: string): string => {
     if (pool.length <= 1) return pool[0] || current;
     const idx = pool.indexOf(current);
@@ -251,12 +303,12 @@ export default function DailyFortuneStudio({
     return pool[0];
   };
 
-  const handleOpenWeekdayCookie = (dayIdx: number, cycleNext = false) => {
+  const handleShakeWeekday = (dayIdx: number, cycleNext = false) => {
     const item = WEEKDAY_FORTUNES.find((d) => d.dayIndex === dayIdx) || todayFortune;
     setSelectedWeekdayIdx(item.dayIndex);
     const pool = [item.featuredQuote, ...item.bonusQuotes];
     const pickedQuote = cycleNext ? pickNextDistinct(pool, activeSlip.quote) : item.featuredQuote;
-    triggerCrack(
+    triggerShakeAndDrop(
       {
         sourceLabel: item.dayLabel,
         vibeTitle: item.vibeTitle,
@@ -270,12 +322,11 @@ export default function DailyFortuneStudio({
     );
   };
 
-  const handleOpenRandomLuckCookie = (groupId: LuckGroupId | "all", cycleNext = false) => {
+  const handleShakeRandomGroup = (groupId: LuckGroupId | "all", cycleNext = false) => {
     setSelectedLuckGroup(groupId);
     let chosenGroup = LUCK_GROUP_FORTUNES[0];
 
     if (groupId === "all") {
-      // Pick a different group than the current one so every click visibly changes!
       const others = LUCK_GROUP_FORTUNES.filter((g) => g.label !== activeSlip.vibeTitle);
       const source = others.length > 0 ? others : LUCK_GROUP_FORTUNES;
       chosenGroup = source[Math.floor(Math.random() * source.length)];
@@ -288,9 +339,9 @@ export default function DailyFortuneStudio({
       ? pickNextDistinct(pool, activeSlip.quote)
       : chosenGroup.featuredQuote;
 
-    triggerCrack(
+    triggerShakeAndDrop(
       {
-        sourceLabel: "Bốc Thăm Mở Vận",
+        sourceLabel: "Lắc Quẻ Mở Vận",
         vibeTitle: chosenGroup.label,
         quote: pickedQuote,
         cookieStamp: chosenGroup.cookieStamp,
@@ -315,8 +366,8 @@ export default function DailyFortuneStudio({
     onSaveReading({
       id: `fortune-${Date.now()}`,
       kind: "fortune",
-      kindLabel: "Bóc Bánh Mở Vận",
-      title: `${activeSlip.sourceLabel} — ${activeSlip.vibeTitle}`,
+      kindLabel: "Lắc Quẻ Mở Vận",
+      title: `Quẻ số ${activeSlip.stickNumber} · ${activeSlip.sourceLabel} (${activeSlip.vibeTitle})`,
       subtitle: `Tem bánh: “${activeSlip.cookieStamp}”`,
       summary: `“${activeSlip.quote}”`,
       createdAt: new Date().toLocaleString("vi-VN"),
@@ -364,16 +415,19 @@ export default function DailyFortuneStudio({
     },
   };
 
+  const isShaking = phase === "shaking";
+  const isDropped = phase === "dropped";
+
   return (
     <section className="space-y-6">
       {/* Header + Mode Switcher */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-[#F3EFE6]">
-            Bóc Bánh Mở Vận Hôm Nay
+            Lắc Quẻ &amp; Bóc Bánh Mở Vận Hôm Nay
           </h1>
           <p className="text-sm text-[#A9B2C2]">
-            Chạm vào chiếc bánh để mở lời chúc vui — cười nhiều một chút, tâm sáng lên là may mắn tự kéo tới!
+            Bấm lắc ống xăm cho rớt thẻ quẻ may mắn — đọc thấy vui, cười nhiều một chút là vận lành tự kéo tới!
           </p>
         </div>
 
@@ -419,7 +473,7 @@ export default function DailyFortuneStudio({
 
       {mode !== "stamp" ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Cookie Altar FIRST so it is immediately visible on mobile & desktop */}
+          {/* Interactive Fortune Stick Shaker Stage */}
           <div
             ref={altarRef}
             className="lg:col-span-7 p-6 sm:p-7 rounded-2xl bg-gradient-to-b from-[#171C2A] to-[#111520] border border-[#C8A25A]/30 space-y-5"
@@ -428,124 +482,120 @@ export default function DailyFortuneStudio({
               <span className="text-xs uppercase tracking-[0.14em] text-[#C8A25A] font-semibold">
                 {activeSlip.sourceLabel} · {activeSlip.vibeTitle}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-medium text-emerald-300">
-                Độ Khai Tâm: 100%
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSoundEnabled((v) => !v)}
+                  title={soundEnabled ? "Tắt tiếng lắc quẻ" : "Bật tiếng lắc quẻ"}
+                  className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-[#A9B2C2] hover:text-[#F3EFE6] cursor-pointer"
+                >
+                  {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                </button>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-medium text-emerald-300">
+                  Độ Khai Tâm: 100%
+                </span>
+              </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center py-2 space-y-4">
+            {/* Shake-and-Drop Cylinder Interaction */}
+            <div className="flex flex-col items-center justify-center py-3 space-y-4">
               <button
                 type="button"
+                disabled={isShaking}
                 onClick={() =>
                   mode === "weekday"
-                    ? handleOpenWeekdayCookie(selectedWeekdayIdx, isOpened)
-                    : handleOpenRandomLuckCookie(selectedLuckGroup, isOpened)
+                    ? handleShakeWeekday(selectedWeekdayIdx, isDropped)
+                    : handleShakeRandomGroup(selectedLuckGroup, isDropped)
                 }
-                aria-label="Nhấn để bóc bánh may mắn"
-                className={`group relative focus:outline-none cursor-pointer transition-transform duration-300 ${
-                  cracking ? "scale-95 rotate-6" : "hover:scale-105"
-                }`}
+                aria-label="Nhấn để lắc ống rớt quẻ"
+                className="group relative flex flex-col items-center focus:outline-none cursor-pointer disabled:cursor-wait"
               >
-                <svg
-                  viewBox="0 0 320 190"
-                  className="w-56 sm:w-64 h-auto drop-shadow-[0_14px_28px_rgba(200,162,90,0.22)]"
+                {/* Animated Bamboo Fortune Cylinder (Ống Lắc Quẻ) */}
+                <div
+                  className={`relative w-44 h-48 flex items-end justify-center ${
+                    isShaking ? "animate-shaker-wiggle" : "group-hover:scale-105 transition-transform"
+                  }`}
                 >
-                  <defs>
-                    <linearGradient id="cookieGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#F5CF7E" />
-                      <stop offset="55%" stopColor="#D99B43" />
-                      <stop offset="100%" stopColor="#A9691E" />
-                    </linearGradient>
-                  </defs>
-
-                  <circle cx="52" cy="40" r="3" fill="#F5CF7E" opacity="0.8" />
-                  <circle cx="272" cy="34" r="2.5" fill="#F5CF7E" opacity="0.7" />
-                  <circle cx="282" cy="144" r="3.5" fill="#C8A25A" opacity="0.6" />
-
-                  {isOpened ? (
-                    <>
-                      <rect
-                        x="92"
-                        y="60"
-                        width="136"
-                        height="44"
-                        rx="6"
-                        fill="#FAF2E1"
-                        stroke="#C8A25A"
-                        strokeWidth="2"
-                      />
-                      <text
-                        x="160"
-                        y="87"
-                        textAnchor="middle"
-                        fill="#5A2E0C"
-                        fontSize="12"
-                        fontWeight="700"
-                        fontFamily="Georgia, serif"
+                  {/* Protruding Bamboo Sticks */}
+                  <div className="absolute top-3 inset-x-0 flex items-end justify-center gap-1.5 pointer-events-none">
+                    {[
+                      { h: "h-20", rot: "-rotate-12", delay: "0ms" },
+                      { h: "h-24", rot: "-rotate-6", delay: "60ms" },
+                      { h: "h-28", rot: "-rotate-2", delay: "120ms" },
+                      { h: "h-26", rot: "rotate-3", delay: "40ms" },
+                      { h: "h-24", rot: "rotate-8", delay: "90ms" },
+                      { h: "h-20", rot: "rotate-14", delay: "150ms" },
+                    ].map((st, idx) => (
+                      <div
+                        key={idx}
+                        style={{ animationDelay: st.delay }}
+                        className={`w-3 ${st.h} rounded-t-full bg-gradient-to-b from-[#F4D58D] via-[#D9A752] to-[#9E6B24] border border-[#7D4F12] shadow-sm origin-bottom ${st.rot} ${
+                          isShaking ? "animate-stick-rattle" : ""
+                        }`}
                       >
-                        {activeSlip.cookieStamp}
-                      </text>
-                      <path
-                        d="M 38 114 C 36 58, 92 38, 132 74 C 118 110, 114 144, 80 152 C 54 156, 40 138, 38 114 Z"
-                        fill="url(#cookieGold)"
-                        stroke="#8B5116"
-                        strokeWidth="3"
-                      />
-                      <path
-                        d="M 282 114 C 284 58, 228 38, 188 74 C 202 110, 206 144, 240 152 C 266 156, 280 138, 282 114 Z"
-                        fill="url(#cookieGold)"
-                        stroke="#8B5116"
-                        strokeWidth="3"
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <path
-                        d="M 60 120 C 54 54, 128 20, 160 50 C 192 20, 266 54, 260 120 C 254 160, 208 168, 184 130 C 170 108, 150 108, 136 130 C 112 168, 66 160, 60 120 Z"
-                        fill="url(#cookieGold)"
-                        stroke="#8B5116"
-                        strokeWidth="3.5"
-                      />
-                      <path
-                        d="M 160 50 C 154 84, 154 102, 160 118"
-                        stroke="#734010"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                      <polygon
-                        points="232,122 274,112 278,130 236,138"
-                        fill="#FAF2E1"
-                        stroke="#C8A25A"
-                        strokeWidth="1.5"
-                      />
-                    </>
-                  )}
-                </svg>
+                        <div className="w-full h-3.5 rounded-t-full bg-[#B9382C]/90" />
+                      </div>
+                    ))}
+                  </div>
 
-                <span className="mt-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold group-hover:bg-[#d8b46d] transition-colors">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {cracking
-                    ? "Đang bóc bánh..."
-                    : isOpened
-                      ? "Bóc Chiếc Khác!"
-                      : "Chạm Để Bóc Bánh Mở Vận!"}
+                  {/* Crimson & Gold Lacquered Tube Body */}
+                  <div className="relative z-10 w-28 h-32 rounded-b-2xl rounded-t-lg bg-gradient-to-r from-[#6C1D1B] via-[#982B26] to-[#5D1715] border-2 border-[#C8A25A] shadow-[0_16px_34px_rgba(0,0,0,0.55)] flex flex-col items-center justify-between py-2.5 overflow-hidden">
+                    {/* Top gold rim */}
+                    <div className="w-full h-1.5 bg-gradient-to-r from-[#9E7835] via-[#F2D184] to-[#9E7835]" />
+                    {/* Center medallion */}
+                    <div className="w-12 h-12 rounded-full bg-[#151822]/90 border-2 border-[#E5C172] flex items-center justify-center shadow-inner">
+                      <span className="font-serif font-bold text-lg text-[#F3D185]">Vận</span>
+                    </div>
+                    {/* Bottom gold rim */}
+                    <div className="w-full h-1.5 bg-gradient-to-r from-[#9E7835] via-[#F2D184] to-[#9E7835]" />
+                  </div>
+                </div>
+
+                <span className="mt-3 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold group-hover:bg-[#d8b46d] transition-colors shadow-md">
+                  <Sparkles className={`w-3.5 h-3.5 ${isShaking ? "animate-spin" : ""}`} />
+                  {isShaking
+                    ? "Đang lắc ống xăm..."
+                    : isDropped
+                      ? "Lắc Rớt Quẻ Khác!"
+                      : "Bấm Lắc Ống Rớt Quẻ!"}
                 </span>
               </button>
 
-              {/* Paper Fortune Slip */}
+              {/* Dropped Golden Fortune Stick Badge (clean HTML — ZERO clipped Vietnamese accents!) */}
+              {isDropped && (
+                <div
+                  key={`stick-${dropKey}`}
+                  className="animate-stick-drop inline-flex items-center gap-3 px-4 py-2 rounded-full bg-gradient-to-r from-[#F4D896] via-[#E5B95C] to-[#D4A045] text-[#2C1806] border-2 border-[#FFF1C7]/70 shadow-lg"
+                >
+                  <span className="px-2 py-0.5 rounded-full bg-[#8D2420] text-[#FFF4DC] text-[11px] font-mono font-bold tabular-nums">
+                    Quẻ #{activeSlip.stickNumber}
+                  </span>
+                  <span className="text-xs font-bold tracking-wide">
+                    ★ {activeSlip.cookieStamp} ★
+                  </span>
+                </div>
+              )}
+
+              {/* Fortune Paper Slip */}
               <div
+                key={`slip-${dropKey}`}
                 className={`w-full rounded-2xl p-5 sm:p-6 bg-[#FAF3E3] text-[#1F1A14] border-2 border-[#C8A25A] shadow-xl transition-all duration-300 ${
-                  cracking ? "opacity-40 scale-95" : "opacity-100 scale-100"
+                  isShaking
+                    ? "opacity-35 scale-95 blur-[1px]"
+                    : isDropped
+                      ? "animate-slip-unroll opacity-100"
+                      : "opacity-100"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-[#8E6526] font-semibold pb-2.5 border-b border-[#C8A25A]/30">
-                  <span>Phiếu Quẻ Bánh May Mắn</span>
-                  <span>Tem: “{activeSlip.cookieStamp}”</span>
+                  <span>
+                    {isDropped ? `Thẻ Quẻ #${activeSlip.stickNumber} Vừa Rớt` : "Quẻ Gợi Ý Hôm Nay"}
+                  </span>
+                  <span>Tem bánh: “{activeSlip.cookieStamp}”</span>
                 </div>
 
                 <blockquote className="py-4 text-center font-serif italic text-xl sm:text-2xl font-semibold text-[#1B150E] leading-relaxed">
-                  “{activeSlip.quote}”
+                  {isShaking ? "Đang lắc quẻ lành cho bạn..." : `“${activeSlip.quote}”`}
                 </blockquote>
 
                 <div className="pt-2.5 border-t border-[#C8A25A]/30 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B5335]">
@@ -579,15 +629,16 @@ export default function DailyFortuneStudio({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                disabled={isShaking}
                 onClick={() =>
                   mode === "weekday"
-                    ? handleOpenWeekdayCookie(selectedWeekdayIdx, true)
-                    : handleOpenRandomLuckCookie(selectedLuckGroup, true)
+                    ? handleShakeWeekday(selectedWeekdayIdx, true)
+                    : handleShakeRandomGroup(selectedLuckGroup, true)
                 }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] disabled:opacity-50 transition-colors cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                Đổi Câu Khác
+                <RefreshCw className={`w-3.5 h-3.5 ${isShaking ? "animate-spin" : ""}`} />
+                Lắc Quẻ Khác
               </button>
 
               <button
@@ -655,7 +706,7 @@ export default function DailyFortuneStudio({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#181D2B] border border-[#C8A25A]/40 text-xs font-medium text-[#C8A25A] hover:bg-[#C8A25A]/15 transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  Hỏi AI thêm về hôm nay
+                  Hỏi AI thêm
                 </button>
               )}
             </div>
@@ -666,7 +717,7 @@ export default function DailyFortuneStudio({
             {mode === "weekday" ? (
               <div className="p-5 rounded-2xl bg-[#131722] border border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-[#C8A25A]">Lịch mở vận 7 ngày</p>
+                  <p className="text-xs font-semibold text-[#C8A25A]">Chọn thứ để lắc quẻ</p>
                   <span className="text-xs text-emerald-300">Hôm nay: {todayFortune.dayLabel}</span>
                 </div>
 
@@ -678,7 +729,8 @@ export default function DailyFortuneStudio({
                       <button
                         key={item.dayIndex}
                         type="button"
-                        onClick={() => handleOpenWeekdayCookie(item.dayIndex, false)}
+                        disabled={isShaking}
+                        onClick={() => handleShakeWeekday(item.dayIndex, false)}
                         className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-2 ${
                           isSelected
                             ? "bg-[#192031] border-[#C8A25A]"
@@ -698,7 +750,7 @@ export default function DailyFortuneStudio({
                           </div>
                           <p className="text-xs text-[#A9B2C2]">“{item.featuredQuote}”</p>
                         </div>
-                        <Cookie className="w-4 h-4 text-[#C8A25A] shrink-0 mt-0.5" />
+                        <span className="text-[11px] text-[#C8A25A] shrink-0 mt-0.5">Lắc →</span>
                       </button>
                     );
                   })}
@@ -710,11 +762,12 @@ export default function DailyFortuneStudio({
                   <p className="text-xs font-semibold text-[#C8A25A]">5 nhóm “mở vận”</p>
                   <button
                     type="button"
-                    onClick={() => handleOpenRandomLuckCookie("all", false)}
+                    disabled={isShaking}
+                    onClick={() => handleShakeRandomGroup("all", false)}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors cursor-pointer"
                   >
                     <Shuffle className="w-3.5 h-3.5" />
-                    Bốc Ngẫu Nhiên
+                    Lắc Ngẫu Nhiên
                   </button>
                 </div>
 
@@ -725,7 +778,8 @@ export default function DailyFortuneStudio({
                       <button
                         key={group.id}
                         type="button"
-                        onClick={() => handleOpenRandomLuckCookie(group.id, false)}
+                        disabled={isShaking}
+                        onClick={() => handleShakeRandomGroup(group.id, false)}
                         className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-1 ${
                           isSelected
                             ? "bg-[#192031] border-[#C8A25A]"
@@ -736,7 +790,7 @@ export default function DailyFortuneStudio({
                           <span className="text-xs font-semibold" style={{ color: group.accentColor }}>
                             {group.label}
                           </span>
-                          <span className="text-[11px] text-[#A9B2C2]">Bóc quẻ →</span>
+                          <span className="text-[11px] text-[#A9B2C2]">Lắc quẻ →</span>
                         </div>
                         <p className="text-xs text-[#F3EFE6]/85">“{group.featuredQuote}”</p>
                       </button>

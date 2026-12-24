@@ -11,6 +11,8 @@ import {
   SlidersHorizontal,
   ChevronUp,
   Bookmark,
+  Search,
+  Check,
 } from "lucide-react";
 import { SavedReading, StudioTab, UserBirthProfile } from "./types/divination";
 import BaziStudio from "./components/BaziStudio";
@@ -44,7 +46,7 @@ const NAV_TABS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: "bazi", label: "Bát Tự", hint: "Tứ Trụ · Nhật Chủ · Tam Vận", icon: Compass },
-  { id: "fortune", label: "Bóc Bánh Mở Vận", hint: "Quẻ vui theo ngày", icon: Cookie },
+  { id: "fortune", label: "Lắc Quẻ Mở Vận", hint: "Quẻ vui theo ngày", icon: Cookie },
   { id: "scan", label: "Chỉ Tay & Tướng", hint: "Quét ảnh AI", icon: Hand },
   { id: "tarot", label: "Tarot", hint: "Trải bài Đạo – Nho", icon: Layers },
   { id: "numerology", label: "Thần Số Học", hint: "Số Chủ Đạo & 3×3", icon: Hash },
@@ -52,12 +54,34 @@ const NAV_TABS: Array<{
   { id: "iching", label: "Gieo Quẻ", hint: "64 Quẻ Kinh Dịch", icon: CircleDot },
 ];
 
+function parseDateParts(iso: string): { year: number; month: number; day: number } {
+  const [y, m, d] = iso.split("-").map(Number);
+  return {
+    year: Number.isInteger(y) && y >= 1924 && y <= 2099 ? y : 1996,
+    month: Number.isInteger(m) && m >= 1 && m <= 12 ? m : 1,
+    day: Number.isInteger(d) && d >= 1 && d <= 31 ? d : 1,
+  };
+}
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(year, month, 0).getDate();
+}
+
+function toIsoDate(year: number, month: number, day: number): string {
+  const maxDay = daysInMonth(year, month);
+  const safeDay = Math.min(Math.max(1, day), maxDay);
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(
+    safeDay
+  ).padStart(2, "0")}`;
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<StudioTab>("bazi");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiPrompt, setAiPrompt] = useState<string | null>(null);
   const [profileEditorOpen, setProfileEditorOpen] = useState(false);
+  const [lookupToast, setLookupToast] = useState<string | null>(null);
 
   const [profile, setProfile] = useState<UserBirthProfile>(() => {
     try {
@@ -69,6 +93,9 @@ export default function App() {
       return DEFAULT_PROFILE;
     }
   });
+
+  // Draft state so user edits freely and clicks "Xác Nhận & Tra Cứu" to apply!
+  const [draft, setDraft] = useState<UserBirthProfile>(profile);
 
   const [savedReadings, setSavedReadings] = useState<SavedReading[]>(() => {
     try {
@@ -97,6 +124,19 @@ export default function App() {
     }
   }, [savedReadings]);
 
+  const hasPendingChanges =
+    draft.fullName !== profile.fullName ||
+    draft.birthDate !== profile.birthDate ||
+    draft.birthHour !== profile.birthHour ||
+    draft.birthMinute !== profile.birthMinute ||
+    draft.gender !== profile.gender;
+
+  const draftDate = useMemo(() => parseDateParts(draft.birthDate), [draft.birthDate]);
+  const maxDayForDraft = useMemo(
+    () => daysInMonth(draftDate.year, draftDate.month),
+    [draftDate.year, draftDate.month]
+  );
+
   const liveSummary = useMemo(() => {
     const bazi = calculateBaziChart({
       birthDate: profile.birthDate,
@@ -112,8 +152,28 @@ export default function App() {
     return { bazi, zodiac, num };
   }, [profile]);
 
+  // Direct update helper used by secondary tabs (Zodiac/Numerology/Palm/IChing)
   const handleUpdateProfile = (patch: Partial<UserBirthProfile>) => {
-    setProfile((prev) => ({ ...prev, ...patch }));
+    setProfile((prev) => {
+      const next = { ...prev, ...patch };
+      setDraft(next);
+      return next;
+    });
+  };
+
+  const handleConfirmLookup = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned: UserBirthProfile = {
+      ...draft,
+      fullName: draft.fullName.trim() || "Bạn",
+    };
+    setProfile(cleaned);
+    setDraft(cleaned);
+    setLookupToast(`Đã tra cứu cho ${cleaned.fullName}`);
+    if (activeTab !== "bazi") {
+      setProfileEditorOpen(false);
+    }
+    window.setTimeout(() => setLookupToast(null), 2800);
   };
 
   const handleOpenAi = (prompt?: string) => {
@@ -138,6 +198,8 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const showEditorForm = profileEditorOpen || activeTab === "bazi";
+
   return (
     <div id="top" className="min-h-screen bg-[#0B0E14] text-[#F3EFE6] flex flex-col">
       {/* Clean Single Top Header */}
@@ -156,7 +218,7 @@ export default function App() {
                 Thiên Cơ Các
               </span>
               <span className="text-[11px] text-[#A9B2C2] hidden sm:block">
-                Bát Tự · Bóc Bánh Mở Vận · Trợ Lý AI
+                Bát Tự · Lắc Quẻ Mở Vận · Trợ Lý AI
               </span>
             </div>
           </button>
@@ -182,7 +244,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Single Unified Navigation Strip — The ONLY tab menu on the entire page */}
+        {/* Single Unified Navigation Strip */}
         <div className="border-t border-white/8 bg-[#0E121B]">
           <div
             className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto py-2"
@@ -217,126 +279,202 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Single Unified Profile Bar (the ONLY place to edit birth info — zero duplication across tabs) */}
-        <section className="rounded-2xl bg-[#131722] border border-white/10 p-3.5 sm:p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs min-w-0">
-              <span className="font-semibold text-[#F3EFE6]">
-                {profile.fullName || "Chưa nhập tên"}
-              </span>
-              <span className="text-[#A9B2C2] font-mono tabular-nums">
-                {liveSummary.bazi
-                  ? `${liveSummary.bazi.inputSummary.solarDate} · ${liveSummary.bazi.inputSummary.timeLabel} · ${profile.gender}`
-                  : profile.birthDate}
-              </span>
-              {activeTab !== "bazi" && liveSummary.bazi && (
-                <span className="text-[#C8A25A] hidden md:inline">
-                  · {liveSummary.bazi.napAmYear.name} · Nhật Chủ{" "}
-                  {liveSummary.bazi.dayMaster.stem.name} {liveSummary.bazi.dayMaster.stem.element}
-                  {liveSummary.zodiac ? ` · ${liveSummary.zodiac.viName}` : ""}
+        {/* Single Unified Profile Bar with Explicit "Xác Nhận & Tra Cứu" Button */}
+        <section className="rounded-2xl bg-[#131722] border border-white/10 p-4 space-y-3">
+          {/* Compact summary row when editor is closed (on non-Bát Tự tabs) */}
+          {!showEditorForm && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs min-w-0">
+                <span className="font-semibold text-[#F3EFE6]">
+                  {profile.fullName || "Chưa nhập tên"}
                 </span>
-              )}
-            </div>
+                <span className="text-[#A9B2C2] font-mono tabular-nums">
+                  {liveSummary.bazi
+                    ? `${liveSummary.bazi.inputSummary.solarDate} · ${liveSummary.bazi.inputSummary.timeLabel} · ${profile.gender}`
+                    : profile.birthDate}
+                </span>
+                {liveSummary.bazi && (
+                  <span className="text-[#C8A25A] hidden md:inline">
+                    · {liveSummary.bazi.napAmYear.name} · Nhật Chủ{" "}
+                    {liveSummary.bazi.dayMaster.stem.name} {liveSummary.bazi.dayMaster.stem.element}
+                    {liveSummary.zodiac ? ` · ${liveSummary.zodiac.viName}` : ""}
+                  </span>
+                )}
+              </div>
 
-            {activeTab !== "bazi" && (
               <button
                 type="button"
-                onClick={() => setProfileEditorOpen((v) => !v)}
+                onClick={() => setProfileEditorOpen(true)}
                 className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1A2030] border border-[#C8A25A]/40 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors shrink-0 cursor-pointer"
               >
-                {profileEditorOpen ? (
-                  <>
-                    <ChevronUp className="w-3.5 h-3.5 text-[#C8A25A]" />
-                    Xong
-                  </>
-                ) : (
-                  <>
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#C8A25A]" />
-                    Đổi ngày giờ sinh
-                  </>
-                )}
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#C8A25A]" />
+                Đổi người tra cứu
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
-          {(profileEditorOpen || activeTab === "bazi") && (
-            <div className="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
-              <label className="lg:col-span-3 space-y-1">
-                <span className="text-[11px] text-[#A9B2C2]">Họ và tên</span>
-                <input
-                  type="text"
-                  value={profile.fullName}
-                  onChange={(e) => handleUpdateProfile({ fullName: e.target.value })}
-                  placeholder="VD: Nguyễn Minh Anh"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
-                />
-              </label>
+          {/* Clean Form with Vietnamese Ngày / Tháng / Năm & Confirm Button */}
+          {showEditorForm && (
+            <form onSubmit={handleConfirmLookup} className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-semibold text-[#C8A25A]">
+                    Nhập thông tin người cần tra cứu
+                  </span>
+                  {lookupToast && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-medium">
+                      <Check className="w-3 h-3" />
+                      {lookupToast}
+                    </span>
+                  )}
+                  {!lookupToast && hasPendingChanges && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px]">
+                      Nhấn “Xác Nhận &amp; Tra Cứu” để cập nhật kết quả
+                    </span>
+                  )}
+                </div>
 
-              <label className="lg:col-span-3 space-y-1">
-                <span className="text-[11px] text-[#A9B2C2]">Ngày sinh (Dương lịch)</span>
-                <input
-                  type="date"
-                  value={profile.birthDate}
-                  onChange={(e) => handleUpdateProfile({ birthDate: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A] tabular-nums"
-                />
-              </label>
+                {activeTab !== "bazi" && (
+                  <button
+                    type="button"
+                    onClick={() => setProfileEditorOpen(false)}
+                    className="inline-flex items-center gap-1 text-xs text-[#A9B2C2] hover:text-[#F3EFE6] cursor-pointer"
+                  >
+                    <ChevronUp className="w-3.5 h-3.5" />
+                    Thu gọn
+                  </button>
+                )}
+              </div>
 
-              <label className="lg:col-span-3 space-y-1">
-                <span className="text-[11px] text-[#A9B2C2]">Giờ sinh (12 Canh Giờ)</span>
-                <select
-                  value={profile.birthHour}
-                  onChange={(e) => handleUpdateProfile({ birthHour: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
-                >
-                  <option value="unknown">Chưa rõ giờ sinh</option>
-                  {HOUR_BRANCH_OPTIONS.map((opt) => (
-                    <option key={opt.branchIndex} value={opt.hourValue}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+                {/* Họ tên */}
+                <label className="lg:col-span-3 space-y-1">
+                  <span className="text-[11px] text-[#A9B2C2]">Họ và tên</span>
+                  <input
+                    type="text"
+                    value={draft.fullName}
+                    onChange={(e) => setDraft((prev) => ({ ...prev, fullName: e.target.value }))}
+                    placeholder="VD: Phạm Thành Hiệp"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
+                  />
+                </label>
 
-              <label className="lg:col-span-1 space-y-1">
-                <span className="text-[11px] text-[#A9B2C2]">Phút</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={59}
-                  disabled={profile.birthHour === "unknown"}
-                  value={profile.birthMinute}
-                  onChange={(e) =>
-                    handleUpdateProfile({
-                      birthMinute: String(
-                        Math.max(0, Math.min(59, Number(e.target.value) || 0))
-                      ).padStart(2, "0"),
-                    })
-                  }
-                  className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] disabled:opacity-40 focus:outline-none focus:border-[#C8A25A] tabular-nums"
-                />
-              </label>
-
-              <div className="lg:col-span-2 space-y-1">
-                <span className="text-[11px] text-[#A9B2C2] block">Giới tính</span>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {(["Nữ", "Nam"] as const).map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => handleUpdateProfile({ gender: g })}
-                      className={`py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                        profile.gender === g
-                          ? "bg-[#C8A25A] text-[#0B0E14] border-[#C8A25A]"
-                          : "bg-[#0B0E14] text-[#A9B2C2] border-white/15 hover:text-[#F3EFE6]"
-                      }`}
+                {/* Ngày / Tháng / Năm (chuẩn Việt Nam DD/MM/YYYY) */}
+                <div className="lg:col-span-3 space-y-1">
+                  <span className="text-[11px] text-[#A9B2C2] block">
+                    Ngày / Tháng / Năm sinh (Dương lịch)
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <select
+                      aria-label="Ngày sinh"
+                      value={draftDate.day}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          birthDate: toIsoDate(draftDate.year, draftDate.month, Number(e.target.value)),
+                        }))
+                      }
+                      className="px-2 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A] tabular-nums"
                     >
-                      {g}
-                    </button>
-                  ))}
+                      {Array.from({ length: maxDayForDraft }, (_, i) => i + 1).map((d) => (
+                        <option key={d} value={d}>
+                          {String(d).padStart(2, "0")}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Tháng sinh"
+                      value={draftDate.month}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          birthDate: toIsoDate(draftDate.year, Number(e.target.value), draftDate.day),
+                        }))
+                      }
+                      className="px-2 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A] tabular-nums"
+                    >
+                      {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                        <option key={m} value={m}>
+                          Th {String(m).padStart(2, "0")}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Năm sinh"
+                      value={draftDate.year}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          birthDate: toIsoDate(Number(e.target.value), draftDate.month, draftDate.day),
+                        }))
+                      }
+                      className="px-2 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A] tabular-nums"
+                    >
+                      {Array.from({ length: 87 }, (_, i) => 2026 - i).map((y) => (
+                        <option key={y} value={y}>
+                          {y}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Giờ sinh */}
+                <label className="lg:col-span-2 space-y-1">
+                  <span className="text-[11px] text-[#A9B2C2]">Giờ sinh</span>
+                  <select
+                    value={draft.birthHour}
+                    onChange={(e) => setDraft((prev) => ({ ...prev, birthHour: e.target.value }))}
+                    className="w-full px-2.5 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
+                  >
+                    <option value="unknown">Chưa rõ giờ</option>
+                    {HOUR_BRANCH_OPTIONS.map((opt) => (
+                      <option key={opt.branchIndex} value={opt.hourValue}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {/* Giới tính */}
+                <div className="lg:col-span-2 space-y-1">
+                  <span className="text-[11px] text-[#A9B2C2] block">Giới tính</span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(["Nữ", "Nam"] as const).map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => setDraft((prev) => ({ ...prev, gender: g }))}
+                        className={`py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                          draft.gender === g
+                            ? "bg-[#1F273B] text-[#C8A25A] border-[#C8A25A]"
+                            : "bg-[#0B0E14] text-[#A9B2C2] border-white/15 hover:text-[#F3EFE6]"
+                        }`}
+                      >
+                        {g}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Explicit Confirm / Lookup Button */}
+                <div className="lg:col-span-2">
+                  <button
+                    type="submit"
+                    className={`w-full py-2.5 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      hasPendingChanges
+                        ? "bg-[#C8A25A] text-[#0B0E14] hover:bg-[#d8b46d] shadow-[0_0_18px_rgba(200,162,90,0.35)]"
+                        : "bg-[#C8A25A]/85 text-[#0B0E14] hover:bg-[#C8A25A]"
+                    }`}
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                    Xác Nhận &amp; Tra Cứu
+                  </button>
                 </div>
               </div>
-            </div>
+            </form>
           )}
         </section>
 
