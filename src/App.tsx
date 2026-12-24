@@ -217,71 +217,50 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Compact Synced Birth Profile Bar (1 place to edit for all 7 modules) */}
-        <section className="rounded-2xl bg-[#131722] border border-white/10 p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-semibold text-[#F3EFE6]">
-                  {profile.fullName || "Chưa nhập họ tên"}
+        {/* Single Unified Profile Bar (the ONLY place to edit birth info — zero duplication across tabs) */}
+        <section className="rounded-2xl bg-[#131722] border border-white/10 p-3.5 sm:p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs min-w-0">
+              <span className="font-semibold text-[#F3EFE6]">
+                {profile.fullName || "Chưa nhập tên"}
+              </span>
+              <span className="text-[#A9B2C2] font-mono tabular-nums">
+                {liveSummary.bazi
+                  ? `${liveSummary.bazi.inputSummary.solarDate} · ${liveSummary.bazi.inputSummary.timeLabel} · ${profile.gender}`
+                  : profile.birthDate}
+              </span>
+              {activeTab !== "bazi" && liveSummary.bazi && (
+                <span className="text-[#C8A25A] hidden md:inline">
+                  · {liveSummary.bazi.napAmYear.name} · Nhật Chủ{" "}
+                  {liveSummary.bazi.dayMaster.stem.name} {liveSummary.bazi.dayMaster.stem.element}
+                  {liveSummary.zodiac ? ` · ${liveSummary.zodiac.viName}` : ""}
                 </span>
-                <span className="text-[#A9B2C2] font-mono tabular-nums">
-                  {liveSummary.bazi
-                    ? `${liveSummary.bazi.inputSummary.solarDate} · ${liveSummary.bazi.inputSummary.timeLabel} · ${profile.gender}`
-                    : profile.birthDate}
-                </span>
-              </div>
-
-              {liveSummary.bazi && (
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#F3EFE6]">
-                    Mệnh: <strong className="text-[#C8A25A]">{liveSummary.bazi.napAmYear.name}</strong>
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#F3EFE6]">
-                    Nhật Chủ:{" "}
-                    <strong className="text-[#C8A25A]">
-                      {liveSummary.bazi.dayMaster.stem.name} {liveSummary.bazi.dayMaster.stem.element}
-                    </strong>{" "}
-                    ({liveSummary.bazi.dayMaster.strengthStatus})
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-400/25 text-emerald-300">
-                    Dụng Thần: <strong>{liveSummary.bazi.usefulGod.dungThan}</strong>
-                  </span>
-                  {liveSummary.num && (
-                    <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#A9B2C2]">
-                      Số Chủ Đạo: <strong className="text-[#F3EFE6]">{liveSummary.num.lifePath}</strong>
-                    </span>
-                  )}
-                  {liveSummary.zodiac && (
-                    <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[#A9B2C2]">
-                      Cung: <strong className="text-[#F3EFE6]">{liveSummary.zodiac.viName}</strong>
-                    </span>
-                  )}
-                </div>
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setProfileEditorOpen((v) => !v)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1A2030] border border-[#C8A25A]/40 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors shrink-0 cursor-pointer"
-            >
-              {profileEditorOpen ? (
-                <>
-                  <ChevronUp className="w-3.5 h-3.5 text-[#C8A25A]" />
-                  Thu gọn
-                </>
-              ) : (
-                <>
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#C8A25A]" />
-                  Nhập ngày giờ sinh của bạn
-                </>
-              )}
-            </button>
+            {activeTab !== "bazi" && (
+              <button
+                type="button"
+                onClick={() => setProfileEditorOpen((v) => !v)}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1A2030] border border-[#C8A25A]/40 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors shrink-0 cursor-pointer"
+              >
+                {profileEditorOpen ? (
+                  <>
+                    <ChevronUp className="w-3.5 h-3.5 text-[#C8A25A]" />
+                    Xong
+                  </>
+                ) : (
+                  <>
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#C8A25A]" />
+                    Đổi ngày giờ sinh
+                  </>
+                )}
+              </button>
+            )}
           </div>
 
-          {profileEditorOpen && (
-            <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          {(profileEditorOpen || activeTab === "bazi") && (
+            <div className="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
               <label className="lg:col-span-3 space-y-1">
                 <span className="text-[11px] text-[#A9B2C2]">Họ và tên</span>
                 <input
@@ -304,7 +283,7 @@ export default function App() {
               </label>
 
               <label className="lg:col-span-3 space-y-1">
-                <span className="text-[11px] text-[#A9B2C2]">Giờ sinh (để tính đúng Bát Tự)</span>
+                <span className="text-[11px] text-[#A9B2C2]">Giờ sinh (12 Canh Giờ)</span>
                 <select
                   value={profile.birthHour}
                   onChange={(e) => handleUpdateProfile({ birthHour: e.target.value })}

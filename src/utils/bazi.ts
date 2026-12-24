@@ -87,6 +87,7 @@ export interface BaziAnalysisResult {
     strengthStatus: "Thân Vượng" | "Thân Trung Hòa" | "Thân Nhược";
     supportRatio: number; // 0-100
     seasonSupport: "Đắc Lệnh" | "Bình Lệnh" | "Thất Lệnh";
+    dominantTenGodGroup: string;
     corePersonality: string;
     whyHourMatters: string;
   };
@@ -413,33 +414,175 @@ const NAP_AM_60: Array<{ name: string; element: ElementName; note: string }> = [
   { name: "Đại Hải Thủy", element: "Thủy", note: "Nước biển lớn — hoài bão rộng, tư duy lớn, hợp sân chơi mở và các dự án quy mô." },
 ];
 
-const CAREER_BY_ELEMENT: Record<ElementName, string[]> = {
-  Kim: [
-    "Tài chính, ngân hàng, kế toán – kiểm toán",
-    "Pháp lý, quản trị vận hành, kỹ thuật cơ khí – công nghệ chính xác",
-    "Trang sức, đồng hồ, bất động sản cao cấp",
-  ],
-  Mộc: [
-    "Giáo dục, đào tạo, xuất bản, viết lách & truyền thông nội dung",
-    "Kiến trúc xanh, thiết kế nội thất, thời trang bền vững",
-    "Y dược thảo mộc, chăm sóc sức khỏe, nông nghiệp công nghệ cao",
-  ],
-  Thủy: [
-    "Công nghệ thông tin, dữ liệu, thương mại điện tử & logistics",
-    "Tư vấn chiến lược, ngoại giao, du lịch, truyền thông số",
-    "Đồ uống, dịch vụ trải nghiệm, nghệ thuật & tâm lý học",
-  ],
-  Hỏa: [
-    "Marketing, thương hiệu, sân khấu, sáng tạo nội dung & AI",
-    "Ẩm thực, tiệm bánh – cà phê, năng lượng & công nghệ ánh sáng",
-    "Kinh doanh bán lẻ, đào tạo truyền cảm hứng, lãnh đạo dự án",
-  ],
-  Thổ: [
-    "Bất động sản, xây dựng, quy hoạch & quản trị chuỗi cung ứng",
-    "Tư vấn quản trị, nhân sự, bảo hiểm & đầu tư tích sản",
-    "Gốm sứ, nông sản đặc sản, lưu trú – khách sạn",
-  ],
+type TenGodGroup = "tai" | "quan" | "an" | "thuc" | "ty";
+
+const TEN_GOD_GROUP_LABELS: Record<TenGodGroup, string> = {
+  tai: "Vượng Tài Tinh (Kinh doanh & Tạo dòng tiền)",
+  quan: "Vượng Quan Sát (Quản lý, Kỷ luật & Vị thế)",
+  an: "Vượng Ấn Tinh (Tri thức, Cố vấn & Chăm sóc)",
+  thuc: "Vượng Thực Thương (Sáng tạo, Tay nghề & Biểu đạt)",
+  ty: "Vượng Tỷ Kiếp (Tự chủ, Kết nối & Dẫn dắt đội nhóm)",
 };
+
+// 5 Elements × 5 Ten God Groups = 25 genuinely distinct real-world Vietnamese career tracks
+const CAREER_MATRIX: Record<ElementName, Record<TenGodGroup, string[]>> = {
+  Kim: {
+    tai: [
+      "Kinh doanh trang sức, đồng hồ, vàng bạc hoặc phụ kiện cao cấp",
+      "Quản lý tài chính cá nhân, ngân hàng, thẩm định giá & đầu tư",
+      "Thương mại thiết bị cơ khí, ô tô – xe máy hoặc hàng gia dụng cao cấp",
+    ],
+    quan: [
+      "Luật sư, pháp chế doanh nghiệp, công chứng hoặc thanh tra – kiểm toán",
+      "Quản trị vận hành, giám đốc điều hành, quản lý chất lượng (QA/QC)",
+      "Hành chính công, ngoại giao, quản trị rủi ro & bảo hiểm",
+    ],
+    an: [
+      "Cố vấn tài chính, giảng viên kinh tế – luật hoặc chuyên gia thẩm định",
+      "Nha khoa, chỉnh hình, nhãn khoa hoặc kỹ thuật y tế chuyên sâu",
+      "Nghiên cứu kỹ thuật chính xác, chế tác kim hoàn & thiết kế công nghiệp",
+    ],
+    thuc: [
+      "Thiết kế trang sức, tạo mẫu sản phẩm, cắt may chuẩn phom hoặc làm đẹp kỹ thuật cao",
+      "Bình luận, biên tập sắc sảo, dẫn chương trình hoặc huấn luyện kỹ năng nói",
+      "Âm nhạc (nhạc cụ kim loại/phòng thu), sản xuất âm thanh & nghệ thuật thị giác",
+    ],
+    ty: [
+      "Tự mở cửa hàng/doanh nghiệp phân phối, đại lý độc quyền hoặc nhượng quyền",
+      "Huấn luyện viên thể hình, võ thuật, thể thao hoặc quản lý câu lạc bộ",
+      "Môi giới giao dịch giá trị cao, đàm phán hợp đồng & phát triển đối tác",
+    ],
+  },
+  Mộc: {
+    tai: [
+      "Kinh doanh thời trang vải tự nhiên, đồ gỗ nội thất, cây cảnh hoặc hoa tươi",
+      "Kinh doanh thực phẩm sạch, nông sản hữu cơ, trà – thảo mộc & đặc sản",
+      "Mở tiệm sách, văn phòng phẩm, đồ thủ công mỹ nghệ hoặc thương hiệu lifestyle xanh",
+    ],
+    quan: [
+      "Quản lý giáo dục, hiệu trưởng, quản trị nhân sự (HR) & phát triển văn hóa tổ chức",
+      "Kiến trúc sư, quy hoạch cảnh quan, quản lý dự án xây dựng xanh",
+      "Quản trị chuỗi cung ứng nông – lâm sản hoặc tổ chức phát triển cộng đồng",
+    ],
+    an: [
+      "Giáo viên, giảng viên, đào tạo kỹ năng sống, viết sách & biên tập xuất bản",
+      "Y học cổ truyền, dược sĩ, dinh dưỡng học, trị liệu tự nhiên & chăm sóc sức khỏe",
+      "Tư vấn hướng nghiệp, tham vấn tâm lý học đường & nghiên cứu nhân văn",
+    ],
+    thuc: [
+      "Thiết kế nội thất, thiết kế thời trang, minh họa, hội họa & sáng tạo thủ công",
+      "Sáng tạo nội dung giáo dục, viết lách, làm báo, podcast hoặc sản xuất sách",
+      "Nghệ nhân cắm hoa, làm gốm – mộc thủ công, decor không gian & studio sáng tạo",
+    ],
+    ty: [
+      "Xây dựng cộng đồng sống xanh, workshop trải nghiệm, yoga – thiền & du lịch sinh thái",
+      "Mở trung tâm ngoại ngữ, lớp kỹ năng hoặc hợp tác xã nông sản sạch",
+      "Phát triển đối tác giáo dục, tổ chức hội thảo & kết nối mạng lưới chuyên môn",
+    ],
+  },
+  Thủy: {
+    tai: [
+      "Thương mại xuất nhập khẩu, giao nhận logistics, vận tải & đại lý hàng hải",
+      "Kinh doanh đồ uống (trà sữa, cà phê, nước ép), hải sản hoặc dịch vụ giải trí",
+      "Kinh doanh đa kênh, bán hàng online linh hoạt & phân phối hàng tiêu dùng nhanh",
+    ],
+    quan: [
+      "Quản lý khách sạn – resort, điều hành tour du lịch & tổ chức dịch vụ lữ hành",
+      "Quan hệ công chúng (PR), đối ngoại, quản trị truyền thông & xử lý khủng hoảng",
+      "Quản trị chuỗi cung ứng toàn cầu, điều phối vận tải hoặc quản lý sự kiện lớn",
+    ],
+    an: [
+      "Chuyên gia tâm lý, khai vấn (Coach), tư vấn chiến lược hoặc nghiên cứu thị trường",
+      "Phiên dịch, ngoại ngữ, văn học, báo chí điều tra & nghiên cứu văn hóa",
+      "Phân tích dữ liệu, nghiên cứu hành vi người dùng & hoạch định chiến lược",
+    ],
+    thuc: [
+      "Sáng tạo nội dung đa nền tảng, quay dựng phim, nhiếp ảnh, âm nhạc & nghệ thuật tự do",
+      "Pha chế đồ uống (Barista/Bartender), sáng tạo thực đơn F&B hoặc review ẩm thực – du lịch",
+      "Thiết kế trải nghiệm (UX), kể chuyện thương hiệu & xây dựng kênh truyền thông cá nhân",
+    ],
+    ty: [
+      "Tư vấn kết nối khách hàng, phát triển thị trường (BD), đại sứ thương hiệu & bán hàng dịch vụ",
+      "Tổ chức cộng đồng du lịch, sự kiện giao lưu, hợp tác đại lý & môi giới thương mại",
+      "Kinh doanh dịch vụ chăm sóc sắc đẹp – spa thư giãn hoặc homestay ven biển/sông",
+    ],
+  },
+  Hỏa: {
+    tai: [
+      "Kinh doanh tiệm bánh, quán cà phê, nhà hàng ấm cúng hoặc chuỗi ẩm thực",
+      "Kinh doanh mỹ phẩm, làm đẹp, thời trang cá tính hoặc phụ kiện bắt mắt",
+      "Bán hàng trực tiếp, livestream thương mại, đại lý năng lượng & thiết bị gia dụng",
+    ],
+    quan: [
+      "Giám đốc Marketing, trưởng phòng thương hiệu, đạo diễn sự kiện & dẫn dắt dự án",
+      "Quản lý bán lẻ, điều hành chuỗi F&B – thẩm mỹ viện hoặc trung tâm giải trí",
+      "Lãnh đạo đội ngũ kinh doanh, đào tạo bán hàng & phát triển thị trường mới",
+    ],
+    an: [
+      "Diễn giả, huấn luyện viên truyền cảm hứng, giảng viên truyền thông – nghệ thuật",
+      "Chuyên gia xây dựng nhân hiệu, tư vấn hình ảnh, stylist & định vị thương hiệu",
+      "Y học phục hồi, chăm sóc tinh thần, vật lý trị liệu ấm & tư vấn lối sống tích cực",
+    ],
+    thuc: [
+      "Đầu bếp, thợ làm bánh nghệ thuật (Pastry/Bakery), sáng tạo món ngọt & food stylist",
+      "Nhiếp ảnh, ánh sáng sân khấu, trang điểm chuyên nghiệp, diễn xuất & sáng tạo video",
+      "Thiết kế đồ họa rực rỡ, quảng cáo sáng tạo, viết kịch bản & sản xuất nội dung giải trí",
+    ],
+    ty: [
+      "Mở thương hiệu F&B / tiệm bánh riêng, hợp tác chuỗi quán trẻ trung năng động",
+      "MC, người dẫn chương trình, hoạt náo cộng đồng, tổ chức tiệc & lễ cưới",
+      "Kinh doanh thể thao năng lượng cao, dance studio, sự kiện âm nhạc & giải trí",
+    ],
+  },
+  Thổ: {
+    tai: [
+      "Bất động sản, môi giới – đầu tư nhà đất, cho thuê căn hộ & quản lý tài sản",
+      "Kinh doanh vật liệu xây dựng, đá phong thủy, gốm sứ hoặc nông sản đặc sản vùng miền",
+      "Bảo hiểm nhân thọ, quỹ tích sản, kinh doanh cửa hàng tiện lợi & siêu thị gia đình",
+    ],
+    quan: [
+      "Quản lý dự án xây dựng, kỹ sư dân dụng, quy hoạch đô thị & giám sát công trình",
+      "Quản trị nhân sự, hành chính tổng hợp, quản lý kho vận & vận hành doanh nghiệp bền vững",
+      "Quản lý tòa nhà, ban quản trị khu đô thị, khách sạn lưu trú & dịch vụ hậu cần",
+    ],
+    an: [
+      "Thẩm định bất động sản, cố vấn quy hoạch, kế toán trưởng & kiểm soát nội bộ",
+      "Nghiên cứu địa chất, khảo cổ, văn hóa truyền thống, bảo tàng & giáo dục nền tảng",
+      "Chăm sóc sức khỏe dinh dưỡng, dưỡng sinh, chăm sóc mẹ & bé hoặc dịch vụ gia đình",
+    ],
+    thuc: [
+      "Nghệ nhân gốm sứ, điêu khắc, thiết kế kiến trúc bền vững & cải tạo không gian sống",
+      "Làm bánh truyền thống, ẩm thực quê hương, sản xuất đặc sản đóng gói & quà tặng thủ công",
+      "Thiết kế cảnh quan sân vườn, farmstay, homestay nghỉ dưỡng mang bản sắc bản địa",
+    ],
+    ty: [
+      "Tự doanh dịch vụ lưu trú (homestay/căn hộ dịch vụ), hợp tác đầu tư đất nền an toàn",
+      "Mở đại lý phân phối hàng thiết yếu, thực phẩm gia đình hoặc chuỗi dịch vụ địa phương",
+      "Quản lý đội thi công, dịch vụ sửa chữa – chăm sóc nhà cửa & kết nối đối tác xây dựng",
+    ],
+  },
+};
+
+const WORK_STYLE_BY_DAY_STEM: Record<number, string> = {
+  0: "Phong cách Giáp Mộc: hợp làm người mở đường, xây nền dự án dài hạn hoặc tự đứng mũi chịu sào.",
+  1: "Phong cách Ất Mộc: thắng nhờ sự khéo léo, thẩm mỹ tinh tế, giỏi đàm phán mềm và kết nối khách hàng.",
+  2: "Phong cách Bính Hỏa: tỏa sáng ở vai trò truyền lửa, đứng trước đám đông, làm thương hiệu hoặc kinh doanh sôi nổi.",
+  3: "Phong cách Đinh Hỏa: mạnh ở chiều sâu tỉ mỉ, tạo sản phẩm tinh tế có hồn và chăm sóc khách hàng bền bỉ.",
+  4: "Phong cách Mậu Thổ: nổi trội nhờ chữ tín, sự vững chãi, hợp quản lý tài sản lớn và xây hệ thống lâu dài.",
+  5: "Phong cách Kỷ Thổ: khéo vun vén chi tiết, hợp vận hành chỉn chu, dịch vụ tận tâm và tích lũy chắc tay.",
+  6: "Phong cách Canh Kim: quyết đoán, sắc bén, hợp môi trường mục tiêu rõ ràng, kỷ luật cao và đàm phán dứt khoát.",
+  7: "Phong cách Tân Kim: có gu tinh gọn, hợp làm sản phẩm chất lượng cao, dịch vụ cao cấp hoặc chuyên môn chuẩn xác.",
+  8: "Phong cách Nhâm Thủy: tư duy rộng mở, hợp giao thương lưu động, nắm bắt xu hướng nhanh và mở rộng thị trường.",
+  9: "Phong cách Quý Thủy: trực giác nhạy và thấu cảm tốt, hợp tư vấn chuyên sâu, sáng tạo mềm và dịch vụ chăm sóc tinh tế.",
+};
+
+function mapTenGodToGroup(tenGod: string): TenGodGroup {
+  if (tenGod === "Chính Tài" || tenGod === "Thiên Tài") return "tai";
+  if (tenGod === "Chính Quan" || tenGod === "Thất Sát") return "quan";
+  if (tenGod === "Chính Ấn" || tenGod === "Thiên Ấn") return "an";
+  if (tenGod === "Thực Thần" || tenGod === "Thương Quan") return "thuc";
+  return "ty";
+}
 
 function mod(n: number, m: number): number {
   return ((n % m) + m) % m;
@@ -812,6 +955,34 @@ export function calculateBaziChart(params: {
     dungThanReason = `Nhật Chủ ${dayMasterStem.name} ${dmElement} khá cân bằng (${supportRatio}% khí trợ thân). Lấy hành còn khuyết nhất là ${dungThan} làm Dụng Thần và ${hyThan} làm Hỷ Thần giúp toàn cục Tứ Trụ lưu thông tròn đầy, tránh lệch cực ở ${kyThan}.`;
   }
 
+  // 5b. Dominant Ten God Group across all active pillars (for genuinely personalized careers & readings)
+  const tenGodCounts: Record<TenGodGroup, number> = {
+    tai: 0,
+    quan: 0,
+    an: 0,
+    thuc: 0,
+    ty: 0,
+  };
+  for (const p of activePillars) {
+    if (p.key !== "day") {
+      tenGodCounts[mapTenGodToGroup(p.stemTenGod)] += p.key === "month" ? 1.6 : 1.0;
+    }
+    p.hiddenStemsDetail.forEach((hs, idx) => {
+      const w = idx === 0 ? (p.key === "month" ? 2.0 : 1.2) : 0.4;
+      tenGodCounts[mapTenGodToGroup(hs.tenGod)] += w;
+    });
+  }
+  const dominantTenGodGroupKey = (Object.keys(tenGodCounts) as TenGodGroup[]).sort(
+    (a, b) => tenGodCounts[b] - tenGodCounts[a]
+  )[0];
+  const dominantTenGodGroup = TEN_GOD_GROUP_LABELS[dominantTenGodGroupKey];
+
+  const personalizedCareers = [
+    ...CAREER_MATRIX[dungThan][dominantTenGodGroupKey],
+    CAREER_MATRIX[hyThan][dominantTenGodGroupKey][0],
+  ];
+  const workStyleHint = WORK_STYLE_BY_DAY_STEM[dayMasterStem.index] || "";
+
   const dungCycle = FIVE_ELEMENTS_DATA[dungThan];
   const napAmObj = getNapAmForPillar(yearStemIdx, yearBranchIdx);
   const kuaInfo = calculateKua(solarMonth.baziYear, params.gender);
@@ -896,7 +1067,7 @@ export function calculateBaziChart(params: {
         ? `Nhờ Trụ Tháng mang khí ${monthPillar.stem.element}/${monthPillar.branch.element} tương hợp với Dụng–Hỷ Thần, tuổi trẻ dễ sớm gặp môi trường tốt hoặc quý nhân dẫn lối.`
         : `Tuổi trẻ có phần tự xoay xở và thử sai nhiều lần, nhưng chính trải nghiệm trước tuổi 30 sẽ tôi luyện độ chín rất vững cho giai đoạn sau.`
     }`,
-    careerAndWealth: `Khởi sự dễ bén duyên với các lĩnh vực mang tính ${monthPillar.stem.element} và ${dungThan}. Tiền tài tuổi trẻ mang tính tích kinh nghiệm và mở mối quan hệ hơn là gom nhanh một sớm một chiều.`,
+    careerAndWealth: `Khởi sự dễ bén duyên với nhóm việc ${personalizedCareers[0].toLowerCase()}. ${workStyleHint}`,
     relationshipsAndHealth: `Học cách cân bằng giữa cái tôi ${dayMasterStem.name} ${dmElement} với kỳ vọng gia đình. Nên giữ lịch sinh hoạt điều độ để không hao lực sớm.`,
     keyAdvice: `Ưu tiên học một kỹ năng lõi thật sâu và xây dựng uy tín cá nhân trước tuổi 28–30; đừng sốt ruột so sánh tốc độ với người khác.`,
   };
@@ -921,7 +1092,7 @@ export function calculateBaziChart(params: {
         ? `Đặc biệt các Đại Vận trung niên có nhịp Cát Vận chạm Dụng Thần ${dungThan}, mở ra cơ hội tạo bước nhảy vọt về tài sản và vị thế.`
         : `Giai đoạn này thắng lớn nhờ chiến lược chắc chắn, chọn đúng cộng sự bổ hành ${dungThan} và biết giữ nhịp bền bỉ.`
     }`,
-    careerAndWealth: `Sự nghiệp rõ bản sắc riêng; tài vận tăng mạnh khi tập trung vào đúng ngành thuộc hành ${dungThan} – ${hyThan} thay vì dàn trải. Khả năng giữ tiền tốt hơn hẳn thời trẻ.`,
+    careerAndWealth: `Từ ngoài 30 tuổi, tài vận mở mạnh nhất khi tập trung sâu vào mảng ${personalizedCareers[1].toLowerCase()} hoặc ${personalizedCareers[2].toLowerCase()} thay vì ôm đồm quá nhiều hướng.`,
     relationshipsAndHealth: `Cung Phu Thê tọa ${dayPillar.branch.name} (${dayBranchMainGod}) cho thấy người đồng hành lý tưởng là người bổ trợ sự cân bằng cho khí ${dmElement}. Chú ý giữ cân bằng giữa áp lực công việc và nghỉ ngơi.`,
     keyAdvice: `Mọi quyết định lớn ở trung vận nên soi qua Dụng Thần ${dungThan}: ưu tiên sự minh bạch, đối tác bổ khuyết và tích lũy tài sản bền vững.`,
   };
@@ -1003,6 +1174,7 @@ export function calculateBaziChart(params: {
       strengthStatus,
       supportRatio,
       seasonSupport,
+      dominantTenGodGroup,
       corePersonality: dayMasterStem.archetype,
       whyHourMatters,
     },
@@ -1017,8 +1189,8 @@ export function calculateBaziChart(params: {
       luckyColors: dungCycle.colors,
       luckyDirections: dungCycle.directions,
       luckyMaterials: dungCycle.material,
-      careerSuggestions: CAREER_BY_ELEMENT[dungThan],
-      dailyHabit: `Ưu tiên không gian thoáng đãng hướng ${dungCycle.directions}, điểm xuyết sắc ${dungCycle.colors.toLowerCase()} và vật liệu ${dungCycle.material.toLowerCase()} để kích hoạt Dụng Thần ${dungThan}.`,
+      careerSuggestions: personalizedCareers,
+      dailyHabit: `${workStyleHint} Không gian hợp hướng ${dungCycle.directions}, điểm sắc ${dungCycle.colors.toLowerCase()} giúp kích hoạt Dụng Thần ${dungThan}.`,
     },
     kuaInfo,
     lifeStages: {

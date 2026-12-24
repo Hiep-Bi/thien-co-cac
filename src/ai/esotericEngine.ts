@@ -28,34 +28,34 @@ const UPCOMING_YEARS: Array<{ year: number; canChi: string; element: ElementName
 
 const ELEMENT_CAREER_PATHS: Record<ElementName, string[]> = {
   Kim: [
-    "Tài chính, kiểm toán, quản trị hệ thống và phân tích chiến lược doanh nghiệp",
-    "Kỹ thuật chính xác, công nghệ phần mềm, kiến trúc hạ tầng số và an ninh dữ liệu",
-    "Pháp lý, cố vấn điều hành, thẩm định dự án và quản trị vận hành chuẩn hóa",
-    "Kinh doanh trang sức, đồng hồ, kim khí hoặc các thương hiệu định vị tinh xảo",
+    "Tài chính, ngân hàng, kiểm toán và quản trị dòng tiền doanh nghiệp",
+    "Luật, pháp chế, thẩm định dự án và điều hành vận hành chuẩn hóa",
+    "Kinh doanh trang sức, đồng hồ, kim hoàn hoặc thương hiệu tinh xảo",
+    "Cơ khí chính xác, nha khoa – thẩm mỹ kỹ thuật cao hoặc kỹ thuật hệ thống",
   ],
   Mộc: [
-    "Giáo dục, đào tạo chuyên môn, xuất bản nội dung và nghiên cứu tri thức",
-    "Thiết kế sản phẩm, kiến trúc xanh, quy hoạch không gian và sáng tạo thương hiệu",
-    "Y dược thảo mộc, chăm sóc sức khỏe bền vững, nông nghiệp công nghệ cao",
-    "Phát triển cộng đồng, nhân sự (HR), cố vấn phát triển con người và khởi nghiệp tăng trưởng",
+    "Giáo dục, giảng dạy, viết lách, xuất bản và đào tạo kỹ năng",
+    "Kiến trúc xanh, thiết kế nội thất, thời trang vải tự nhiên và thủ công mỹ nghệ",
+    "Y dược thảo mộc, dinh dưỡng, spa trị liệu và chăm sóc sức khỏe bền vững",
+    "Quản trị nhân sự (HR), cố vấn phát triển con người và thực phẩm hữu cơ",
   ],
   Thủy: [
-    "Truyền thông, ngoại giao, thương mại quốc tế, logistics và kết nối chuỗi cung ứng",
-    "Công nghệ dữ liệu, AI, nghiên cứu tâm lý hành vi và tư vấn chiến lược linh hoạt",
-    "Du lịch trải nghiệm, dịch vụ khách hàng cao cấp, nghệ thuật biểu diễn và truyền cảm hứng",
-    "Đầu tư linh hoạt, phát triển kinh doanh (BD) và mở rộng thị trường đa vùng",
+    "Thương mại xuất nhập khẩu, logistics, vận tải và phát triển thị trường",
+    "Du lịch, khách sạn – resort, pha chế đồ uống và dịch vụ trải nghiệm",
+    "Truyền thông, quan hệ công chúng (PR), ngoại giao và tham vấn tâm lý",
+    "Sáng tạo nghệ thuật, quay dựng phim, thương mại đa kênh và phân tích xu hướng",
   ],
   Hỏa: [
-    "Lãnh đạo dự án đổi mới, marketing thương hiệu, truyền thông sáng tạo và diễn thuyết",
-    "Năng lượng, công nghệ mới, điện tử, giải trí số và khởi nghiệp tạo xu hướng",
-    "Ẩm thực tinh hoa, thời trang, thẩm mỹ và ngành dịch vụ giàu trải nghiệm cảm xúc",
-    "Quản trị kinh doanh mở rộng, bán hàng chiến lược và dẫn dắt đội nhóm tăng tốc",
+    "Ẩm thực, tiệm bánh – cà phê, nhà hàng và kinh doanh dịch vụ giàu cảm xúc",
+    "Marketing, xây dựng thương hiệu, tổ chức sự kiện và diễn thuyết truyền cảm hứng",
+    "Làm đẹp, mỹ phẩm, thời trang cá tính, nhiếp ảnh và nghệ thuật biểu diễn",
+    "Lãnh đạo đội ngũ bán hàng, khởi nghiệp bán lẻ và phát triển sản phẩm sáng tạo",
   ],
   Thổ: [
-    "Bất động sản, xây dựng, quản lý tài sản dài hạn và quy hoạch đô thị",
-    "Quản trị doanh nghiệp bền vững, vận hành chuỗi giá trị và kiểm soát chất lượng",
-    "Kế toán – ngân hàng, bảo hiểm, quỹ tích lũy và đầu tư giá trị an toàn",
-    "Gốm sứ, vật liệu tự nhiên, nông sản đặc sản và các mô hình kinh doanh gia đình lâu bền",
+    "Bất động sản, xây dựng, quy hoạch không gian và quản lý tài sản dài hạn",
+    "Quản trị vận hành, kho vận, nhân sự và điều hành doanh nghiệp gia đình bền vững",
+    "Kế toán, bảo hiểm, quản lý quỹ tích lũy và đầu tư giá trị an toàn",
+    "Gốm sứ, nông sản đặc sản, lưu trú – homestay và dịch vụ cộng đồng",
   ],
 };
 
@@ -495,7 +495,7 @@ const LIFE_PATH_PROFILES: Record<
     title: "Người Tiên Phong & Kiến Tạo Độc Lập",
     dive: "Số Chủ Đạo 1 mang năng lượng khởi xướng mạnh mẽ, tư duy độc lập và khát khao tự mình mở lối. Bạn tỏa sáng nhất khi được trao quyền tự chủ thay vì bị gò bó trong khuôn mẫu cũ.",
     strategy: "Nên đi theo con đường tự chủ sự nghiệp, lãnh đạo dự án mới, khởi nghiệp hoặc chuyên gia dẫn đầu mảng ngách có dấu ấn cá nhân rõ nét.",
-    careers: ["Nhà sáng lập / Khởi nghiệp đổi mới", "Giám đốc sản phẩm & Chiến lược", "Lãnh đạo kỹ thuật / Kiến trúc giải pháp", "Chuyên gia cố vấn độc lập"],
+    careers: ["Nhà sáng lập / Tự mở kinh doanh riêng", "Giám đốc sản phẩm & Chiến lược thương hiệu", "Điều hành dự án & Mở rộng thị trường", "Chuyên gia cố vấn độc lập"],
     lessons: ["Rèn nghệ thuật lắng nghe và ủy quyền để đi xa cùng đội nhóm", "Kiểm soát cái tôi khi gặp ý kiến trái chiều", "Kiên trì hoàn tất chặng cuối thay vì chỉ hào hứng lúc khởi đầu"],
   },
   2: {
@@ -516,14 +516,14 @@ const LIFE_PATH_PROFILES: Record<
     title: "Kiến Trúc Sư Nền Tảng & Kỷ Luật",
     dive: "Số Chủ Đạo 4 đại diện cho sự vững chắc, tư duy hệ thống và tinh thần trách nhiệm cao. Bạn xây dựng thành công bằng quy trình chuẩn xác, bền bỉ và đáng tin cậy.",
     strategy: "Nên đi theo con đường xây dựng hệ thống lõi, kỹ thuật chuyên sâu, tài chính – vận hành, bất động sản hoặc quản trị doanh nghiệp dài hạn.",
-    careers: ["Kỹ sư phần mềm / Kiến trúc hệ thống", "Quản trị vận hành & Chuỗi cung ứng", "Tài chính, kiểm toán & Quản lý dự án", "Xây dựng, bất động sản & Pháp chế"],
+    careers: ["Quản trị vận hành & Chuỗi cung ứng", "Tài chính, kiểm toán & Quản lý dự án", "Xây dựng, kiến trúc, bất động sản & Pháp chế", "Kỹ sư hệ thống & Quản lý chất lượng"],
     lessons: ["Mở lòng đón nhận phương pháp đổi mới thay vì quá cứng nhắc", "Cân bằng giữa công việc và nghỉ ngơi tái tạo sức khỏe", "Tin tưởng và chia sẻ gánh nặng cùng cộng sự"],
   },
   5: {
     title: "Nhà Khai Phá Linh Hoạt & Đổi Mới",
     dive: "Số Chủ Đạo 5 yêu tự do, thích nghi cực nhanh và giàu năng lượng trải nghiệm. Bạn bứt phá mạnh mẽ trong những môi trường năng động, đa văn hóa và nhiều cơ hội sáng tạo.",
-    strategy: "Nên đi theo hướng phát triển kinh doanh mở rộng, công nghệ mới, truyền thông đa nền tảng, thương mại quốc tế hoặc mô hình làm việc linh hoạt tự chủ.",
-    careers: ["Phát triển kinh doanh (BD) & Mở rộng thị trường", "Marketing số, truyền thông & Du lịch trải nghiệm", "Tư vấn chuyển đổi số & Sản phẩm công nghệ", "Kinh doanh thương mại điện tử đa kênh"],
+    strategy: "Nên đi theo hướng phát triển kinh doanh mở rộng, du lịch – trải nghiệm, truyền thông đa nền tảng, thương mại quốc tế hoặc mô hình làm việc linh hoạt tự chủ.",
+    careers: ["Phát triển kinh doanh (BD) & Mở rộng thị trường", "Du lịch lữ hành, sự kiện & F&B sáng tạo", "Truyền thông, PR & Marketing thương hiệu", "Kinh doanh thương mại đa kênh & Xuất nhập khẩu"],
     lessons: ["Duy trì sự nhất quán đủ lâu để gặt hái quả ngọt thay vì bỏ dở sớm", "Thiết lập nguyên tắc tự do trong khuôn khổ tài chính", "Đào sâu chuyên môn cốt lõi song song với trải nghiệm rộng"],
   },
   6: {
@@ -536,8 +536,8 @@ const LIFE_PATH_PROFILES: Record<
   7: {
     title: "Nhà Chiêm Nghiệm & Chuyên Gia Tri Thức",
     dive: "Số Chủ Đạo 7 có chiều sâu phân tích sắc sảo, khả năng tự học vượt trội và khát khao tìm đến bản chất chân thật của mọi vấn đề.",
-    strategy: "Nên đi theo con đường chuyên gia đầu ngành (Subject-Matter Expert), nghiên cứu R&D, khoa học dữ liệu, AI, cố vấn chiến lược hoặc giảng dạy chuyên sâu.",
-    careers: ["Nghiên cứu AI, Khoa học dữ liệu & Kỹ thuật chuyên sâu", "Phân tích đầu tư, chiến lược & Kiểm định chất lượng", "Giảng viên, tác giả sách & Nhà nghiên cứu", "Cố vấn chuyên môn & Tâm lý học chiều sâu"],
+    strategy: "Nên đi theo con đường chuyên gia đầu ngành, nghiên cứu học thuật, phân tích tài chính, cố vấn chiến lược hoặc giảng dạy chuyên sâu.",
+    careers: ["Phân tích đầu tư, chiến lược & Kiểm định chất lượng", "Giảng viên, tác giả sách & Nhà nghiên cứu", "Cố vấn chuyên môn & Tâm lý học chiều sâu", "Khoa học dữ liệu, kỹ thuật phân tích & R&D"],
     lessons: ["Cởi mở kết nối và chia sẻ tri thức thay vì tự cô lập", "Biến lý thuyết sâu sắc thành hành động thực tế có giá trị kinh tế", "Cân bằng lý trí sắc bén với sự ấm áp trong giao tiếp"],
   },
   8: {

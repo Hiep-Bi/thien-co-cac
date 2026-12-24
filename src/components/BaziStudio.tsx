@@ -11,7 +11,6 @@ import { SavedReading, StudioTab, UserBirthProfile } from "../types/divination";
 import {
   BaziPillar,
   calculateBaziChart,
-  HOUR_BRANCH_OPTIONS,
 } from "../utils/bazi";
 import { ElementName } from "../utils/fiveElements";
 import FiveElementsDiagram from "./FiveElementsDiagram";
@@ -36,7 +35,7 @@ const ELEMENT_BAR_STYLES: Record<ElementName, string> = {
 
 interface BaziStudioProps {
   profile: UserBirthProfile;
-  onUpdateProfile: (patch: Partial<UserBirthProfile>) => void;
+  onUpdateProfile?: (patch: Partial<UserBirthProfile>) => void;
   onSaveReading: (reading: SavedReading) => void;
   onNavigateStudio: (tab: StudioTab) => void;
   onAskAi?: (prompt?: string) => void;
@@ -44,7 +43,6 @@ interface BaziStudioProps {
 
 export default function BaziStudio({
   profile,
-  onUpdateProfile,
   onSaveReading,
   onNavigateStudio,
   onAskAi,
@@ -103,10 +101,10 @@ export default function BaziStudio({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-[#F3EFE6]">
-            Lập Lá Số Bát Tự (Tứ Trụ)
+            Lá Số Bát Tự (Tứ Trụ)
           </h1>
           <p className="text-sm text-[#A9B2C2]">
-            Nhập ngày tháng năm &amp; giờ sinh để xem Can Chi, Nhật Chủ, Ngũ Hành thực sự và Tiền – Trung – Hậu vận.
+            {chart ? chart.inputSummary.solarTermNote : "Nhập ngày tháng năm & giờ sinh ở thanh trên để lập lá số."}
           </p>
         </div>
 
@@ -142,97 +140,6 @@ export default function BaziStudio({
               )}
             </button>
           )}
-        </div>
-      </div>
-
-      {/* Step 1: Super Clean 1-Row Input Form */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#131722] border border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-        <label className="lg:col-span-3 space-y-1">
-          <span className="text-xs text-[#A9B2C2]">Họ và tên</span>
-          <input
-            type="text"
-            value={profile.fullName}
-            onChange={(e) => {
-              onUpdateProfile({ fullName: e.target.value });
-              setSavedNotice(false);
-            }}
-            placeholder="VD: Nguyễn Minh Anh"
-            className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
-          />
-        </label>
-
-        <label className="lg:col-span-3 space-y-1">
-          <span className="text-xs text-[#A9B2C2]">Ngày sinh (Dương lịch)</span>
-          <input
-            type="date"
-            value={profile.birthDate}
-            onChange={(e) => {
-              onUpdateProfile({ birthDate: e.target.value });
-              setSavedNotice(false);
-            }}
-            className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A] tabular-nums"
-          />
-        </label>
-
-        <label className="lg:col-span-3 space-y-1">
-          <span className="text-xs text-[#A9B2C2]">Giờ sinh (12 Canh Giờ)</span>
-          <select
-            value={profile.birthHour}
-            onChange={(e) => {
-              onUpdateProfile({ birthHour: e.target.value });
-              setSavedNotice(false);
-            }}
-            className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
-          >
-            <option value="unknown">Chưa rõ giờ sinh</option>
-            {HOUR_BRANCH_OPTIONS.map((opt) => (
-              <option key={opt.branchIndex} value={opt.hourValue}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="lg:col-span-1 space-y-1">
-          <span className="text-xs text-[#A9B2C2]">Phút</span>
-          <input
-            type="number"
-            min={0}
-            max={59}
-            disabled={profile.birthHour === "unknown"}
-            value={profile.birthMinute}
-            onChange={(e) =>
-              onUpdateProfile({
-                birthMinute: String(
-                  Math.max(0, Math.min(59, Number(e.target.value) || 0))
-                ).padStart(2, "0"),
-              })
-            }
-            className="w-full px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] disabled:opacity-40 focus:outline-none focus:border-[#C8A25A] tabular-nums"
-          />
-        </label>
-
-        <div className="lg:col-span-2 space-y-1">
-          <span className="text-xs text-[#A9B2C2] block">Giới tính</span>
-          <div className="grid grid-cols-2 gap-1.5">
-            {(["Nữ", "Nam"] as const).map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => {
-                  onUpdateProfile({ gender: g });
-                  setSavedNotice(false);
-                }}
-                className={`py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                  profile.gender === g
-                    ? "bg-[#C8A25A] text-[#0B0E14] border-[#C8A25A]"
-                    : "bg-[#0B0E14] text-[#A9B2C2] border-white/15 hover:text-[#F3EFE6]"
-                }`}
-              >
-                {g}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -312,10 +219,12 @@ export default function BaziStudio({
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-white/10 flex items-start gap-2.5 text-xs text-[#A9B2C2] leading-relaxed">
-                  <Info className="w-4 h-4 text-[#C8A25A] shrink-0 mt-0.5" />
-                  <p>{chart.dayMaster.whyHourMatters}</p>
-                </div>
+                {!chart.inputSummary.hasExactHour && (
+                  <div className="pt-3 border-t border-white/10 flex items-start gap-2.5 text-xs text-[#A9B2C2] leading-relaxed">
+                    <Info className="w-4 h-4 text-[#C8A25A] shrink-0 mt-0.5" />
+                    <p>{chart.dayMaster.whyHourMatters}</p>
+                  </div>
+                )}
               </div>
 
               {/* 4 Clickable Pillars */}
@@ -501,11 +410,11 @@ export default function BaziStudio({
                       Hướng tốt: {chart.usefulGod.luckyDirections} ({chart.kuaInfo.trigram})
                     </p>
                   </div>
-                  <div className="p-4 rounded-xl bg-[#0B0E14] border border-white/10 space-y-1">
+                  <div className="p-4 rounded-xl bg-[#0B0E14] border border-white/10 space-y-1.5">
                     <p className="text-xs font-semibold text-[#C8A25A]">
-                      Ngành nghề hợp Dụng Thần {chart.usefulGod.dungThan}
+                      Ngành nghề hợp lá số ({chart.usefulGod.dungThan} · {chart.dayMaster.dominantTenGodGroup.split("(")[0].trim()})
                     </p>
-                    <ul className="text-xs text-[#F3EFE6]/90 space-y-0.5 list-disc list-inside">
+                    <ul className="text-xs text-[#F3EFE6]/90 space-y-1 list-disc list-inside leading-relaxed">
                       {chart.usefulGod.careerSuggestions.map((job, idx) => (
                         <li key={idx}>{job}</li>
                       ))}
