@@ -21,6 +21,7 @@ import {
 } from "../data/dailyFortunes";
 import { SavedReading, UserBirthProfile } from "../types/divination";
 import { calculateBaziChart } from "../utils/bazi";
+import FortuneShaker3D from "./FortuneShaker3D";
 
 type FortuneMode = "weekday" | "random" | "stamp";
 type CakeStyle = "cookie" | "dorayaki" | "bao" | "tag";
@@ -50,30 +51,42 @@ function playShakeRattleSound() {
       (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
-    const clickTimes = [0.05, 0.16, 0.28, 0.4, 0.52, 0.65, 0.82];
-    clickTimes.forEach((offset, idx) => {
+    // Wooden bamboo rattle taps
+    const rattleTimes = [0.05, 0.14, 0.24, 0.35, 0.46, 0.57, 0.69, 0.79];
+    rattleTimes.forEach((offset, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      const isFinalDrop = idx === clickTimes.length - 1;
-      osc.type = isFinalDrop ? "triangle" : "sine";
-      osc.frequency.setValueAtTime(isFinalDrop ? 680 : 320 + (idx % 3) * 75, ctx.currentTime + offset);
-      osc.frequency.exponentialRampToValueAtTime(
-        isFinalDrop ? 420 : 160,
-        ctx.currentTime + offset + (isFinalDrop ? 0.16 : 0.05)
-      );
-      gain.gain.setValueAtTime(isFinalDrop ? 0.12 : 0.06, ctx.currentTime + offset);
-      gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        ctx.currentTime + offset + (isFinalDrop ? 0.18 : 0.06)
-      );
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(340 + (idx % 4) * 65, ctx.currentTime + offset);
+      osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + offset + 0.055);
+      gain.gain.setValueAtTime(0.065, ctx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.06);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(ctx.currentTime + offset);
-      osc.stop(ctx.currentTime + offset + (isFinalDrop ? 0.2 : 0.07));
+      osc.stop(ctx.currentTime + offset + 0.07);
     });
+
+    // Warm golden chime when the winning stick pops & lands (~0.92s & 1.28s)
+    [
+      { t: 0.9, freq: 880, dur: 0.32, vol: 0.07 },
+      { t: 1.22, freq: 1174.66, dur: 0.45, vol: 0.085 },
+    ].forEach((note) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(note.freq, ctx.currentTime + note.t);
+      gain.gain.setValueAtTime(note.vol, ctx.currentTime + note.t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + note.t + note.dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + note.t);
+      osc.stop(ctx.currentTime + note.t + note.dur + 0.02);
+    });
+
     window.setTimeout(() => {
       void ctx.close();
-    }, 1200);
+    }, 2000);
   } catch {
     // Ignore audio errors
   }
@@ -523,8 +536,20 @@ export default function DailyFortuneStudio({
               </button>
             </div>
 
-            {/* Shaker Cylinder */}
-            <div className="flex flex-col items-center space-y-4">
+            {/* 3D Interactive Physics Fortune Cylinder */}
+            <div className="relative z-10 flex flex-col items-center space-y-3">
+              <FortuneShaker3D
+                phase={phase}
+                stickNumber={activeSlip.stickNumber}
+                stampLabel={activeSlip.cookieStamp}
+                triggerId={dropKey}
+                onShakeTrigger={() =>
+                  mode === "weekday"
+                    ? handleShakeWeekday(selectedWeekdayIdx, isDropped)
+                    : handleShakeRandomGroup(selectedLuckGroup, isDropped)
+                }
+              />
+
               <button
                 type="button"
                 disabled={isShaking}
@@ -533,52 +558,14 @@ export default function DailyFortuneStudio({
                     ? handleShakeWeekday(selectedWeekdayIdx, isDropped)
                     : handleShakeRandomGroup(selectedLuckGroup, isDropped)
                 }
-                aria-label="Nhấn để lắc ống rớt quẻ"
-                className="group flex flex-col items-center focus:outline-none cursor-pointer disabled:cursor-wait"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] disabled:opacity-70 transition-all shadow-[0_0_24px_rgba(200,162,90,0.3)] cursor-pointer"
               >
-                <div
-                  className={`relative w-44 h-44 flex items-end justify-center ${
-                    isShaking ? "animate-shaker-wiggle" : "group-hover:scale-105 transition-transform"
-                  }`}
-                >
-                  <div className="absolute top-2 inset-x-0 flex items-end justify-center gap-1.5 pointer-events-none">
-                    {[
-                      { h: "h-20", rot: "-rotate-12", delay: "0ms" },
-                      { h: "h-24", rot: "-rotate-6", delay: "60ms" },
-                      { h: "h-28", rot: "-rotate-2", delay: "120ms" },
-                      { h: "h-26", rot: "rotate-3", delay: "40ms" },
-                      { h: "h-24", rot: "rotate-8", delay: "90ms" },
-                      { h: "h-20", rot: "rotate-14", delay: "150ms" },
-                    ].map((st, idx) => (
-                      <div
-                        key={idx}
-                        style={{ animationDelay: st.delay }}
-                        className={`w-3 ${st.h} rounded-t-full bg-gradient-to-b from-[#F4D58D] via-[#D9A752] to-[#9E6B24] border border-[#7D4F12] origin-bottom ${st.rot} ${
-                          isShaking ? "animate-stick-rattle" : ""
-                        }`}
-                      >
-                        <div className="w-full h-3.5 rounded-t-full bg-[#B9382C]/90" />
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="relative z-10 w-28 h-28 rounded-b-2xl rounded-t-lg bg-gradient-to-r from-[#6C1D1B] via-[#982B26] to-[#5D1715] border-2 border-[#C8A25A] shadow-[0_16px_34px_rgba(0,0,0,0.55)] flex flex-col items-center justify-between py-2 overflow-hidden">
-                    <div className="w-full h-1.5 bg-gradient-to-r from-[#9E7835] via-[#F2D184] to-[#9E7835]" />
-                    <div className="w-11 h-11 rounded-full bg-[#151822]/90 border-2 border-[#E5C172] flex items-center justify-center">
-                      <span className="font-serif font-bold text-base text-[#F3D185]">Vận</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-gradient-to-r from-[#9E7835] via-[#F2D184] to-[#9E7835]" />
-                  </div>
-                </div>
-
-                <span className="mt-3 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold group-hover:bg-[#d8b46d] transition-colors">
-                  <Sparkles className={`w-3.5 h-3.5 ${isShaking ? "animate-spin" : ""}`} />
-                  {isShaking
-                    ? "Đang lắc ống xăm..."
-                    : isDropped
-                      ? "Lắc Rớt Quẻ Khác!"
-                      : "Bấm Lắc Ống Rớt Quẻ!"}
-                </span>
+                <Sparkles className={`w-3.5 h-3.5 ${isShaking ? "animate-spin" : ""}`} />
+                {isShaking
+                  ? "Đang lắc ống xăm..."
+                  : isDropped
+                    ? "Lắc Rớt Quẻ Khác!"
+                    : "Chạm Ống Hoặc Bấm Lắc Quẻ!"}
               </button>
 
               {isDropped && (
