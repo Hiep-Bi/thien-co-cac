@@ -17,6 +17,15 @@ import {
 } from "../utils/fiveElements";
 import { FaceOcrResult, PalmOcrResult } from "./visionOcr";
 import { generateHuggingFaceCommentary, isLocalLlmReady } from "./hfLocalLlm";
+import {
+  buildCalendarZodiacEnhancement,
+  buildIChingTrigramInteraction,
+  buildNumerologySynergyNote,
+  buildRichFaceNuances,
+  buildRichPalmNuances,
+  buildTarotSuitAndSpreadInsight,
+  buildZodiacPairAspect,
+} from "../data/esotericRichBank";
 
 const UPCOMING_YEARS: Array<{ year: number; canChi: string; element: ElementName }> = [
   { year: 2026, canChi: "Bính Ngọ", element: "Hỏa" },
@@ -250,7 +259,8 @@ export async function synthesizePalmReading(params: {
         : `Hình tướng tay hành ${dom} bổ trợ đa chiều cho bản mệnh ${destiny.napAm} (${destiny.element}), giúp bạn vừa có thực lực vừa có khả năng xoay chuyển tình thế.`
       : `Bàn tay thuộc hành ${dom} thuần khí (tỷ lệ lòng tay ${ocr.palmRatio}, tỷ lệ ngón/lòng ${ocr.fingerToPalmRatio}), nhận trực tiếp sinh khí từ hành ${handCycle.generatedBy}.`;
 
-  let summary = `Qua thị giác máy tính mã nguồn mở (${ocr.engineLabel}), cấu trúc lòng bàn tay cho thấy dáng tay hành ${dom} với tỷ lệ khung lòng bàn tay ${ocr.palmRatio} và độ vươn ngón ${ocr.fingerToPalmRatio}. ${interactionNote} Các đường chỉ chính thể hiện tư chất rõ nét, thích hợp xây dựng nền tảng sự nghiệp bền vững thay vì đi đường tắt.`;
+  const palmNuance = buildRichPalmNuances(ocr, destiny);
+  let summary = `${palmNuance.summaryLead} ${interactionNote}`;
 
   if (isLocalLlmReady()) {
     const hfNote = await generateHuggingFaceCommentary({
@@ -296,10 +306,7 @@ export async function synthesizePalmReading(params: {
         id: "head",
         name: "Đường Trí Đạo",
         observation: `Chạy ngang trung tâm lòng tay với đường nét ${ocr.lineClarity.head}, tỷ lệ ngón trỏ/áp út ${ocr.indexToRingRatio}.`,
-        meaning:
-          ocr.indexToRingRatio >= 0.98
-            ? "Tư duy mạch lạc, có tố chất hoạch định, thích làm chủ quy trình và ra quyết định dựa trên dữ kiện thực tế."
-            : "Tư duy trực giác kết hợp sáng tạo linh hoạt, dễ nhìn ra cơ hội mới trong các lĩnh vực đòi hỏi gu thẩm mỹ và sự nhạy bén.",
+        meaning: palmNuance.headMeaning,
         x: ocr.pins.head.x,
         y: ocr.pins.head.y,
       },
@@ -337,8 +344,8 @@ export async function synthesizePalmReading(params: {
       dailyRitual: `Giữ nhịp sinh hoạt hài hòa vào ${FIVE_ELEMENTS_DATA[handCycle.overcomeBy].season.toLowerCase()}, dành 10 phút thư giãn mỗi sáng để giữ tâm trí thông suốt.`,
     },
     lifeDomains: {
-      careerAndWealth: palmProfile.career,
-      loveAndFamily: palmProfile.love,
+      careerAndWealth: `${palmProfile.career} ${palmNuance.fingerBalanceNote}`,
+      loveAndFamily: `${palmProfile.love} ${palmNuance.thumbNote}`,
       vitalityAndMind: palmProfile.vitality,
     },
     recommendedPaths: ELEMENT_CAREER_PATHS[dom],
@@ -395,14 +402,10 @@ export async function synthesizeFaceReading(params: {
   const dom = ocr.faceElement;
   const faceCycle = FIVE_ELEMENTS_DATA[dom];
   const natalEl = destiny?.element || dom;
-  const strongestThird =
-    ocr.upperThirdPct >= ocr.middleThirdPct && ocr.upperThirdPct >= ocr.lowerThirdPct
-      ? "Thượng Đình (Trán — Trí tuệ & Tiền vận)"
-      : ocr.middleThirdPct >= ocr.lowerThirdPct
-      ? "Trung Đình (Mắt Mũi — Nghị lực & Trung vận)"
-      : "Hạ Đình (Miệng Cằm — Phúc đức & Hậu vận)";
+  const faceNuance = buildRichFaceNuances(ocr, destiny);
+  const strongestThird = faceNuance.strongestThirdLabel;
 
-  let summary = `Hệ thống nhận diện nhân tướng mã nguồn mở (${ocr.engineLabel}) đo được tỷ lệ Tam Đình ${ocr.upperThirdPct}% – ${ocr.middleThirdPct}% – ${ocr.lowerThirdPct}% với độ cân xứng ngũ quan ${ocr.symmetryScore}%, định hình khuôn mặt thuộc hành ${dom}. Điểm sáng nổi trội nằm ở ${strongestThird}, báo hiệu khí chất điềm đạm, có chiều sâu tư duy và khả năng kiến tạo vị thế riêng.`;
+  let summary = faceNuance.summaryLead;
 
   if (isLocalLlmReady()) {
     const hfNote = await generateHuggingFaceCommentary({
@@ -440,10 +443,7 @@ export async function synthesizeFaceReading(params: {
         id: "eyes",
         name: "Ấn Đường & Ánh Mắt",
         observation: `Tọa độ trung tâm ngũ quan đạt độ cân xứng ${ocr.symmetryScore}%, khí sắc tập trung rõ.`,
-        meaning:
-          ocr.symmetryScore >= 88
-            ? "Ngũ quan cân đối hài hòa cho thấy nội tâm vững vàng, dễ tạo thiện cảm và sự tin tưởng ngay lần gặp đầu."
-            : "Đường nét giàu cá tính và biểu cảm linh hoạt — giữ ánh nhìn điềm tĩnh, cởi mở sẽ tăng mạnh duyên quý nhân.",
+        meaning: faceNuance.symNote,
         x: ocr.pins.eyes.x,
         y: ocr.pins.eyes.y,
       },
@@ -462,10 +462,7 @@ export async function synthesizeFaceReading(params: {
         id: "chin",
         name: "Hạ Đình & Địa Các (Miệng – Cằm)",
         observation: `Hạ Đình chiếm ${ocr.lowerThirdPct}%, tỷ lệ hàm/gò má ${ocr.jawToCheekRatio} — chủ về hậu vận và phúc khí gia đạo.`,
-        meaning:
-          ocr.jawToCheekRatio >= 0.78
-            ? "Khung hàm vững vàng thể hiện ý chí bền bỉ, càng lớn tuổi càng tích lũy được nền tảng tài sản và sự kính trọng từ người xung quanh."
-            : "Đường nét hạ đình thanh thoát, nhanh nhạy với thẩm mỹ và giao tiếp; nuôi dưỡng sự kiên trì sẽ giúp hậu vận thêm phần an nhàn.",
+        meaning: faceNuance.jawNote,
         x: ocr.pins.chin.x,
         y: ocr.pins.chin.y,
       },
@@ -524,18 +521,13 @@ export async function synthesizeTarotReading(params: {
       ? "lăng kính Nho Giáo (Trung Dung, tu thân nhập thế)"
       : "sự giao hòa Đạo Giáo (tâm tĩnh) và Nho Giáo (chí bền)";
 
+  const tarotSuitInfo = buildTarotSuitAndSpreadInsight({ spreadLabel, question, drawn });
   const tarotOpenings = [
     `Trải bài ${spreadLabel} mở mạch thông điệp đi từ lá ${primary.card.viName} (${primary.reversed ? "Ngược" : "Xuôi"}) đến ${last.card.viName} (${last.reversed ? "Ngược" : "Xuôi"}) qua ${lensSummary}. ${
       destiny ? `Soi cùng bản mệnh ${destiny.canChi} (${destiny.napAm}), ` : ""
-    }trải bài cho thấy điều bạn quan tâm đang chạm điểm chuyển pha: nhìn thẳng gốc rễ trước rồi mới bước dứt khoát.`,
-    `Lá mở đầu ${primary.card.viName} (${primary.reversed ? "Ngược" : "Xuôi"}) ghép với lá kết ${last.card.viName} (${last.reversed ? "Ngược" : "Xuôi"}) vẽ nên bức tranh rất rõ cho "${question.slice(0, 50)}". Dưới ${lensSummary}${
-      destiny ? ` và khí chất ${destiny.napAm}` : ""
-    }, lời nhắn trọng tâm là đi đúng nhịp thay vì cố ép kết quả quá sớm.`,
-    `Giữa ${spreadLabel}, năng lượng chủ đạo dịch chuyển từ sắc thái "${primary.card.viName}" sang "${last.card.viName}". ${
-      reversedCount > yangCount
-        ? "Nhiều lá ngược nhắc bạn chậm lại một nhịp để tinh chỉnh từ bên trong;"
-        : "Các lá xuôi mở thế thuận dòng để bạn mạnh dạn triển khai bước tiếp theo;"
-    } tất cả đều xoay quanh ${lensSummary}.`,
+    }${tarotSuitInfo.suitSummary}`,
+    `Lá mở đầu ${primary.card.viName} (${primary.reversed ? "Ngược" : "Xuôi"}) ghép với lá kết ${last.card.viName} (${last.reversed ? "Ngược" : "Xuôi"}) vẽ nên bức tranh rõ nét cho "${question.slice(0, 50)}". ${tarotSuitInfo.suitSummary}`,
+    `Giữa ${spreadLabel}, năng lượng chủ đạo dịch chuyển từ sắc thái "${primary.card.viName}" sang "${last.card.viName}" dưới ${lensSummary}. ${tarotSuitInfo.suitSummary}`,
   ];
   let coreMessage = tarotOpenings[(primary.card.id + last.card.id + drawn.length) % tarotOpenings.length];
 
@@ -604,7 +596,7 @@ export async function synthesizeTarotReading(params: {
       }" — nhắc bạn ứng xử vừa linh hoạt vừa có nguyên tắc ở khía cạnh "${d.position}".`,
     })),
     actionSteps: [
-      tarotFlavor.step,
+      tarotSuitInfo.spreadSpecificAction || tarotFlavor.step,
       `Ứng dụng tinh thần "${last.card.viName}" (${last.reversed ? "nhìn lại và điều chỉnh nhẹ nhàng" : "phát huy trọn vẹn thế mạnh"}) trong giao tiếp và cam kết tuần này.`,
       philosophyLens === "daoism"
         ? "Buông bớt 1 nỗi lo ngoài tầm kiểm soát để giữ năng lượng cho điều thực sự quan trọng."
@@ -796,7 +788,7 @@ export async function synthesizeNumerologyReading(params: {
     archetypeTitle: profile.title,
     overview,
     lifePathDeepDive: profile.dive,
-    soulAndExpressionSynergy: `Linh Hồn ${calc.soulUrge} cho thấy bên trong bạn ${soulDesc}. Khi kết hợp với Sứ Mệnh ${calc.expression} (${expDesc}) và Nhân Cách ${calc.personality}, bạn dễ hạnh phúc nhất khi chọn công việc vừa nuôi dưỡng cảm hứng thật vừa phát huy đúng tài năng tự nhiên này.`,
+    soulAndExpressionSynergy: buildNumerologySynergyNote(calc, soulDesc, expDesc),
     birthChartAndArrows:
       calc.arrows.length > 0
         ? `Biểu đồ ngày sinh nổi bật với: ${calc.arrows
@@ -944,89 +936,67 @@ export async function synthesizeZodiacReading(params: {
 
   if (isCompat && partnerSign) {
     const partnerProfile = ZODIAC_DEEP_PROFILES[partnerSign.id] || ZODIAC_DEEP_PROFILES.aries;
-    const sameEl = sign.element === partnerSign.element;
-    const harmonicPairs =
-      (sign.element === "Lửa" && partnerSign.element === "Khí") ||
-      (sign.element === "Khí" && partnerSign.element === "Lửa") ||
-      (sign.element === "Đất" && partnerSign.element === "Nước") ||
-      (sign.element === "Nước" && partnerSign.element === "Đất");
+    const aspect = buildZodiacPairAspect(sign, partnerSign);
 
-    const theme = sameEl
-      ? "Đồng Nguyên Tố · Bắt Sóng Cực Nhanh"
-      : harmonicPairs
-      ? "Bổ Trợ Tự Nhiên · Dễ Đồng Hành Lâu Dài"
-      : "Tương Phản Hút Nhau · Bồi Đắp Qua Thấu Hiểu";
-
-    let overview = `Sự kết hợp giữa ${sign.viName} (${sign.element}, chủ tinh ${sign.ruler}) và ${partnerSign.viName} (${partnerSign.element}, chủ tinh ${partnerSign.ruler}) tạo nên bức tranh "${theme}". ${
-      sameEl
-        ? "Cùng chung nguyên tố nên hai bạn hiểu nhau rất nhanh, chỉ cần nhường nhau một nhịp khi cùng nóng hoặc cùng bướng."
-        : harmonicPairs
-          ? "Năng lượng hai cung nuôi dưỡng nhau tự nhiên — một người khơi nguồn hứng khởi, người kia giữ nhịp bền bỉ."
-          : "Hai bạn mang hai góc nhìn khác biệt — khi tôn trọng nhịp sống riêng sẽ trở thành mảnh ghép bổ khuyết cực kỳ đắt giá cho nhau."
-    }`;
+    let overview = `${aspect.overview} (${sign.viName} chủ tinh ${sign.ruler} · ${partnerSign.viName} chủ tinh ${partnerSign.ruler} · Độ hòa hợp ước tính ${aspect.score}%).`;
 
     if (isLocalLlmReady()) {
       const hfNote = await generateHuggingFaceCommentary({
         topic: "Độ hòa hợp 2 Cung Hoàng Đạo",
-        contextSummary: `${sign.viName} (${sign.element}) và ${partnerSign.viName} (${partnerSign.element}) — ${theme}.`,
+        contextSummary: `${sign.viName} (${sign.element}) và ${partnerSign.viName} (${partnerSign.element}) — ${aspect.label}.`,
       });
       if (hfNote) overview += ` [AI Qwen 2.5]: ${hfNote}`;
     }
 
     return {
-      title: `Hòa Hợp Chiêm Tinh: ${sign.viName} & ${partnerSign.viName}`,
-      celestialTheme: theme,
+      title: `Hòa Hợp Chiêm Tinh: ${sign.viName} & ${partnerSign.viName} (${aspect.score}%)`,
+      celestialTheme: aspect.label,
       overview,
-      loveAndConnection: `${sign.viName} nổi bật ở nét ${sign.traits.toLowerCase()} còn ${partnerSign.viName} mang sắc thái ${partnerSign.traits.toLowerCase()} ${
-        sameEl || harmonicPairs
-          ? "Dễ tạo nhiều khoảnh khắc vui vẻ, ăn ý từ những câu chuyện đời thường."
-          : "Nên thống nhất cách nói chuyện nhẹ nhàng mỗi khi khác quan điểm để giữ ấm lửa tình."
-      }`,
-      workAndFinance: `Khi kết hợp làm việc, ${sign.viName} mang lại thế mạnh của nguyên tố ${sign.element}, còn ${partnerSign.viName} bổ sung góc nhìn của nguyên tố ${partnerSign.element} — phân vai rõ ngay từ đầu sẽ rất hiệu quả.`,
-      innerBalance: `Gợi ý chung: chọn khung giờ đẹp ${profile.time} hoặc ${partnerProfile.time} cho những buổi trò chuyện quan trọng và trải nghiệm mới cùng nhau.`,
+      loveAndConnection: aspect.love,
+      workAndFinance: aspect.work,
+      innerBalance: `Khung giờ thuận cho những buổi trò chuyện sâu hoặc hẹn hò của hai cung: ${profile.time} hoặc ${partnerProfile.time}.`,
       harmonicAttributes: {
         color: profile.color,
         number: `${((sign.startMonth + partnerSign.startMonth) % 9) + 1} · ${((sign.startDay + partnerSign.startDay) % 9) + 1}`,
         bestTime: profile.time,
         companionSign: partnerSign.viName,
       },
-      advice: `Điều khiến ${sign.viName} và ${partnerSign.viName} đi đường dài cùng nhau chính là sự tò mò, tôn trọng và cùng cười trước những khác biệt dễ thương.`,
+      advice: aspect.advice,
     };
   }
 
   const periodText =
     period === "daily" ? "hôm nay" : period === "weekly" ? "tuần này" : "tháng này";
-  const periodFocus =
-    period === "daily"
-      ? "Chú trọng tinh thần vui vẻ, xử lý gọn việc trước mắt và tận hưởng niềm vui nhỏ trong ngày."
-      : period === "weekly"
-        ? "Tuần này thích hợp sắp xếp lịch rõ ràng từ đầu tuần, chốt cuộc hẹn quan trọng vào giữa tuần và nạp lại năng lượng cuối tuần."
-        : "Tháng này mở ra nhịp chuyển biến rõ rệt cho kế hoạch dài hơi — ưu tiên chất lượng mối quan hệ và tài chính bền vững.";
+  const calReading = buildCalendarZodiacEnhancement({
+    sign,
+    period: period === "compatibility" ? "daily" : period,
+    baseProfile: profile,
+  });
 
-  let overview = `Trong chu kỳ ${periodText}, chòm sao ${sign.viName} (nguyên tố ${sign.element}, nhóm ${sign.modality}, chủ tinh ${sign.ruler}) phát huy rõ nét khí chất "${sign.traits}". ${periodFocus}`;
+  let overview = calReading.overview;
 
   if (isLocalLlmReady()) {
     const hfNote = await generateHuggingFaceCommentary({
       topic: `Chiêm tinh ${sign.viName} ${periodText}`,
-      contextSummary: `${sign.viName}, nguyên tố ${sign.element}, chủ tinh ${sign.ruler}.`,
+      contextSummary: `${sign.viName}, nguyên tố ${sign.element}, chủ tinh ${sign.ruler}, chủ đề ${calReading.celestialTheme}.`,
     });
     if (hfNote) overview += ` [AI Qwen 2.5]: ${hfNote}`;
   }
 
   return {
-    title: `Bản Đồ Sao ${sign.viName} — Vận Trình ${period === "daily" ? "Hôm Nay" : period === "weekly" ? "Tuần Này" : "Tháng Này"}`,
-    celestialTheme: `Vượng Khí ${sign.element} · Chủ Tinh ${sign.ruler}`,
+    title: calReading.title,
+    celestialTheme: calReading.celestialTheme,
     overview,
-    loveAndConnection: profile.love,
-    workAndFinance: profile.work,
-    innerBalance: profile.balance,
+    loveAndConnection: calReading.loveAndConnection,
+    workAndFinance: calReading.workAndFinance,
+    innerBalance: calReading.innerBalance,
     harmonicAttributes: {
       color: profile.color,
-      number: String(((sign.startMonth * 2 + sign.startDay) % 9) + 1),
+      number: calReading.luckyNumber,
       bestTime: profile.time,
       companionSign: profile.ally,
     },
-    advice: profile.advice,
+    advice: calReading.advice,
   };
 }
 
@@ -1108,11 +1078,15 @@ export async function synthesizeIChingReading(params: {
   const upperGuide = TRIGRAM_GUIDANCE[upperKey];
   const lowerGuide = TRIGRAM_GUIDANCE[lowerKey];
 
-  let answerToQuestion = `Với câu hỏi về ${category.toLowerCase()} ("${question}"), bạn gieo được Quẻ số ${hexagram.number} — ${hexagram.name} (${hexagram.hanViet}). Ý tượng cốt lõi của quẻ: ${hexagram.essence} ${
-    destiny
-      ? `Đối chiếu với bản mệnh ${destiny.canChi} (${destiny.napAm}, hành ${destiny.element}), thời vận khuyên bạn kết hợp khí chất ${lowerKey} ở bên trong với cách ứng xử ${upperKey} ở bên ngoài.`
-      : `Nội quái ${lowerKey} gặp Ngoại quái ${upperKey} nhắc bạn tiến thoái đúng nhịp thời thế.`
-  }`;
+  const ichingInteraction = buildIChingTrigramInteraction({
+    upperKey,
+    lowerKey,
+    hexagram,
+    category,
+    destiny,
+  });
+
+  let answerToQuestion = `Quẻ số ${hexagram.number} — ${hexagram.name} (${hexagram.hanViet}) trả lời cho câu hỏi về ${category.toLowerCase()} ("${question}"): ${hexagram.essence} ${ichingInteraction.domainTailoredAdvice}`;
 
   if (isLocalLlmReady()) {
     const hfNote = await generateHuggingFaceCommentary({
@@ -1157,9 +1131,7 @@ export async function synthesizeIChingReading(params: {
           ? "Thế Âm dày, nên lấy nhu thắng cương, kiên nhẫn quan sát và bồi đắp nội lực."
           : "Âm Dương cân bằng 3–3, thuận lợi dung hòa lợi ích đôi bên và đàm phán."
       }`,
-      fiveElementsNote: destiny
-        ? `Thượng Quái ${hexagram.upperTrigram} và Hạ Quái ${hexagram.lowerTrigram} tác động vào bản mệnh hành ${destiny.element} (${destiny.napAm}). Hãy ưu tiên năng lượng hành ${destiny.cycle.generatedBy} để kích sinh và giảm áp lực từ hành ${destiny.cycle.overcomeBy}.`
-        : `Tương tác giữa Thượng Quái ${hexagram.upperTrigram} và Hạ Quái ${hexagram.lowerTrigram} nhắc bạn giữ dòng khí lưu thông hài hòa giữa mục tiêu bên ngoài và nội lực bên trong.`,
+      fiveElementsNote: ichingInteraction.fiveElementsNote,
       fengShuiAdjustment: destiny?.kuaGroup
         ? `Ưu tiên bố trí bàn làm việc theo nhóm ${destiny.kuaGroup} (${destiny.kuaTrigram}), giữ lối đi thông thoáng, tăng ánh sáng ấm dịu và thêm yếu tố ${FIVE_ELEMENTS_DATA[destiny.cycle.generatedBy].material.toLowerCase()}.`
         : "Giữ không gian làm việc gọn gàng, thông gió tự nhiên và mở sáng góc phía Đông hoặc Đông Nam để kích hoạt sinh khí mới.",
