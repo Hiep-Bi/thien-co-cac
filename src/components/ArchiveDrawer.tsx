@@ -43,7 +43,7 @@ export default function ArchiveDrawer({
         aria-hidden="true"
       />
 
-      <aside className="relative z-10 w-full max-w-lg bg-[#0E121B] border-l border-white/10 h-full flex flex-col">
+      <aside className="relative z-10 w-full max-w-lg bg-[#0E121B] border-l border-white/10 h-[100dvh] flex flex-col safe-bottom">
         <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-white/10">
           <div>
             <h2 className="text-xl font-serif font-semibold text-[#F3EFE6]">

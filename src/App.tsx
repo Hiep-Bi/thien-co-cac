@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import {
   Sparkles,
   Cookie,
@@ -13,17 +13,9 @@ import {
   ArrowRight,
   User,
   Check,
+  Home,
 } from "lucide-react";
 import { SavedReading, StudioTab, UserBirthProfile } from "./types/divination";
-import BaziStudio from "./components/BaziStudio";
-import DailyFortuneStudio from "./components/DailyFortuneStudio";
-import PalmFaceScanner from "./components/PalmFaceScanner";
-import TarotStudio from "./components/TarotStudio";
-import NumerologyStudio from "./components/NumerologyStudio";
-import ZodiacStudio from "./components/ZodiacStudio";
-import IChingStudio from "./components/IChingStudio";
-import ArchiveDrawer from "./components/ArchiveDrawer";
-import AiAdvisorDrawer from "./components/AiAdvisorDrawer";
 import ProfileModal from "./components/ProfileModal";
 import Celestial3DBackground from "./components/Celestial3DBackground";
 import ArmillarySphere3D from "./components/ArmillarySphere3D";
@@ -32,6 +24,28 @@ import { calculateBaziChart } from "./utils/bazi";
 import { calculateNumerology } from "./utils/numerology";
 import { findZodiacByDate } from "./data/zodiacSigns";
 import { getTodayWeekdayFortune } from "./data/dailyFortunes";
+
+// Route-level code splitting so initial mobile 4G/5G load stays lightning fast
+const BaziStudio = lazy(() => import("./components/BaziStudio"));
+const DailyFortuneStudio = lazy(() => import("./components/DailyFortuneStudio"));
+const PalmFaceScanner = lazy(() => import("./components/PalmFaceScanner"));
+const TarotStudio = lazy(() => import("./components/TarotStudio"));
+const NumerologyStudio = lazy(() => import("./components/NumerologyStudio"));
+const ZodiacStudio = lazy(() => import("./components/ZodiacStudio"));
+const IChingStudio = lazy(() => import("./components/IChingStudio"));
+const ArchiveDrawer = lazy(() => import("./components/ArchiveDrawer"));
+const AiAdvisorDrawer = lazy(() => import("./components/AiAdvisorDrawer"));
+
+function StudioLoadingFallback() {
+  return (
+    <div className="mystic-glass rounded-3xl border border-white/10 p-10 text-center space-y-3 animate-pulse">
+      <div className="w-10 h-10 rounded-full bg-[#C8A25A]/20 border border-[#C8A25A]/40 mx-auto flex items-center justify-center text-[#C8A25A] font-serif">
+        天
+      </div>
+      <p className="text-sm text-[#A9B2C2]">Đang mở không gian luận giải...</p>
+    </div>
+  );
+}
 
 const STORAGE_KEY = "thien_co_cac_readings_v1";
 const PROFILE_STORAGE_KEY = "thien_co_cac_profile_v2";
@@ -191,21 +205,23 @@ export default function App() {
     <div id="top" className="relative min-h-screen bg-[#0B0E14] text-[#F3EFE6] flex flex-col">
       <Celestial3DBackground />
 
-      {/* Ultra-Clean Top Bar — Zero Tab Clutter */}
-      <header className="sticky top-0 z-40 bg-[#0B0E14]/82 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      {/* Ultra-Clean Top Bar — Mobile Touch-Friendly & Safe-Area Aware */}
+      <header className="sticky top-0 z-40 bg-[#0B0E14]/85 backdrop-blur-xl border-b border-white/10 safe-top">
+        <div className="max-w-4xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
           {activeTab === "home" ? (
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[#C8A25A]/15 border border-[#C8A25A]/45 flex items-center justify-center text-[#C8A25A] font-serif font-bold text-sm">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-8 h-8 rounded-lg bg-[#C8A25A]/15 border border-[#C8A25A]/45 flex items-center justify-center text-[#C8A25A] font-serif font-bold text-sm shrink-0">
                 天
               </span>
-              <span className="font-serif text-lg font-semibold text-[#F3EFE6]">Thiên Cơ Các</span>
+              <span className="font-serif text-base sm:text-lg font-semibold text-[#F3EFE6] truncate">
+                Thiên Cơ Các
+              </span>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => navigateTo("home")}
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#D7DDE8] hover:text-[#C8A25A] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] pr-2 text-sm font-medium text-[#D7DDE8] hover:text-[#C8A25A] transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Trang chủ</span>
@@ -217,12 +233,12 @@ export default function App() {
             </button>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Compact Profile Button (opens clean Modal anywhere) */}
             <button
               type="button"
               onClick={() => setProfileModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#151A26] border border-white/12 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors cursor-pointer max-w-[165px] sm:max-w-[220px]"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-2.5 sm:px-3 py-2 rounded-xl bg-[#151A26] border border-white/12 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors cursor-pointer max-w-[128px] sm:max-w-[220px]"
               title="Đổi người tra cứu"
             >
               <User className="w-3.5 h-3.5 text-[#C8A25A] shrink-0" />
@@ -232,7 +248,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleOpenAi()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors whitespace-nowrap cursor-pointer"
+              aria-label="Hỏi Cố Vấn AI"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-3 py-2 rounded-xl bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Hỏi AI</span>
@@ -242,7 +259,7 @@ export default function App() {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Hồ sơ đã lưu"
-              className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-[#151A26] border border-white/12 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors cursor-pointer tabular-nums"
+              className="inline-flex items-center justify-center gap-1 min-h-[40px] min-w-[40px] px-2.5 py-2 rounded-xl bg-[#151A26] border border-white/12 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors cursor-pointer tabular-nums"
             >
               <Bookmark className="w-3.5 h-3.5 text-[#C8A25A]" />
               {savedReadings.length > 0 && <span>{savedReadings.length}</span>}
@@ -434,8 +451,8 @@ export default function App() {
             </section>
           </div>
         ) : (
-          /* FOCUSED SINGLE-STUDIO VIEW — Zero Distractions */
-          <div>
+          /* FOCUSED SINGLE-STUDIO VIEW — Lazy-Loaded & Zero Distractions */
+          <Suspense fallback={<StudioLoadingFallback />}>
             {activeTab === "bazi" && (
               <BaziStudio
                 profile={profile}
@@ -487,15 +504,64 @@ export default function App() {
                 onSaveReading={handleSaveReading}
               />
             )}
-          </div>
+          </Suspense>
         )}
       </main>
 
-      <footer className="relative z-10 border-t border-white/8 bg-[#0B0E14]/80 backdrop-blur-md">
+      <footer className="relative z-10 border-t border-white/8 bg-[#0B0E14]/80 backdrop-blur-md pb-20 sm:pb-0">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-5 text-center text-xs text-[#A9B2C2]/75">
           Thiên Cơ Các · Xử lý cục bộ trên trình duyệt · Chiêm nghiệm &amp; truyền năng lượng tích cực
         </div>
       </footer>
+
+      {/* Mobile Native-App Bottom Thumb Dock (hidden on sm+ desktop) */}
+      <nav
+        aria-label="Điều hướng nhanh trên điện thoại"
+        className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0D111A]/92 backdrop-blur-xl border-t border-white/10 safe-bottom"
+      >
+        <div className="grid grid-cols-4 h-16 px-2">
+          <button
+            type="button"
+            onClick={() => navigateTo("home")}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
+              activeTab === "home" ? "text-[#C8A25A]" : "text-[#A9B2C2]"
+            }`}
+          >
+            <Home className="w-5 h-5" />
+            <span>Trang chủ</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateTo("bazi")}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
+              activeTab === "bazi" ? "text-[#C8A25A]" : "text-[#A9B2C2]"
+            }`}
+          >
+            <Compass className="w-5 h-5" />
+            <span>Bát Tự</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateTo("fortune")}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
+              activeTab === "fortune" ? "text-[#C8A25A]" : "text-[#A9B2C2]"
+            }`}
+          >
+            <Cookie className="w-5 h-5" />
+            <span>Lắc Quẻ</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleOpenAi()}
+            className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
+              aiOpen ? "text-[#C8A25A]" : "text-[#A9B2C2]"
+            }`}
+          >
+            <Sparkles className="w-5 h-5" />
+            <span>Hỏi AI</span>
+          </button>
+        </div>
+      </nav>
 
       <ProfileModal
         open={profileModalOpen}
@@ -504,20 +570,28 @@ export default function App() {
         onClose={() => setProfileModalOpen(false)}
       />
 
-      <AiAdvisorDrawer
-        open={aiOpen}
-        profile={profile}
-        initialPrompt={aiPrompt}
-        onClose={() => setAiOpen(false)}
-      />
+      {aiOpen && (
+        <Suspense fallback={null}>
+          <AiAdvisorDrawer
+            open={aiOpen}
+            profile={profile}
+            initialPrompt={aiPrompt}
+            onClose={() => setAiOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <ArchiveDrawer
-        open={drawerOpen}
-        readings={savedReadings}
-        onClose={() => setDrawerOpen(false)}
-        onDelete={handleDeleteReading}
-        onClearAll={handleClearReadings}
-      />
+      {drawerOpen && (
+        <Suspense fallback={null}>
+          <ArchiveDrawer
+            open={drawerOpen}
+            readings={savedReadings}
+            onClose={() => setDrawerOpen(false)}
+            onDelete={handleDeleteReading}
+            onClearAll={handleClearReadings}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

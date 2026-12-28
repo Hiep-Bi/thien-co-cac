@@ -88,7 +88,7 @@ export default function ProfileModal({
 
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 w-full max-w-md rounded-2xl bg-[#121622] border border-white/15 p-6 space-y-5 shadow-2xl"
+        className="relative z-10 w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#121622] border border-white/15 p-5 sm:p-6 space-y-5 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">

@@ -201,7 +201,7 @@ export default function AiAdvisorDrawer({
         aria-hidden="true"
       />
 
-      <aside className="relative z-10 w-full max-w-lg bg-[#0E121B] border-l border-white/10 h-full flex flex-col">
+      <aside className="relative z-10 w-full max-w-lg bg-[#0E121B] border-l border-white/10 h-[100dvh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
           <div className="min-w-0">
@@ -368,7 +368,7 @@ export default function AiAdvisorDrawer({
             e.preventDefault();
             void sendQuestion(input);
           }}
-          className="p-4 border-t border-white/10 bg-[#0B0E14] flex items-center gap-2"
+          className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-white/10 bg-[#0B0E14] flex items-center gap-2"
         >
           <input
             type="text"
