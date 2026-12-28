@@ -522,7 +522,7 @@ export default function BaziStudio({
                     <strong>Màu hợp:</strong> {chart.usefulGod.luckyColors}
                   </p>
                   <p className="text-sm text-[#F3EFE6]">
-                    <strong>Hướng tốt:</strong> {chart.usefulGod.luckyDirections} ({chart.kuaInfo.trigram})
+                    <strong>Hướng tốt ({chart.kuaInfo.trigram}):</strong> {chart.usefulGod.luckyDirections}
                   </p>
                   <p className="text-xs text-[#A9B2C2] leading-relaxed">
                     {chart.usefulGod.dailyHabit}

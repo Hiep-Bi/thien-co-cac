@@ -3,7 +3,6 @@ import {
   BaziSpecialPattern,
   BirthSeason,
   buildRichCorePersonality,
-  buildRichDailyHabit,
   buildRichHauVanCopy,
   buildRichTienVanCopy,
   buildRichTrungVanCopy,
@@ -22,6 +21,14 @@ import {
   TWELVE_HOUR_PROFILES,
   TWELVE_YEAR_ROOTS,
 } from "../data/baziSixtyPillars";
+import {
+  buildAuthenticKuaDirections,
+  buildCuratedLuckyColors,
+  buildPersonalizedCareerSet,
+  buildRichStep2Habit,
+  buildRichUsefulGodReason,
+  TEN_GOD_LABELS_10,
+} from "../data/baziStep2Diversifier";
 
 export interface StemInfo {
   index: number;
@@ -447,153 +454,6 @@ const NAP_AM_60: Array<{ name: string; element: ElementName; note: string }> = [
 ];
 
 type TenGodGroup = "tai" | "quan" | "an" | "thuc" | "ty";
-
-const TEN_GOD_GROUP_LABELS: Record<TenGodGroup, string> = {
-  tai: "Vượng Tài Tinh (Kinh doanh & Tạo dòng tiền)",
-  quan: "Vượng Quan Sát (Quản lý, Kỷ luật & Vị thế)",
-  an: "Vượng Ấn Tinh (Tri thức, Cố vấn & Chăm sóc)",
-  thuc: "Vượng Thực Thương (Sáng tạo, Tay nghề & Biểu đạt)",
-  ty: "Vượng Tỷ Kiếp (Tự chủ, Kết nối & Dẫn dắt đội nhóm)",
-};
-
-// 5 Elements × 5 Ten God Groups = 25 genuinely distinct real-world Vietnamese career tracks
-const CAREER_MATRIX: Record<ElementName, Record<TenGodGroup, string[]>> = {
-  Kim: {
-    tai: [
-      "Kinh doanh trang sức, đồng hồ, vàng bạc hoặc phụ kiện cao cấp",
-      "Quản lý tài chính cá nhân, ngân hàng, thẩm định giá & đầu tư",
-      "Thương mại thiết bị cơ khí, ô tô – xe máy hoặc hàng gia dụng cao cấp",
-    ],
-    quan: [
-      "Luật sư, pháp chế doanh nghiệp, công chứng hoặc thanh tra – kiểm toán",
-      "Quản trị vận hành, giám đốc điều hành, quản lý chất lượng (QA/QC)",
-      "Hành chính công, ngoại giao, quản trị rủi ro & bảo hiểm",
-    ],
-    an: [
-      "Cố vấn tài chính, giảng viên kinh tế – luật hoặc chuyên gia thẩm định",
-      "Nha khoa, chỉnh hình, nhãn khoa hoặc kỹ thuật y tế chuyên sâu",
-      "Nghiên cứu kỹ thuật chính xác, chế tác kim hoàn & thiết kế công nghiệp",
-    ],
-    thuc: [
-      "Thiết kế trang sức, tạo mẫu sản phẩm, cắt may chuẩn phom hoặc làm đẹp kỹ thuật cao",
-      "Bình luận, biên tập sắc sảo, dẫn chương trình hoặc huấn luyện kỹ năng nói",
-      "Âm nhạc (nhạc cụ kim loại/phòng thu), sản xuất âm thanh & nghệ thuật thị giác",
-    ],
-    ty: [
-      "Tự mở cửa hàng/doanh nghiệp phân phối, đại lý độc quyền hoặc nhượng quyền",
-      "Huấn luyện viên thể hình, võ thuật, thể thao hoặc quản lý câu lạc bộ",
-      "Môi giới giao dịch giá trị cao, đàm phán hợp đồng & phát triển đối tác",
-    ],
-  },
-  Mộc: {
-    tai: [
-      "Kinh doanh thời trang vải tự nhiên, đồ gỗ nội thất, cây cảnh hoặc hoa tươi",
-      "Kinh doanh thực phẩm sạch, nông sản hữu cơ, trà – thảo mộc & đặc sản",
-      "Mở tiệm sách, văn phòng phẩm, đồ thủ công mỹ nghệ hoặc thương hiệu lifestyle xanh",
-    ],
-    quan: [
-      "Quản lý giáo dục, hiệu trưởng, quản trị nhân sự (HR) & phát triển văn hóa tổ chức",
-      "Kiến trúc sư, quy hoạch cảnh quan, quản lý dự án xây dựng xanh",
-      "Quản trị chuỗi cung ứng nông – lâm sản hoặc tổ chức phát triển cộng đồng",
-    ],
-    an: [
-      "Giáo viên, giảng viên, đào tạo kỹ năng sống, viết sách & biên tập xuất bản",
-      "Y học cổ truyền, dược sĩ, dinh dưỡng học, trị liệu tự nhiên & chăm sóc sức khỏe",
-      "Tư vấn hướng nghiệp, tham vấn tâm lý học đường & nghiên cứu nhân văn",
-    ],
-    thuc: [
-      "Thiết kế nội thất, thiết kế thời trang, minh họa, hội họa & sáng tạo thủ công",
-      "Sáng tạo nội dung giáo dục, viết lách, làm báo, podcast hoặc sản xuất sách",
-      "Nghệ nhân cắm hoa, làm gốm – mộc thủ công, decor không gian & studio sáng tạo",
-    ],
-    ty: [
-      "Xây dựng cộng đồng sống xanh, workshop trải nghiệm, yoga – thiền & du lịch sinh thái",
-      "Mở trung tâm ngoại ngữ, lớp kỹ năng hoặc hợp tác xã nông sản sạch",
-      "Phát triển đối tác giáo dục, tổ chức hội thảo & kết nối mạng lưới chuyên môn",
-    ],
-  },
-  Thủy: {
-    tai: [
-      "Thương mại xuất nhập khẩu, giao nhận logistics, vận tải & đại lý hàng hải",
-      "Kinh doanh đồ uống (trà sữa, cà phê, nước ép), hải sản hoặc dịch vụ giải trí",
-      "Kinh doanh đa kênh, bán hàng online linh hoạt & phân phối hàng tiêu dùng nhanh",
-    ],
-    quan: [
-      "Quản lý khách sạn – resort, điều hành tour du lịch & tổ chức dịch vụ lữ hành",
-      "Quan hệ công chúng (PR), đối ngoại, quản trị truyền thông & xử lý khủng hoảng",
-      "Quản trị chuỗi cung ứng toàn cầu, điều phối vận tải hoặc quản lý sự kiện lớn",
-    ],
-    an: [
-      "Chuyên gia tâm lý, khai vấn (Coach), tư vấn chiến lược hoặc nghiên cứu thị trường",
-      "Phiên dịch, ngoại ngữ, văn học, báo chí điều tra & nghiên cứu văn hóa",
-      "Phân tích dữ liệu, nghiên cứu hành vi người dùng & hoạch định chiến lược",
-    ],
-    thuc: [
-      "Sáng tạo nội dung đa nền tảng, quay dựng phim, nhiếp ảnh, âm nhạc & nghệ thuật tự do",
-      "Pha chế đồ uống (Barista/Bartender), sáng tạo thực đơn F&B hoặc review ẩm thực – du lịch",
-      "Thiết kế trải nghiệm (UX), kể chuyện thương hiệu & xây dựng kênh truyền thông cá nhân",
-    ],
-    ty: [
-      "Tư vấn kết nối khách hàng, phát triển thị trường (BD), đại sứ thương hiệu & bán hàng dịch vụ",
-      "Tổ chức cộng đồng du lịch, sự kiện giao lưu, hợp tác đại lý & môi giới thương mại",
-      "Kinh doanh dịch vụ chăm sóc sắc đẹp – spa thư giãn hoặc homestay ven biển/sông",
-    ],
-  },
-  Hỏa: {
-    tai: [
-      "Kinh doanh tiệm bánh, quán cà phê, nhà hàng ấm cúng hoặc chuỗi ẩm thực",
-      "Kinh doanh mỹ phẩm, làm đẹp, thời trang cá tính hoặc phụ kiện bắt mắt",
-      "Bán hàng trực tiếp, livestream thương mại, đại lý năng lượng & thiết bị gia dụng",
-    ],
-    quan: [
-      "Giám đốc Marketing, trưởng phòng thương hiệu, đạo diễn sự kiện & dẫn dắt dự án",
-      "Quản lý bán lẻ, điều hành chuỗi F&B – thẩm mỹ viện hoặc trung tâm giải trí",
-      "Lãnh đạo đội ngũ kinh doanh, đào tạo bán hàng & phát triển thị trường mới",
-    ],
-    an: [
-      "Diễn giả, huấn luyện viên truyền cảm hứng, giảng viên truyền thông – nghệ thuật",
-      "Chuyên gia xây dựng nhân hiệu, tư vấn hình ảnh, stylist & định vị thương hiệu",
-      "Y học phục hồi, chăm sóc tinh thần, vật lý trị liệu ấm & tư vấn lối sống tích cực",
-    ],
-    thuc: [
-      "Đầu bếp, thợ làm bánh nghệ thuật (Pastry/Bakery), sáng tạo món ngọt & food stylist",
-      "Nhiếp ảnh, ánh sáng sân khấu, trang điểm chuyên nghiệp, diễn xuất & sáng tạo video",
-      "Thiết kế đồ họa rực rỡ, quảng cáo sáng tạo, viết kịch bản & sản xuất nội dung giải trí",
-    ],
-    ty: [
-      "Mở thương hiệu F&B / tiệm bánh riêng, hợp tác chuỗi quán trẻ trung năng động",
-      "MC, người dẫn chương trình, hoạt náo cộng đồng, tổ chức tiệc & lễ cưới",
-      "Kinh doanh thể thao năng lượng cao, dance studio, sự kiện âm nhạc & giải trí",
-    ],
-  },
-  Thổ: {
-    tai: [
-      "Bất động sản, môi giới – đầu tư nhà đất, cho thuê căn hộ & quản lý tài sản",
-      "Kinh doanh vật liệu xây dựng, đá phong thủy, gốm sứ hoặc nông sản đặc sản vùng miền",
-      "Bảo hiểm nhân thọ, quỹ tích sản, kinh doanh cửa hàng tiện lợi & siêu thị gia đình",
-    ],
-    quan: [
-      "Quản lý dự án xây dựng, kỹ sư dân dụng, quy hoạch đô thị & giám sát công trình",
-      "Quản trị nhân sự, hành chính tổng hợp, quản lý kho vận & vận hành doanh nghiệp bền vững",
-      "Quản lý tòa nhà, ban quản trị khu đô thị, khách sạn lưu trú & dịch vụ hậu cần",
-    ],
-    an: [
-      "Thẩm định bất động sản, cố vấn quy hoạch, kế toán trưởng & kiểm soát nội bộ",
-      "Nghiên cứu địa chất, khảo cổ, văn hóa truyền thống, bảo tàng & giáo dục nền tảng",
-      "Chăm sóc sức khỏe dinh dưỡng, dưỡng sinh, chăm sóc mẹ & bé hoặc dịch vụ gia đình",
-    ],
-    thuc: [
-      "Nghệ nhân gốm sứ, điêu khắc, thiết kế kiến trúc bền vững & cải tạo không gian sống",
-      "Làm bánh truyền thống, ẩm thực quê hương, sản xuất đặc sản đóng gói & quà tặng thủ công",
-      "Thiết kế cảnh quan sân vườn, farmstay, homestay nghỉ dưỡng mang bản sắc bản địa",
-    ],
-    ty: [
-      "Tự doanh dịch vụ lưu trú (homestay/căn hộ dịch vụ), hợp tác đầu tư đất nền an toàn",
-      "Mở đại lý phân phối hàng thiết yếu, thực phẩm gia đình hoặc chuỗi dịch vụ địa phương",
-      "Quản lý đội thi công, dịch vụ sửa chữa – chăm sóc nhà cửa & kết nối đối tác xây dựng",
-    ],
-  },
-};
 
 const WORK_STYLE_BY_DAY_STEM: Record<number, string> = {
   0: "Phong cách Giáp Mộc: hợp làm người mở đường, xây nền dự án dài hạn hoặc tự đứng mũi chịu sào.",
@@ -1027,50 +887,54 @@ export function calculateBaziChart(params: {
     dungThanReason = `Nhật Chủ ${dayMasterStem.name} ${dmElement} khá cân bằng (${supportRatio}% khí trợ thân). Lấy hành còn khuyết nhất là ${dungThan} làm Dụng Thần và ${hyThan} làm Hỷ Thần giúp toàn cục Tứ Trụ lưu thông tròn đầy, tránh lệch cực ở ${kyThan}.`;
   }
 
-  // 5b. Dominant Ten God Group across all active pillars (for genuinely personalized careers & readings)
-  const tenGodCounts: Record<TenGodGroup, number> = {
-    tai: 0,
-    quan: 0,
-    an: 0,
-    thuc: 0,
-    ty: 0,
+  // 5b. Dominant Individual Ten God (ALL 10 Thập Thần — balanced weighting without Tỷ Kiên over-bias)
+  const tenGodScores10: Record<string, number> = {
+    "Chính Tài": 0,
+    "Thiên Tài": 0,
+    "Chính Quan": 0,
+    "Thất Sát": 0,
+    "Chính Ấn": 0,
+    "Thiên Ấn": 0,
+    "Thực Thần": 0,
+    "Thương Quan": 0,
+    "Tỷ Kiên": 0,
+    "Kiếp Tài": 0,
   };
   for (const p of activePillars) {
     if (p.key !== "day") {
-      tenGodCounts[mapTenGodToGroup(p.stemTenGod)] += p.key === "month" ? 1.6 : 1.0;
+      const stemW = p.key === "month" ? 2.1 : p.key === "hour" ? 1.5 : 1.1;
+      tenGodScores10[p.stemTenGod] = (tenGodScores10[p.stemTenGod] || 0) + stemW;
     }
     p.hiddenStemsDetail.forEach((hs, idx) => {
-      const w = idx === 0 ? (p.key === "month" ? 2.0 : 1.2) : 0.4;
-      tenGodCounts[mapTenGodToGroup(hs.tenGod)] += w;
+      const isDaySelf = p.key === "day" && (hs.tenGod === "Tỷ Kiên" || hs.tenGod === "Kiếp Tài");
+      const baseW = idx === 0 ? (p.key === "month" ? 1.8 : p.key === "hour" ? 1.3 : 1.0) : 0.45;
+      tenGodScores10[hs.tenGod] = (tenGodScores10[hs.tenGod] || 0) + (isDaySelf ? baseW * 0.45 : baseW);
     });
   }
-  const dominantTenGodGroupKey = (Object.keys(tenGodCounts) as TenGodGroup[]).sort(
-    (a, b) => tenGodCounts[b] - tenGodCounts[a]
+  const dominantTenGod10 = Object.keys(tenGodScores10).sort(
+    (a, b) => tenGodScores10[b] - tenGodScores10[a]
   )[0];
-  const dominantTenGodGroup = TEN_GOD_GROUP_LABELS[dominantTenGodGroupKey];
-
-  const personalizedCareers = [
-    ...CAREER_MATRIX[dungThan][dominantTenGodGroupKey],
-    CAREER_MATRIX[hyThan][dominantTenGodGroupKey][0],
-  ];
+  const dominantTenGodGroup = TEN_GOD_LABELS_10[dominantTenGod10] || dominantTenGod10;
   const workStyleHint = WORK_STYLE_BY_DAY_STEM[dayMasterStem.index] || "";
 
   const dungCycle = FIVE_ELEMENTS_DATA[dungThan];
   const napAmObj = getNapAmForPillar(yearStemIdx, yearBranchIdx);
   const kuaInfo = calculateKua(solarMonth.baziYear, params.gender);
 
-  // 6. Đại Vận (10-year major luck pillars)
-  // Dương Nam / Âm Nữ -> Thuận Hành (+1); Âm Nam / Dương Nữ -> Nghịch Hành (-1)
+  // 6. Đại Vận (10-year major luck pillars) with real Day-Branch Harmony/Clash detection
   const isYangYear = yearPillar.stem.yinYang === "Dương";
   const isForward =
     (isYangYear && params.gender === "Nam") || (!isYangYear && params.gender === "Nữ");
   const daYunDirection: "Thuận Hành" | "Nghịch Hành" = isForward ? "Thuận Hành" : "Nghịch Hành";
 
-  // Approximate start age (1-9) based on distance to nearest solar term (~3 days = 1 year)
   const currentTerm =
     SOLAR_TERM_DAYS.find((t) => t.branchIdx === monthBranchIdx) || SOLAR_TERM_DAYS[1];
   const dayOffsetFromTerm = Math.max(1, Math.min(28, Math.abs(day - currentTerm.day) + 3));
   const startAge = Math.max(2, Math.min(9, Math.round(dayOffsetFromTerm / 3)));
+
+  const sixHarmonyPartner: Record<number, number> = {
+    0: 1, 1: 0, 2: 11, 11: 2, 3: 10, 10: 3, 4: 9, 9: 4, 5: 8, 8: 5, 6: 7, 7: 6,
+  };
 
   const daYunCycles: DaYunCycle[] = Array.from({ length: 7 }, (_, i) => {
     const step = isForward ? i + 1 : -(i + 1);
@@ -1094,12 +958,18 @@ export function calculateBaziChart(params: {
     const cycleStartAge = startAge + i * 10;
     const cycleEndAge = cycleStartAge + 9;
     const godThemes = DA_YUN_THEME_BY_GOD[tenGod] || DA_YUN_THEME_BY_GOD["Chính Ấn"];
-    const theme =
+    let theme =
       favorability === "Cát Vận"
         ? godThemes.good
         : favorability === "Rèn Lực"
           ? godThemes.hard
           : godThemes.mid;
+
+    if ((bIdx + 6) % 12 === dayBranchIdx) {
+      theme += ` (Chi ${b.name} xung Trụ Ngày ${dayPillar.branch.name}: thập kỷ có bước chuyển chỗ ở, công việc hoặc đổi hướng lớn.)`;
+    } else if (sixHarmonyPartner[bIdx] === dayBranchIdx) {
+      theme += ` (Chi ${b.name} Lục Hợp Trụ Ngày ${dayPillar.branch.name}: có duyên gặp quý nhân, kết hôn hoặc chốt đối tác bền lâu.)`;
+    }
 
     return {
       index: i + 1,
@@ -1140,6 +1010,32 @@ export function calculateBaziChart(params: {
     (params.gender === "Nữ" ? 19 : 0) +
     (nameResonance ? nameResonance.seedOffset : 0);
 
+  const personalizedCareers = buildPersonalizedCareerSet({
+    dungThan,
+    dominantTenGod10,
+    dayStemIdx,
+    season: seasonalImage.season,
+    specialPatterns,
+    hourBranchIdx: hourPillar ? hourPillar.branch.index : null,
+    nameResonance,
+    seed: chartSeed,
+  });
+
+  const curatedLuckyColors = buildCuratedLuckyColors(dungThan, seasonalImage.season);
+  const authenticKuaDirections = buildAuthenticKuaDirections(kuaInfo.trigram, dungThan);
+  dungThanReason = buildRichUsefulGodReason({
+    seed: chartSeed,
+    dayMasterName: dayMasterStem.name,
+    dayMasterEl: dmElement,
+    strengthStatus,
+    supportRatio,
+    seasonTitle: seasonalImage.title,
+    dungThan,
+    hyThan,
+    kyThan,
+    missingElements,
+  });
+
   const corePersonality = buildRichCorePersonality({
     seed: chartSeed,
     dayMasterName: dayMasterStem.name,
@@ -1150,11 +1046,10 @@ export function calculateBaziChart(params: {
     dominantGodLabel: dominantTenGodGroup.split("(")[0].trim(),
   });
 
-  const dailyHabit = buildRichDailyHabit({
-    seed: chartSeed,
+  const dailyHabit = buildRichStep2Habit({
     dungThan,
-    luckyColors: dungCycle.colors,
-    luckyDirections: dungCycle.directions,
+    season: seasonalImage.season,
+    hourEnergyPeak: hourSignature ? hourSignature.energyPeak : null,
     workStyleHint,
   });
 
@@ -1256,8 +1151,8 @@ export function calculateBaziChart(params: {
     hauTone,
     hauStyle: HAU_VAN_STYLE_BY_GOD[hourGodGroup],
     healthCue: getStageHealthCue(dungThan, "late"),
-    luckyColors: dungCycle.colors,
-    luckyDirections: dungCycle.directions,
+    luckyColors: curatedLuckyColors,
+    luckyDirections: authenticKuaDirections,
   });
 
   const hauVan: LifeStageAnalysis = {
@@ -1333,8 +1228,8 @@ export function calculateBaziChart(params: {
       hyThan,
       kyThan,
       reason: dungThanReason,
-      luckyColors: dungCycle.colors,
-      luckyDirections: dungCycle.directions,
+      luckyColors: curatedLuckyColors,
+      luckyDirections: authenticKuaDirections,
       luckyMaterials: dungCycle.material,
       careerSuggestions: personalizedCareers,
       dailyHabit,
