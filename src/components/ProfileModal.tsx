@@ -39,7 +39,12 @@ export default function ProfileModal({
   const [draft, setDraft] = useState<UserBirthProfile>(profile);
 
   useEffect(() => {
-    if (open) setDraft(profile);
+    if (open) {
+      setDraft({
+        ...profile,
+        birthDate: profile.birthDate || "1998-01-01",
+      });
+    }
   }, [open, profile]);
 
   const dateParts = useMemo(() => parseDateParts(draft.birthDate), [draft.birthDate]);
@@ -103,7 +108,7 @@ export default function ProfileModal({
               type="text"
               value={draft.fullName}
               onChange={(e) => setDraft((p) => ({ ...p, fullName: e.target.value }))}
-              placeholder="VD: Phạm Thành Hiệp"
+              placeholder="Nhập họ tên của bạn..."
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0E14] border border-white/15 text-sm text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
             />
           </label>

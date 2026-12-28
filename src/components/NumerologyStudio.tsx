@@ -28,8 +28,8 @@ export default function NumerologyStudio({
   onUpdateProfile,
   onSaveReading,
 }: NumerologyStudioProps) {
-  const [fullName, setFullName] = useState(profile?.fullName || "Nguyễn Minh Anh");
-  const [birthDate, setBirthDate] = useState(profile?.birthDate || "1996-08-15");
+  const [fullName, setFullName] = useState(profile?.fullName || "");
+  const [birthDate, setBirthDate] = useState(profile?.birthDate || "");
 
   useEffect(() => {
     if (profile?.fullName && profile.fullName !== fullName) {
@@ -157,7 +157,7 @@ export default function NumerologyStudio({
                   setReading(null);
                   setSavedNotice(false);
                 }}
-                placeholder="Ví dụ: Nguyễn Minh Khang"
+                placeholder="Nhập họ và tên của bạn..."
                 className="w-full px-4 py-2.5 rounded-lg bg-[#0B0E14] border border-white/10 text-sm text-[#F3EFE6] placeholder:text-[#A9B2C2]/45 focus:outline-none focus:border-[#C8A25A]"
               />
             </div>

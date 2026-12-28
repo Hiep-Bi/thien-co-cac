@@ -31,13 +31,13 @@ import { findZodiacByDate } from "./data/zodiacSigns";
 import { getTodayWeekdayFortune } from "./data/dailyFortunes";
 
 const STORAGE_KEY = "thien_co_cac_readings_v1";
-const PROFILE_STORAGE_KEY = "thien_co_cac_profile_v1";
+const PROFILE_STORAGE_KEY = "thien_co_cac_profile_v2";
 
 const DEFAULT_PROFILE: UserBirthProfile = {
-  fullName: "Nguyễn Minh Anh",
-  birthDate: "1996-08-15",
-  birthHour: "09",
-  birthMinute: "30",
+  fullName: "",
+  birthDate: "",
+  birthHour: "unknown",
+  birthMinute: "00",
   gender: "Nữ",
 };
 
@@ -264,24 +264,30 @@ export default function App() {
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="space-y-1.5">
                   <p className="text-xs uppercase tracking-[0.16em] text-[#C8A25A]">
-                    Hồ sơ đang xem · {todayFortune.dayLabel} ({todayFortune.vibeTitle})
+                    {todayFortune.dayLabel} · {todayFortune.vibeTitle}
                   </p>
                   <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-[#F3EFE6]">
-                    Xin chào, {profile.fullName || "bạn"}
+                    {profile.fullName
+                      ? `Xin chào, ${profile.fullName}`
+                      : "Khám Phá Bản Đồ Vận Mệnh Của Riêng Bạn"}
                   </h1>
-                  <p className="text-sm text-[#A9B2C2] font-mono tabular-nums">
+                  <p className="text-sm text-[#A9B2C2]">
                     {liveSummary.bazi
                       ? `${liveSummary.bazi.inputSummary.solarDate} · ${liveSummary.bazi.inputSummary.timeLabel} · ${profile.gender}`
-                      : "Chưa có ngày sinh"}
+                      : "Nhập họ tên và ngày giờ sinh để tự động lập Bát Tự, Thần Số Học, Hoàng Đạo và AI luận giải."}
                   </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setProfileModalOpen(true)}
-                  className="self-start px-4 py-2 rounded-xl bg-[#0B0E14] border border-[#C8A25A]/45 text-xs font-semibold text-[#F3EFE6] hover:border-[#C8A25A] transition-colors cursor-pointer"
+                  className={`self-start px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    liveSummary.bazi
+                      ? "bg-[#0B0E14] border border-[#C8A25A]/45 text-[#F3EFE6] hover:border-[#C8A25A]"
+                      : "bg-[#C8A25A] text-[#0B0E14] hover:bg-[#d8b46d]"
+                  }`}
                 >
-                  Nhập / Đổi người tra cứu
+                  {liveSummary.bazi ? "Đổi người tra cứu" : "Nhập ngày giờ sinh"}
                 </button>
               </div>
 
