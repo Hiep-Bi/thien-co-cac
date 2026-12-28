@@ -1,4 +1,5 @@
 export type StudioTab =
+  | "home"
   | "bazi"
   | "fortune"
   | "scan"

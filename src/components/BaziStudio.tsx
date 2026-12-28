@@ -5,17 +5,22 @@ import {
   Sparkles,
   Clock,
   Info,
+  ArrowLeft,
+  ArrowRight,
+  User,
   Cookie,
 } from "lucide-react";
 import { SavedReading, StudioTab, UserBirthProfile } from "../types/divination";
-import {
-  BaziPillar,
-  calculateBaziChart,
-} from "../utils/bazi";
+import { BaziPillar, calculateBaziChart } from "../utils/bazi";
 import { ElementName } from "../utils/fiveElements";
 import FiveElementsDiagram from "./FiveElementsDiagram";
 
-type BaziSubTab = "pillars" | "elements" | "stages" | "dayun";
+const STEPS = [
+  { id: 0, short: "1. Tứ Trụ", title: "Bản Mệnh & 4 Trụ Của Bạn" },
+  { id: 1, short: "2. Ngũ Hành", title: "Cân Bằng Ngũ Hành & Nghề Hợp" },
+  { id: 2, short: "3. Tam Vận", title: "Tiền Vận · Trung Vận · Hậu Vận" },
+  { id: 3, short: "4. Đại Vận", title: "Lộ Trình Đại Vận 10 Năm" },
+] as const;
 
 const ELEMENT_BADGE_STYLES: Record<ElementName, string> = {
   Kim: "bg-slate-200/15 text-slate-200 border-slate-300/30",
@@ -35,7 +40,7 @@ const ELEMENT_BAR_STYLES: Record<ElementName, string> = {
 
 interface BaziStudioProps {
   profile: UserBirthProfile;
-  onUpdateProfile?: (patch: Partial<UserBirthProfile>) => void;
+  onOpenProfileModal: () => void;
   onSaveReading: (reading: SavedReading) => void;
   onNavigateStudio: (tab: StudioTab) => void;
   onAskAi?: (prompt?: string) => void;
@@ -43,11 +48,12 @@ interface BaziStudioProps {
 
 export default function BaziStudio({
   profile,
+  onOpenProfileModal,
   onSaveReading,
   onNavigateStudio,
   onAskAi,
 }: BaziStudioProps) {
-  const [subTab, setSubTab] = useState<BaziSubTab>("pillars");
+  const [step, setStep] = useState<number>(0);
   const [selectedPillarKey, setSelectedPillarKey] = useState<"year" | "month" | "day" | "hour">(
     "day"
   );
@@ -67,6 +73,11 @@ export default function BaziStudio({
     const birthYear = Number(profile.birthDate.split("-")[0]);
     return Number.isInteger(birthYear) && birthYear > 1900 ? 2026 - birthYear : null;
   }, [profile.birthDate]);
+
+  const goStep = (next: number) => {
+    setStep(Math.max(0, Math.min(STEPS.length - 1, next)));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleSave = () => {
     if (!chart) return;
@@ -96,36 +107,39 @@ export default function BaziStudio({
   const currentStage = chart ? chart.lifeStages[activeStage] : null;
 
   return (
-    <section className="space-y-6">
-      {/* Compact Header + Quick Actions */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section className="space-y-7">
+      {/* Subject Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
         <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#A9B2C2]">
+            <span className="text-[#C8A25A] font-semibold">Lá Số Bát Tự</span>
+            <span>·</span>
+            <span className="font-mono tabular-nums">
+              {chart
+                ? `${profile.fullName} · ${chart.inputSummary.solarDate} · ${chart.inputSummary.timeLabel} · ${profile.gender}`
+                : profile.fullName}
+            </span>
+          </div>
           <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-[#F3EFE6]">
-            Lá Số Bát Tự (Tứ Trụ)
+            {STEPS[step].title}
           </h1>
-          <p className="text-sm text-[#A9B2C2]">
-            {chart ? chart.inputSummary.solarTermNote : "Nhập ngày tháng năm & giờ sinh ở thanh trên để lập lá số."}
-          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {onAskAi && (
-            <button
-              type="button"
-              onClick={() =>
-                onAskAi("Tóm tắt lá số Bát Tự, điểm mạnh và Tiền–Trung–Hậu vận của mình thật dễ hiểu")
-              }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Nhờ AI Giải Thích Lá Số
-            </button>
-          )}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenProfileModal}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#151A26] border border-white/15 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors cursor-pointer"
+          >
+            <User className="w-3.5 h-3.5 text-[#C8A25A]" />
+            Đổi người xem
+          </button>
+
           {chart && (
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#151A26] border border-white/15 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#151A26] border border-white/15 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors cursor-pointer"
             >
               {savedNotice ? (
                 <>
@@ -135,7 +149,7 @@ export default function BaziStudio({
               ) : (
                 <>
                   <Bookmark className="w-3.5 h-3.5 text-[#C8A25A]" />
-                  Lưu lá số
+                  Lưu
                 </>
               )}
             </button>
@@ -143,96 +157,98 @@ export default function BaziStudio({
         </div>
       </div>
 
+      {/* Guided 4-Step Progress Bar */}
+      <nav aria-label="Tiến trình xem Bát Tự" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {STEPS.map((s) => {
+          const isCurrent = step === s.id;
+          const isPassed = step > s.id;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => goStep(s.id)}
+              className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold text-left border transition-all cursor-pointer ${
+                isCurrent
+                  ? "bg-[#C8A25A] text-[#0B0E14] border-[#C8A25A]"
+                  : isPassed
+                    ? "bg-[#182032] text-[#F3EFE6] border-[#C8A25A]/35 hover:border-[#C8A25A]"
+                    : "bg-[#131722] text-[#A9B2C2] border-white/10 hover:text-[#F3EFE6]"
+              }`}
+            >
+              {s.short}
+            </button>
+          );
+        })}
+      </nav>
+
       {chart && (
         <>
-          {/* Step 2: 4 Clean Inner Section Tabs — Read 1 clear view at a time! */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
-            {(
-              [
-                { id: "pillars", label: "1. Tứ Trụ & Bản Mệnh" },
-                { id: "elements", label: "2. Ngũ Hành & Dụng Thần" },
-                { id: "stages", label: "3. Tiền · Trung · Hậu Vận" },
-                { id: "dayun", label: "4. Đại Vận 10 Năm" },
-              ] as const
-            ).map((t) => {
-              const active = subTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setSubTab(t.id)}
-                  className={`px-4 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[#1C2233] text-[#C8A25A] border-[#C8A25A]"
-                      : "bg-[#131722] text-[#A9B2C2] border-white/10 hover:text-[#F3EFE6]"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* VIEW 1: TỨ TRỤ & BẢN MỆNH */}
-          {subTab === "pillars" && (
-            <div className="space-y-5">
-              {/* Clear answer: Mệnh năm sinh vs Nhật Chủ vs Giờ sinh */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-[#161B29] border border-[#C8A25A]/30 space-y-3">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* STEP 1: TỨ TRỤ & BẢN MỆNH */}
+          {step === 0 && (
+            <div className="space-y-6">
+              {/* Plain-Vietnamese Summary */}
+              <div className="p-6 rounded-2xl bg-[#131722] border border-white/10 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                   <div>
-                    <p className="text-[11px] uppercase tracking-wider text-[#A9B2C2]">
-                      Mệnh Nạp Âm (theo Năm sinh)
-                    </p>
-                    <p className="text-xl font-serif font-semibold text-[#F3EFE6] mt-0.5">
+                    <p className="text-xs text-[#A9B2C2]">Mệnh năm sinh (Nạp Âm)</p>
+                    <p className="text-xl font-serif font-semibold text-[#F3EFE6] mt-1">
                       {chart.napAmYear.name}
                     </p>
-                    <p className="text-xs text-[#C8A25A]">
+                    <p className="text-xs text-[#C8A25A] mt-0.5">
                       Hành {chart.napAmYear.element} · Năm {chart.pillars.year.canChi}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-[11px] uppercase tracking-wider text-[#C8A25A]">
-                      Nhật Chủ (Mệnh thật Bát Tự)
+                    <p className="text-xs text-[#C8A25A]">Nhật Chủ (Mệnh thật Bát Tự)</p>
+                    <p className="text-xl font-serif font-semibold text-[#F3EFE6] mt-1">
+                      {chart.dayMaster.stem.name} {chart.dayMaster.stem.element}
                     </p>
-                    <p className="text-xl font-serif font-semibold text-[#F3EFE6] mt-0.5">
-                      {chart.dayMaster.stem.name} {chart.dayMaster.stem.element}{" "}
-                      <span className="text-sm font-sans text-[#A9B2C2]">
-                        ({chart.dayMaster.stem.yinYang})
-                      </span>
-                    </p>
-                    <p className="text-xs text-[#C8A25A]">
-                      {chart.dayMaster.strengthStatus} · {chart.dayMaster.seasonSupport}
+                    <p className="text-xs text-[#A9B2C2] mt-0.5">
+                      {chart.dayMaster.stem.yinYang} · {chart.dayMaster.strengthStatus}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-[11px] uppercase tracking-wider text-emerald-300">
-                      Hành Cần Bổ (Dụng Thần)
-                    </p>
-                    <p className="text-xl font-serif font-semibold text-[#F3EFE6] mt-0.5">
+                    <p className="text-xs text-emerald-300">Hành nên bổ sung (Dụng Thần)</p>
+                    <p className="text-xl font-serif font-semibold text-[#F3EFE6] mt-1">
                       Hành {chart.usefulGod.dungThan}
                     </p>
-                    <p className="text-xs text-[#A9B2C2]">
+                    <p className="text-xs text-[#A9B2C2] mt-0.5">
                       Hỷ Thần: {chart.usefulGod.hyThan} · {chart.kuaInfo.group}
                     </p>
                   </div>
                 </div>
 
+                <p className="text-sm text-[#D7DDE8] leading-relaxed pt-4 border-t border-white/10">
+                  <strong className="text-[#F3EFE6]">{chart.dayMaster.stem.natureTitle}:</strong>{" "}
+                  {chart.dayMaster.corePersonality}
+                </p>
+
                 {!chart.inputSummary.hasExactHour && (
-                  <div className="pt-3 border-t border-white/10 flex items-start gap-2.5 text-xs text-[#A9B2C2] leading-relaxed">
+                  <div className="p-3.5 rounded-xl bg-[#0B0E14] border border-[#C8A25A]/30 flex items-start gap-2.5 text-xs text-[#A9B2C2]">
                     <Info className="w-4 h-4 text-[#C8A25A] shrink-0 mt-0.5" />
-                    <p>{chart.dayMaster.whyHourMatters}</p>
+                    <p>
+                      Bạn chưa chọn giờ sinh nên hiện mới tính 3 trụ (6 chữ). Bấm{" "}
+                      <button
+                        type="button"
+                        onClick={onOpenProfileModal}
+                        className="text-[#C8A25A] underline cursor-pointer"
+                      >
+                        Đổi người xem
+                      </button>{" "}
+                      để thêm giờ sinh nếu muốn xem chuẩn Trụ Giờ &amp; Hậu Vận.
+                    </p>
                   </div>
                 )}
               </div>
 
-              {/* 4 Clickable Pillars */}
-              <div className="space-y-2">
+              {/* 4 Pillars Grid */}
+              <div className="space-y-3">
                 <p className="text-xs text-[#A9B2C2]">
-                  Nhấn vào từng Trụ bên dưới để xem chi tiết Tàng Can &amp; ý nghĩa:
+                  Bấm vào từng cột để xem ý nghĩa chi tiết:
                 </p>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {(["year", "month", "day", "hour"] as const).map((key) => {
                     const pillar = chart.pillars[key];
                     const isSelected = selectedPillarKey === key;
@@ -241,20 +257,13 @@ export default function BaziStudio({
                         <button
                           key={key}
                           type="button"
-                          onClick={() => setSelectedPillarKey(key)}
-                          className={`p-4 rounded-xl border border-dashed text-left flex flex-col justify-between min-h-[160px] cursor-pointer transition-colors ${
-                            isSelected
-                              ? "bg-[#181D2B] border-[#C8A25A]"
-                              : "bg-[#131722] border-white/15 hover:border-white/30"
-                          }`}
+                          onClick={onOpenProfileModal}
+                          className="p-4 rounded-2xl border border-dashed border-white/15 bg-[#131722] text-left flex flex-col justify-between min-h-[145px] hover:border-[#C8A25A] transition-colors cursor-pointer"
                         >
-                          <div>
-                            <p className="text-xs font-semibold text-[#A9B2C2]">Trụ Giờ</p>
-                            <p className="text-[11px] text-[#A9B2C2]/70">56+ tuổi</p>
-                          </div>
-                          <div className="py-3 text-center space-y-1">
-                            <Clock className="w-5 h-5 text-[#C8A25A]/70 mx-auto" />
-                            <p className="text-xs text-[#A9B2C2]">Chưa chọn giờ sinh</p>
+                          <span className="text-xs text-[#A9B2C2]">Trụ Giờ</span>
+                          <div className="text-center space-y-1 py-2">
+                            <Clock className="w-5 h-5 text-[#C8A25A]/75 mx-auto" />
+                            <p className="text-xs text-[#C8A25A]">+ Thêm giờ sinh</p>
                           </div>
                         </button>
                       );
@@ -264,22 +273,19 @@ export default function BaziStudio({
                         key={key}
                         type="button"
                         onClick={() => setSelectedPillarKey(key)}
-                        className={`p-4 rounded-xl border text-left space-y-3 transition-all cursor-pointer ${
+                        className={`p-4 rounded-2xl border text-left space-y-3 transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-[#192031] border-[#C8A25A] shadow-[0_0_20px_rgba(200,162,90,0.12)]"
+                            ? "bg-[#192031] border-[#C8A25A]"
                             : "bg-[#131722] border-white/10 hover:border-white/25"
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-semibold text-[#C8A25A]">
-                            {pillar.label}
-                          </span>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-[#C8A25A]">{pillar.label}</span>
                           <span className="text-[11px] text-[#A9B2C2] font-mono">
                             {pillar.ageSpan}
                           </span>
                         </div>
-
-                        <div className="space-y-1.5">
+                        <div className="space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-serif font-semibold text-[#F3EFE6]">
                               {pillar.stem.name}
@@ -301,70 +307,60 @@ export default function BaziStudio({
                                 ELEMENT_BADGE_STYLES[pillar.branch.element]
                               }`}
                             >
-                              {pillar.branch.element} · {pillar.branch.zodiacAnimal}
+                              {pillar.branch.element}
                             </span>
                           </div>
                         </div>
-
-                        <p className="text-[11px] text-[#A9B2C2] pt-2 border-t border-white/10 truncate">
-                          {key === "day" ? "★ Nhật Chủ" : pillar.stemTenGod} · {pillar.napAm}
+                        <p className="text-[11px] text-[#A9B2C2] truncate">
+                          {key === "day" ? "★ Nhật Chủ" : pillar.stemTenGod}
                         </p>
                       </button>
                     );
                   })}
                 </div>
-              </div>
 
-              {/* Detail Panel for Selected Pillar */}
-              <div className="p-5 rounded-xl bg-[#131722] border border-white/10 space-y-3">
-                {selectedPillar ? (
-                  <>
+                {selectedPillar && (
+                  <div className="p-5 rounded-2xl bg-[#131722] border border-white/10 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-lg font-serif font-semibold text-[#F3EFE6]">
-                        {selectedPillar.label}: {selectedPillar.canChi} ({selectedPillar.subLabel})
+                      <h3 className="text-base font-semibold text-[#F3EFE6]">
+                        {selectedPillar.label}: {selectedPillar.canChi} · {selectedPillar.subLabel}
                       </h3>
                       <span className="text-xs text-[#C8A25A]">{selectedPillar.napAm}</span>
                     </div>
                     <p className="text-sm text-[#A9B2C2] leading-relaxed">
+                      Thiên Can <strong className="text-[#F3EFE6]">{selectedPillar.stem.name}</strong> ({selectedPillar.stem.yinYang}{" "}
+                      {selectedPillar.stem.element}) —{" "}
                       {selectedPillar.key === "day"
-                        ? `${chart.dayMaster.stem.natureTitle}: ${chart.dayMaster.corePersonality}`
-                        : `Thiên Can ${selectedPillar.stem.name} (${selectedPillar.stem.yinYang} ${selectedPillar.stem.element}) đóng vai trò ${selectedPillar.stemTenGod} so với Nhật Chủ ${chart.dayMaster.stem.name} ${chart.dayMaster.stem.element}. Địa Chi ${selectedPillar.branch.name} (${selectedPillar.branch.zodiacAnimal}) cai quản giai đoạn ${selectedPillar.ageSpan}.`}
+                        ? "là bản thân bạn (Nhật Chủ)."
+                        : `đóng vai trò ${selectedPillar.stemTenGod}.`}{" "}
+                      Địa Chi <strong className="text-[#F3EFE6]">{selectedPillar.branch.name}</strong> (con giáp{" "}
+                      {selectedPillar.branch.zodiacAnimal}) quản giai đoạn {selectedPillar.ageSpan}.
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <span className="text-xs text-[#A9B2C2]">Tàng Can ẩn trong Chi:</span>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span className="text-xs text-[#A9B2C2]">Tàng Can:</span>
                       {selectedPillar.hiddenStemsDetail.map((hs, i) => (
                         <span
                           key={i}
-                          className="px-2.5 py-1 rounded-md bg-[#0B0E14] border border-white/10 text-xs text-[#F3EFE6]"
+                          className="px-2 py-0.5 rounded-md bg-[#0B0E14] border border-white/10 text-xs text-[#E2E7F0]"
                         >
                           {hs.stem.name} ({hs.stem.element}) · {hs.tenGod}
                         </span>
                       ))}
                     </div>
-                  </>
-                ) : (
-                  <p className="text-sm text-[#A9B2C2]">
-                    Hãy chọn khung giờ sinh (12 canh giờ Tý–Hợi) ở ô phía trên để hệ thống tính chính xác Trụ Giờ và Hậu Vận của bạn.
-                  </p>
+                  </div>
                 )}
               </div>
             </div>
           )}
 
-          {/* VIEW 2: NGŨ HÀNH & DỤNG THẦN */}
-          {subTab === "elements" && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-[#131722] border border-white/10 space-y-5">
-                <div className="space-y-1">
-                  <h3 className="text-xl font-serif font-semibold text-[#F3EFE6]">
-                    Tỷ Lệ Kim – Mộc – Thủy – Hỏa – Thổ Trong Lá Số
-                  </h3>
-                  <p className="text-xs text-[#A9B2C2]">
-                    Đã tính cả Thiên Can, Lệnh Tháng và Tàng Can ẩn trong Địa Chi.
+          {/* STEP 2: NGŨ HÀNH & NGHỀ HỢP */}
+          {step === 1 && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center p-6 rounded-2xl bg-[#131722] border border-white/10">
+                <div className="md:col-span-7 space-y-3.5">
+                  <p className="text-sm font-semibold text-[#F3EFE6]">
+                    Tỷ lệ Kim – Mộc – Thủy – Hỏa – Thổ trong lá số
                   </p>
-                </div>
-
-                <div className="space-y-3">
                   {(["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"] as ElementName[]).map((el) => {
                     const info = chart.elementDistribution[el];
                     return (
@@ -379,70 +375,71 @@ export default function BaziStudio({
                             )}
                             {el === chart.usefulGod.dungThan && (
                               <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">
-                                Dụng Thần (Nên bổ)
+                                Nên bổ sung
                               </span>
                             )}
                           </div>
                           <span className="font-mono text-[#A9B2C2] tabular-nums">
-                            {info.percent}% · {info.status}
+                            {info.percent}%
                           </span>
                         </div>
-                        <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                        <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                           <div
-                            className={`h-full rounded-full transition-all duration-500 ${ELEMENT_BAR_STYLES[el]}`}
+                            className={`h-full rounded-full ${ELEMENT_BAR_STYLES[el]}`}
                             style={{ width: `${Math.max(4, Math.min(100, info.percent))}%` }}
                           />
                         </div>
                       </div>
                     );
                   })}
+                  <p className="text-xs text-[#A9B2C2] leading-relaxed pt-2">
+                    {chart.usefulGod.reason}
+                  </p>
                 </div>
 
-                <p className="text-sm text-[#D7DDE8] leading-relaxed pt-3 border-t border-white/10">
-                  {chart.usefulGod.reason}
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-4 rounded-xl bg-[#0B0E14] border border-white/10 space-y-1">
-                    <p className="text-xs font-semibold text-[#C8A25A]">Màu &amp; Hướng hợp mệnh</p>
-                    <p className="text-xs text-[#F3EFE6]">{chart.usefulGod.luckyColors}</p>
-                    <p className="text-xs text-[#A9B2C2]">
-                      Hướng tốt: {chart.usefulGod.luckyDirections} ({chart.kuaInfo.trigram})
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-[#0B0E14] border border-white/10 space-y-1.5">
-                    <p className="text-xs font-semibold text-[#C8A25A]">
-                      Ngành nghề hợp lá số ({chart.usefulGod.dungThan} · {chart.dayMaster.dominantTenGodGroup.split("(")[0].trim()})
-                    </p>
-                    <ul className="text-xs text-[#F3EFE6]/90 space-y-1 list-disc list-inside leading-relaxed">
-                      {chart.usefulGod.careerSuggestions.map((job, idx) => (
-                        <li key={idx}>{job}</li>
-                      ))}
-                    </ul>
-                  </div>
+                <div className="md:col-span-5 flex justify-center">
+                  <FiveElementsDiagram
+                    dominantElement={chart.dayMaster.stem.element}
+                    supportingElement={chart.usefulGod.dungThan}
+                    restrainingElement={chart.usefulGod.kyThan}
+                  />
                 </div>
               </div>
 
-              <div className="lg:col-span-5 p-6 rounded-2xl bg-[#131722] border border-white/10 space-y-4">
-                <p className="text-xs uppercase tracking-[0.15em] text-[#C8A25A] text-center">
-                  Đồ Hình Sinh Khắc ({chart.dayMaster.stem.element})
-                </p>
-                <FiveElementsDiagram
-                  dominantElement={chart.dayMaster.stem.element}
-                  supportingElement={chart.usefulGod.dungThan}
-                  restrainingElement={chart.usefulGod.kyThan}
-                />
-                <p className="text-xs text-[#A9B2C2] text-center leading-relaxed">
-                  {chart.usefulGod.dailyHabit}
-                </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-5 rounded-2xl bg-[#131722] border border-white/10 space-y-2.5">
+                  <h3 className="text-sm font-semibold text-[#C8A25A]">
+                    Ngành nghề phù hợp ({chart.dayMaster.dominantTenGodGroup.split("(")[0].trim()})
+                  </h3>
+                  <ul className="space-y-2 text-sm text-[#E2E7F0] list-disc list-inside leading-relaxed">
+                    {chart.usefulGod.careerSuggestions.map((job, idx) => (
+                      <li key={idx}>{job}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-[#131722] border border-white/10 space-y-3">
+                  <h3 className="text-sm font-semibold text-[#C8A25A]">
+                    Màu sắc &amp; không gian kích vận ({chart.usefulGod.dungThan})
+                  </h3>
+                  <p className="text-sm text-[#F3EFE6]">
+                    <strong>Màu hợp:</strong> {chart.usefulGod.luckyColors}
+                  </p>
+                  <p className="text-sm text-[#F3EFE6]">
+                    <strong>Hướng tốt:</strong> {chart.usefulGod.luckyDirections} ({chart.kuaInfo.trigram})
+                  </p>
+                  <p className="text-xs text-[#A9B2C2] leading-relaxed">
+                    {chart.usefulGod.dailyHabit}
+                  </p>
+                </div>
               </div>
             </div>
           )}
 
-          {/* VIEW 3: TIỀN · TRUNG · HẬU VẬN */}
-          {subTab === "stages" && (
+          {/* STEP 3: TIỀN · TRUNG · HẬU VẬN */}
+          {step === 2 && (
             <div className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2.5">
                 {(["tienVan", "trungVan", "hauVan"] as const).map((key) => {
                   const st = chart.lifeStages[key];
                   const isSelected = activeStage === key;
@@ -451,75 +448,79 @@ export default function BaziStudio({
                       key={key}
                       type="button"
                       onClick={() => setActiveStage(key)}
-                      className={`text-left p-4 rounded-xl border transition-all cursor-pointer space-y-1.5 ${
+                      className={`text-left p-4 rounded-2xl border transition-all cursor-pointer space-y-1 ${
                         isSelected
                           ? "bg-[#192031] border-[#C8A25A]"
                           : "bg-[#131722] border-white/10 hover:border-white/25"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-mono text-[#C8A25A]">{st.ageRange}</span>
-                        <span className="px-2 py-0.5 rounded bg-[#C8A25A]/15 text-[#C8A25A] text-[11px] font-medium">
-                          {st.ratingLabel}
-                        </span>
-                      </div>
-                      <h3 className="text-lg font-serif font-semibold text-[#F3EFE6]">{st.label}</h3>
-                      <p className="text-xs text-[#A9B2C2]">{st.governingPillars}</p>
+                      <span className="text-[11px] font-mono text-[#C8A25A] block">
+                        {st.ageRange}
+                      </span>
+                      <span className="text-base font-serif font-semibold text-[#F3EFE6] block">
+                        {st.label}
+                      </span>
+                      <span className="text-[11px] text-[#A9B2C2] hidden sm:block">
+                        {st.ratingLabel}
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
               {currentStage && (
-                <div className="p-6 rounded-2xl bg-[#131722] border border-white/10 space-y-4">
-                  <div className="border-b border-white/10 pb-3">
-                    <p className="text-xs text-[#C8A25A] font-medium">
-                      {currentStage.label} ({currentStage.ageRange}) · {currentStage.governingPillars}
-                    </p>
-                    <h4 className="text-xl font-serif font-semibold text-[#F3EFE6] mt-1">
-                      {currentStage.headline}
-                    </h4>
+                <div className="p-6 rounded-2xl bg-[#131722] border border-white/10 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                    <div>
+                      <p className="text-xs text-[#C8A25A]">
+                        {currentStage.label} ({currentStage.ageRange}) · {currentStage.governingPillars}
+                      </p>
+                      <h3 className="text-lg font-serif font-semibold text-[#F3EFE6] mt-0.5">
+                        {currentStage.headline}
+                      </h3>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-[#C8A25A]/15 text-[#C8A25A] text-xs font-semibold">
+                      {currentStage.ratingLabel}
+                    </span>
                   </div>
 
                   <p className="text-sm text-[#E2E7F0] leading-relaxed">{currentStage.overview}</p>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="p-4 rounded-xl bg-[#0B0E14] border border-white/10 space-y-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
                       <p className="text-xs font-semibold text-[#C8A25A]">Sự nghiệp &amp; Tài lộc</p>
-                      <p className="text-xs text-[#A9B2C2] leading-relaxed">
+                      <p className="text-sm text-[#A9B2C2] leading-relaxed">
                         {currentStage.careerAndWealth}
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[#0B0E14] border border-white/10 space-y-1">
-                      <p className="text-xs font-semibold text-[#C8A25A]">
-                        Tình duyên &amp; Sức khỏe
-                      </p>
-                      <p className="text-xs text-[#A9B2C2] leading-relaxed">
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-[#C8A25A]">Tình duyên &amp; Sức khỏe</p>
+                      <p className="text-sm text-[#A9B2C2] leading-relaxed">
                         {currentStage.relationshipsAndHealth}
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#181D2B] border border-[#C8A25A]/30">
-                    <p className="text-xs font-semibold text-[#C8A25A] mb-1">
-                      Lời khuyên trọng tâm cho {currentStage.label}
+                  <div className="p-4 rounded-xl bg-[#0B0E14] border border-[#C8A25A]/30">
+                    <p className="text-xs font-semibold text-[#C8A25A] mb-1">Lời khuyên trọng tâm</p>
+                    <p className="text-sm text-[#F3EFE6] leading-relaxed">
+                      {currentStage.keyAdvice}
                     </p>
-                    <p className="text-sm text-[#F3EFE6] leading-relaxed">{currentStage.keyAdvice}</p>
                   </div>
                 </div>
               )}
             </div>
           )}
 
-          {/* VIEW 4: ĐẠI VẬN 10 NĂM */}
-          {subTab === "dayun" && (
-            <div className="space-y-4">
-              <p className="text-xs text-[#A9B2C2]">
-                Đại vận đi theo chiều <strong className="text-[#F3EFE6]">{chart.daYunDirection}</strong>. Chu kỳ{" "}
-                <span className="text-emerald-300 font-medium">Cát Vận</span> là thập kỷ gặp hành trợ Dụng–Hỷ Thần ({chart.usefulGod.dungThan}/{chart.usefulGod.hyThan}).
+          {/* STEP 4: ĐẠI VẬN 10 NĂM */}
+          {step === 3 && (
+            <div className="space-y-5">
+              <p className="text-sm text-[#A9B2C2]">
+                Chiều Đại Vận: <strong className="text-[#F3EFE6]">{chart.daYunDirection}</strong>. Các chu kỳ{" "}
+                <span className="text-emerald-300 font-medium">Cát Vận</span> là thập kỷ gặp hành trợ mệnh thuận lợi nhất.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="space-y-3">
                 {chart.daYunCycles.map((cycle) => {
                   const isCurrent =
                     currentAge !== null &&
@@ -534,42 +535,42 @@ export default function BaziStudio({
                   return (
                     <div
                       key={cycle.index}
-                      className={`p-4 rounded-xl border flex flex-col justify-between gap-2.5 ${
+                      className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                         isCurrent
                           ? "bg-[#192031] border-[#C8A25A]"
                           : "bg-[#131722] border-white/10"
                       }`}
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-mono text-[#C8A25A] tabular-nums">
+                      <div className="flex items-center gap-4 shrink-0">
+                        <div className="w-24">
+                          <p className="text-xs font-mono font-semibold text-[#C8A25A] tabular-nums">
                             {cycle.startAge}–{cycle.endAge} tuổi
-                          </span>
-                          {isCurrent && (
-                            <span className="px-1.5 py-0.5 rounded bg-[#C8A25A] text-[#0B0E14] text-[10px] font-bold">
-                              Hiện tại
-                            </span>
-                          )}
+                          </p>
+                          <p className="text-[11px] font-mono text-[#A9B2C2] tabular-nums">
+                            {cycle.startYear}–{cycle.endYear}
+                          </p>
                         </div>
-                        <p className="text-[11px] font-mono text-[#A9B2C2] tabular-nums">
-                          {cycle.startYear}–{cycle.endYear}
-                        </p>
-                        <p className="text-lg font-serif font-semibold text-[#F3EFE6]">
-                          {cycle.canChi}
-                        </p>
-                        <p className="text-[11px] text-[#A9B2C2]">
-                          {cycle.stemElement}/{cycle.branchElement} · {cycle.tenGod}
-                        </p>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-base font-serif font-semibold text-[#F3EFE6]">
+                              {cycle.canChi}
+                            </span>
+                            <span className="text-xs text-[#A9B2C2]">({cycle.tenGod})</span>
+                            {isCurrent && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#C8A25A] text-[#0B0E14] text-[10px] font-bold">
+                                Đang ở đây
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-[#A9B2C2] mt-0.5">{cycle.theme}</p>
+                        </div>
                       </div>
 
-                      <div className="space-y-1.5">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded text-[10px] font-medium border ${badgeClass}`}
-                        >
-                          {cycle.favorability}
-                        </span>
-                        <p className="text-xs text-[#A9B2C2] leading-relaxed">{cycle.theme}</p>
-                      </div>
+                      <span
+                        className={`self-start sm:self-center px-2.5 py-1 rounded-full text-[11px] font-medium border shrink-0 ${badgeClass}`}
+                      >
+                        {cycle.favorability}
+                      </span>
                     </div>
                   );
                 })}
@@ -577,19 +578,55 @@ export default function BaziStudio({
             </div>
           )}
 
-          {/* Friendly Shortcut to Daily Fortune Cookie */}
-          <div className="p-4 rounded-xl bg-[#131722] border border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-[#A9B2C2]">
-              Xem xong lá số dài hạn rồi — muốn bóc 1 chiếc bánh ngọt lấy vía vui cho hôm nay không?
-            </p>
-            <button
-              type="button"
-              onClick={() => onNavigateStudio("fortune")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1A2030] border border-[#C8A25A]/45 text-xs font-semibold text-[#C8A25A] hover:bg-[#C8A25A] hover:text-[#0B0E14] transition-colors cursor-pointer"
-            >
-              <Cookie className="w-3.5 h-3.5" />
-              Qua Bóc Bánh Mở Vận
-            </button>
+          {/* Bottom Step Navigation — Makes Following Effortless */}
+          <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            {step > 0 ? (
+              <button
+                type="button"
+                onClick={() => goStep(step - 1)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#151A26] border border-white/15 text-xs font-medium text-[#F3EFE6] hover:border-[#C8A25A] transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Quay lại: {STEPS[step - 1].short}
+              </button>
+            ) : (
+              <div />
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              {onAskAi && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onAskAi("Tóm tắt lá số Bát Tự, nghề hợp và Tiền–Trung–Hậu vận của mình thật dễ hiểu")
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#151A26] border border-[#C8A25A]/45 text-xs font-semibold text-[#C8A25A] hover:bg-[#C8A25A]/15 transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Hỏi AI giải thích thêm
+                </button>
+              )}
+
+              {step < STEPS.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => goStep(step + 1)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors cursor-pointer"
+                >
+                  Tiếp theo: {STEPS[step + 1].short}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onNavigateStudio("fortune")}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors cursor-pointer"
+                >
+                  <Cookie className="w-3.5 h-3.5" />
+                  Qua Lắc Quẻ Mở Vận Hôm Nay
+                </button>
+              )}
+            </div>
           </div>
         </>
       )}
