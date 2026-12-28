@@ -266,3 +266,201 @@ export const MAJOR_ARCANA: TarotCardData[] = [
     motif: "laurel-globe",
   },
 ];
+
+interface MinorRankSpec {
+  numeral: string;
+  enRank: string;
+  viRank: string;
+  wands: [string, string];
+  cups: [string, string];
+  swords: [string, string];
+  pentacles: [string, string];
+}
+
+const MINOR_RANKS: MinorRankSpec[] = [
+  {
+    numeral: "A",
+    enRank: "Ace",
+    viRank: "Át",
+    wands: ["Nguồn cảm hứng bùng nổ, khởi đầu đầy nhiệt huyết, cơ hội sáng tạo mới", "Ý tưởng còn ấp ủ chưa bật ra, trì hoãn khởi động"],
+    cups: ["Cảm xúc tràn đầy, duyên mới chớm nở, trái tim rộng mở bình an", "Giữ cảm xúc trong lòng, cần chữa lành trước khi mở cửa tim"],
+    swords: ["Tư duy sắc bén đột phá, sự thật sáng tỏ, quyết định dứt khoát", "Suy nghĩ còn rối, cần thêm dữ kiện trước khi chốt"],
+    pentacles: ["Cơ hội tài lộc thực tế, mầm mống công việc và thịnh vượng mới", "Bỏ lỡ cơ hội vì chần chừ hoặc chưa lập kế hoạch tài chính rõ"],
+  },
+  {
+    numeral: "II",
+    enRank: "Two",
+    viRank: "Hai",
+    wands: ["Hoạch định tầm nhìn xa, sẵn sàng bước ra khỏi vùng an toàn", "Sợ rủi ro, còn lưỡng lự giữa hai ngã rẽ"],
+    cups: ["Đồng điệu sâu sắc, hợp tác ăn ý, tình cảm hai chiều ấm áp", "Hiểu lầm nhỏ trong giao tiếp, cần lắng nghe nhau hơn"],
+    swords: ["Cân nhắc kỹ giữa hai lựa chọn khó, giữ lý trí bình tĩnh", "Né tránh quyết định, do dự kéo dài gây mệt mỏi"],
+    pentacles: ["Khéo léo xoay xở đa việc, cân bằng nhịp sống và dòng tiền", "Ôm đồm quá nhiều việc cùng lúc dễ hụt hơi"],
+  },
+  {
+    numeral: "III",
+    enRank: "Three",
+    viRank: "Ba",
+    wands: ["Mở rộng chân trời, thành quả đầu tiên đang trên đường cập bến", "Tiến độ chậm hơn dự kiến, cần kiên nhẫn điều chỉnh chiến lược"],
+    cups: ["Niềm vui sum vầy, bạn bè quý nhân đồng hành, ăn mừng thành quả", "Cần dành thời gian tĩnh lặng cho bản thân giữa nhiều cuộc vui"],
+    swords: ["Nhìn thẳng sự thật để giải tỏa nút thắt lòng, bước qua nỗi buồn cũ", "Chữa lành dần, buông bỏ chấp niệm để lòng nhẹ tênh"],
+    pentacles: ["Hợp tác chuyên môn ăn ý, tay nghề được công nhận, xây nền vững", "Thiếu đồng bộ trong nhóm, cần phân vai rõ ràng hơn"],
+  },
+  {
+    numeral: "IV",
+    enRank: "Four",
+    viRank: "Bốn",
+    wands: ["Tổ ấm yên vui, cột mốc đáng mừng, cảm giác thuộc về an toàn", "Trì hoãn lễ kỷ niệm hoặc cần vun vén thêm không khí gia đình"],
+    cups: ["Dừng lại suy ngẫm, đừng bỏ qua cơ hội đẹp đang ở ngay trước mắt", "Bừng tỉnh khỏi sự nhàm chán, sẵn sàng đón trải nghiệm mới"],
+    swords: ["Nghỉ ngơi tái tạo năng lượng, tĩnh tâm hồi phục sức bền", "Cần giảm tải áp lực ngay trước khi kiệt sức"],
+    pentacles: ["Giữ tài sản chắc tay, tích lũy an toàn và kỷ luật chi tiêu", "Quá giữ chặt hoặc lo mất mát khiến dòng chảy cơ hội bị hẹp"],
+  },
+  {
+    numeral: "V",
+    enRank: "Five",
+    viRank: "Năm",
+    wands: ["Cạnh tranh lành mạnh rèn bản lĩnh, nhiều góc nhìn sôi nổi", "Tránh tranh cãi vô ích, tìm điểm chung để hợp lực"],
+    cups: ["Học cách chấp nhận tiếc nuối nhỏ và quay lại trân trọng điều còn lại", "Sẵn sàng khép lại chuyện cũ, tìm lại niềm tin mới"],
+    swords: ["Thắng bằng lý lẽ nhưng nhớ giữ hòa khí và mối quan hệ lâu dài", "Buông bỏ hơn thua, chọn bình yên thay vì cố thắng bằng mọi giá"],
+    pentacles: ["Giai đoạn thử thách tài chính tạm thời, đừng ngại tìm sự hỗ trợ", "Ánh sáng cuối đường hầm, vận tài chính bắt đầu khởi sắc lại"],
+  },
+  {
+    numeral: "VI",
+    enRank: "Six",
+    viRank: "Sáu",
+    wands: ["Chiến thắng rực rỡ, được ghi nhận công sức và tự tin tỏa sáng", "Giữ sự khiêm nhường, thành công đến từ nỗ lực bền bỉ"],
+    cups: ["Ký ức đẹp ấm lòng, gặp lại người quen cũ hoặc tìm lại niềm vui hồn nhiên", "Trân trọng quá khứ nhưng mạnh dạn sống trọn với hiện tại"],
+    swords: ["Rời vùng sóng gió sang bến bờ bình yên hơn, chuyển đổi êm đẹp", "Vẫn còn lưu luyến chuyện cũ khiến bước chuyển chậm lại"],
+    pentacles: ["Cho đi và nhận lại hài hòa, có quý nhân nâng đỡ tài chính", "Cân đối lại sự công bằng trong cho – nhận và hợp tác"],
+  },
+  {
+    numeral: "VII",
+    enRank: "Seven",
+    viRank: "Bảy",
+    wands: ["Kiên định giữ vững lập trường, bản lĩnh vượt qua thử thách", "Đừng quá phòng thủ một mình, hãy chọn trận đánh thực sự đáng giá"],
+    cups: ["Nhiều lựa chọn hấp dẫn và trí tưởng tượng bay bổng", "Chốt 1 mục tiêu thực tế thay vì mơ mộng quá nhiều hướng"],
+    swords: ["Khéo léo mưu lược, giải quyết việc bằng trí thông minh linh hoạt", "Cần minh bạch thẳng thắn, tránh đi đường tắt thiếu chắc chắn"],
+    pentacles: ["Kiên nhẫn chăm bón hạt giống đã gieo, sắp tới mùa gặt", "Đánh giá lại hiệu quả đầu tư để dồn lực đúng chỗ sinh lời"],
+  },
+  {
+    numeral: "VIII",
+    enRank: "Eight",
+    viRank: "Tám",
+    wands: ["Tin vui đến nhanh, tiến độ tăng tốc, mọi việc trôi chảy bất ngờ", "Chậm lại kiểm tra kỹ chi tiết tránh vội vàng sai sót"],
+    cups: ["Can đảm rời bỏ điều không còn phù hợp để tìm giá trị sâu sắc hơn", "Còn phân vân trước quyết định thay đổi môi trường"],
+    swords: ["Nhận ra rào cản lớn nhất nằm ở nỗi sợ trong tâm trí mình", "Tự cởi trói suy nghĩ, nhìn thấy lối ra sáng rõ"],
+    pentacles: ["Chăm chỉ trau dồi tay nghề, kỷ luật tạo nên trình độ bậc thầy", "Tránh làm theo quán tính nhàm chán, hãy nâng cấp kỹ năng mới"],
+  },
+  {
+    numeral: "IX",
+    enRank: "Nine",
+    viRank: "Chín",
+    wands: ["Sức bền đáng nể, chỉ còn một bước nữa là chạm vạch đích", "Mệt mỏi vì gồng lâu, hãy chia sẻ bớt gánh nặng và nghỉ ngắn"],
+    cups: ["Ước nguyện thành hiện thực, hài lòng tận hưởng niềm vui đủ đầy", "Tìm niềm vui từ sự bình an sâu bên trong hơn là hình thức ngoài"],
+    swords: ["Lo âu quá mức vào ban đêm, thực tế nhẹ nhàng hơn nỗi sợ tưởng tượng", "Giải tỏa căng thẳng bằng cách chia sẻ thật lòng với người tin cậy"],
+    pentacles: ["Độc lập tài chính, thành quả xứng đáng, phong thái tự tại sang trọng", "Nhớ tận hưởng thành quả mình làm ra thay vì chỉ mải làm việc"],
+  },
+  {
+    numeral: "X",
+    enRank: "Ten",
+    viRank: "Mười",
+    wands: ["Gánh nhiều trách nhiệm lớn, sắp hoàn thành chặng đường dài", "Học cách ủy quyền và buông bớt việc không thuộc phận sự của mình"],
+    cups: ["Gia đạo viên mãn, hạnh phúc tròn đầy và kết nối yêu thương sâu sắc", "Vun đắp lại thời gian chất lượng bên người thân yêu"],
+    swords: ["Khép lại hoàn toàn một giai đoạn nặng nề để đón bình minh mới", "Hồi phục mạnh mẽ sau biến cố, mọi khó khăn đã ở lại phía sau"],
+    pentacles: ["Phú quý bền vững, nền tảng gia nghiệp vững chắc và hậu vận an khang", "Chú trọng gắn kết gia đình song hành với quản lý tài sản dài hạn"],
+  },
+  {
+    numeral: "P",
+    enRank: "Page",
+    viRank: "Tiểu Đồng",
+    wands: ["Tin vui hứng khởi, tò mò khám phá hướng đi sáng tạo mới", "Ý tưởng hay nhưng cần rèn thêm tính kiên trì theo đuổi đến cùng"],
+    cups: ["Lời nhắn dễ thương, cảm xúc trong trẻo và cảm hứng nghệ thuật dịu dàng", "Nhạy cảm quá mức, hãy lắng nghe trực giác một cách tỉnh táo"],
+    swords: ["Đầu óc lanh lợi, ham học hỏi, nắm bắt thông tin cực nhanh", "Kiểm chứng kỹ tin tức trước khi phản hồi vội vàng"],
+    pentacles: ["Cơ hội học nghề mới, khởi đầu kế hoạch tích lũy thực tế", "Cần biến ý định học hỏi thành lịch hành động cụ thể hằng ngày"],
+  },
+  {
+    numeral: "Kn",
+    enRank: "Knight",
+    viRank: "Kỵ Sĩ",
+    wands: ["Hành động thần tốc, dám xông pha và truyền nhiệt huyết mạnh mẽ", "Tiết chế sự nóng vội để tránh bỏ sót bước chuẩn bị quan trọng"],
+    cups: ["Lãng mạn chân thành, lời mời tốt đẹp và phong thái lịch thiệp", "Giữ thực tế song hành với cảm xúc để lời hứa luôn trọn vẹn"],
+    swords: ["Tư duy sắc bén, quyết đoán dứt điểm mục tiêu trong thời gian ngắn", "Mềm mại hơn trong lời nói để đồng đội dễ đồng hành"],
+    pentacles: ["Cần mẫn, đáng tin cậy tuyệt đối, từng bước xây dựng kết quả bền", "Đừng quá cứng nhắc, mở lòng đón thêm phương pháp làm việc mới"],
+  },
+  {
+    numeral: "Q",
+    enRank: "Queen",
+    viRank: "Hoàng Hậu",
+    wands: ["Tự tin rạng rỡ, sức hút tự nhiên, độc lập và ấm áp truyền cảm hứng", "Tin vào giá trị bản thân thay vì so sánh mình với người khác"],
+    cups: ["Trực giác tinh tường, lòng trắc ẩn sâu sắc và năng lượng chữa lành", "Chăm sóc cảm xúc của chính mình trước khi lắng nghe nỗi lo của mọi người"],
+    swords: ["Sáng suốt, công tâm, nói thẳng đi thẳng vào bản chất vấn đề", "Kết hợp lý trí sắc bén với sự bao dung để mối quan hệ thêm ấm"],
+    pentacles: ["Khéo vun vén, thực tế, sung túc và tạo cảm giác an yên cho người quanh mình", "Cân bằng giữa chăm lo gia đình – công việc và thư giãn cá nhân"],
+  },
+  {
+    numeral: "K",
+    enRank: "King",
+    viRank: "Quốc Vương",
+    wands: ["Tầm nhìn lãnh đạo rộng mở, bản lĩnh dẫn dắt và kiến tạo thành công lớn", "Lắng nghe thêm góc nhìn từ cộng sự để quyết định toàn diện hơn"],
+    cups: ["Điềm đạm làm chủ cảm xúc, bao dung, khôn ngoan và đầy uy tín", "Tránh dồn nén cảm xúc quá sâu, chia sẻ nhẹ nhàng với người thân"],
+    swords: ["Trí tuệ chuẩn mực, phân tích công minh và uy quyền từ tri thức thật", "Dùng sự thấu cảm làm mềm đi nguyên tắc khô cứng khi cần"],
+    pentacles: ["Vững vàng thịnh vượng, giỏi quản trị tài sản và bảo trợ gia nghiệp lâu bền", "Đề phòng bảo thủ quá mức, giữ tâm rộng mở để tài lộc tiếp tục sinh sôi"],
+  },
+];
+
+const SUIT_META = [
+  {
+    key: "wands" as const,
+    enSuit: "Wands",
+    viSuit: "Gậy",
+    element: "Lửa",
+    motif: "radiant-sun",
+    daoist: "Dương Khí Sinh Phát — Khơi nguồn nhiệt huyết thuận theo thời thế",
+    confucian: "Tự Cường Bất Tức — Dám dấn thân, giữ chí lớn bền bỉ",
+  },
+  {
+    key: "cups" as const,
+    enSuit: "Cups",
+    viSuit: "Cốc",
+    element: "Nước",
+    motif: "chalice-flow",
+    daoist: "Thượng Thiện Nhược Thủy — Tâm mềm như nước, dung hòa muôn duyên",
+    confucian: "Nhân Ái Hòa Mục — Lấy chân tình và thấu hiểu gắn kết lòng người",
+  },
+  {
+    key: "swords" as const,
+    enSuit: "Swords",
+    viSuit: "Kiếm",
+    element: "Khí",
+    motif: "balanced-scales",
+    daoist: "Minh Tâm Kiến Tính — Gạt mây mù suy tưởng để thấy lẽ thật",
+    confucian: "Trí Minh Nghĩa Chính — Tư duy rành mạch, ngôn hành chuẩn mực",
+  },
+  {
+    key: "pentacles" as const,
+    enSuit: "Pentacles",
+    viSuit: "Tiền",
+    element: "Đất",
+    motif: "crown-wheat",
+    daoist: "Hậu Đức Tải Vật — Tích lũy từ tốn mà bền gốc lâu dài",
+    confucian: "Cần Kiệm Thủ Tín — Chăm chỉ thực tế, dựng nền tài sản vững vàng",
+  },
+];
+
+export const MINOR_ARCANA: TarotCardData[] = SUIT_META.flatMap((suit, suitIdx) =>
+  MINOR_RANKS.map((rank, rankIdx): TarotCardData => {
+    const [uprightKeywords, reversedKeywords] = rank[suit.key];
+    return {
+      id: 22 + suitIdx * 14 + rankIdx,
+      numeral: rank.numeral,
+      name: `${rank.enRank} of ${suit.enSuit}`,
+      viName: `${rank.viRank} ${suit.viSuit}`,
+      element: suit.element,
+      uprightKeywords,
+      reversedKeywords,
+      daoistArchetype: suit.daoist,
+      confucianVirtue: suit.confucian,
+      motif: suit.motif,
+    };
+  })
+);
+
+export const FULL_TAROT_DECK: TarotCardData[] = [...MAJOR_ARCANA, ...MINOR_ARCANA];

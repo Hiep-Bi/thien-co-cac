@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import { X, Send, Sparkles, Settings, Check, KeyRound } from "lucide-react";
+import {
+  X,
+  Send,
+  Sparkles,
+  Settings,
+  Check,
+  KeyRound,
+  Cpu,
+  AlertCircle,
+} from "lucide-react";
 import { UserBirthProfile } from "../types/divination";
 import {
   askThienCoAdvisor,
@@ -7,6 +16,12 @@ import {
   getSavedGeminiKey,
   saveGeminiKey,
 } from "../ai/aiAdvisor";
+import {
+  HF_OPEN_SOURCE_MODEL_ID,
+  isLocalLlmReady,
+  loadHuggingFaceModel,
+  LocalLlmStatus,
+} from "../ai/hfLocalLlm";
 
 interface ChatMessage {
   id: string;
@@ -23,12 +38,12 @@ interface AiAdvisorDrawerProps {
 }
 
 const QUICK_PROMPTS = [
-  "Tóm tắt điểm mạnh & lá số của mình dễ hiểu nhất",
-  "Mệnh của mình thực sự là hành gì, cần bổ sung màu/hướng nào?",
-  "Tiền vận, trung vận, hậu vận của mình giai đoạn nào sáng nhất?",
-  "Công việc & tài lộc năm 2026–2027 nên tiến hay nên thủ?",
-  "Tình duyên & người hợp với lá số của mình?",
-  "Hôm nay mình làm gì, mặc màu gì cho may mắn?",
+  "Mệnh của mình thực sự là hành gì, hợp màu & hướng nào?",
+  "Tiền vận, trung vận, hậu vận giai đoạn nào sáng nhất?",
+  "Công việc & kinh doanh hợp với lá số của mình?",
+  "Mình với người sinh năm 1999 có hợp nhau không?",
+  "Mua xe / bố trí bàn làm việc hợp màu và hướng nào?",
+  "Năm 2026 & 2027 vận trình mình ra sao?",
 ];
 
 function renderFormattedText(text: string) {
@@ -62,7 +77,7 @@ export default function AiAdvisorDrawer({
       id: "welcome",
       role: "assistant",
       engineLabel: "Cố Vấn Thiên Cơ AI",
-      text: `Chào **${profile.fullName.trim() || "bạn"}**! Mình đã đọc sẵn hồ sơ Bát Tự, Thần Số Học & Hoàng Đạo của bạn. Bạn cứ chọn câu hỏi gợi ý bên dưới hoặc gõ bất kỳ điều gì muốn hỏi — mình trả lời ngay không cần chờ tải!`,
+      text: `Chào **${profile.fullName.trim() || "bạn"}**! Bạn có thể hỏi về **mệnh, nghề hợp, hợp tuổi (vd: sinh năm 1999), mua xe/chọn màu, số may mắn, từng năm 2026–2030, tình duyên, sức khỏe**… hoặc bấm biểu tượng ⚙️ để bật **LLM mã nguồn mở Qwen2.5 miễn phí** chạy ngay trên trình duyệt!`,
     },
   ]);
   const [input, setInput] = useState("");
@@ -70,6 +85,13 @@ export default function AiAdvisorDrawer({
   const [showSettings, setShowSettings] = useState(false);
   const [geminiKey, setGeminiKey] = useState(() => getSavedGeminiKey());
   const [keySavedNotice, setKeySavedNotice] = useState(false);
+
+  const [llmStatus, setLlmStatus] = useState<LocalLlmStatus>(() =>
+    isLocalLlmReady() ? "ready" : "idle"
+  );
+  const [llmProgress, setLlmProgress] = useState<number>(0);
+  const [llmError, setLlmError] = useState<string | null>(null);
+
   const endRef = useRef<HTMLDivElement | null>(null);
   const lastInitialRef = useRef<string | null>(null);
 
@@ -121,6 +143,31 @@ export default function AiAdvisorDrawer({
     window.setTimeout(() => setKeySavedNotice(false), 2000);
   };
 
+  const handleLoadOpenSourceLlm = async () => {
+    if (llmStatus === "loading" || llmStatus === "ready") return;
+    setLlmStatus("loading");
+    setLlmError(null);
+    setLlmProgress(5);
+    try {
+      await loadHuggingFaceModel((pct) => setLlmProgress(pct));
+      setLlmStatus("ready");
+      setLlmProgress(100);
+    } catch (err) {
+      setLlmStatus("error");
+      setLlmError(
+        err instanceof Error
+          ? err.message
+          : "Thiết bị chưa hỗ trợ tải model lớn. Bạn vẫn dùng đầy đủ Cố Vấn Thiên Cơ cục bộ!"
+      );
+    }
+  };
+
+  const activeEngineBadge = geminiKey
+    ? "Gemini 2.0 Flash"
+    : llmStatus === "ready"
+      ? "Qwen2.5 Open-Source"
+      : "Cố Vấn Cục Bộ (Tức Thì)";
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end"
@@ -138,14 +185,19 @@ export default function AiAdvisorDrawer({
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
           <div className="min-w-0">
-            <h2 className="text-lg font-serif font-semibold text-[#F3EFE6] inline-flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#C8A25A]" />
-              Hỏi Cố Vấn AI
-            </h2>
-            <p className="text-xs text-[#A9B2C2] truncate">
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-serif font-semibold text-[#F3EFE6] inline-flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#C8A25A]" />
+                Hỏi Cố Vấn AI
+              </h2>
+              <span className="px-2 py-0.5 rounded-full bg-[#C8A25A]/15 border border-[#C8A25A]/35 text-[10px] font-semibold text-[#C8A25A] whitespace-nowrap">
+                {activeEngineBadge}
+              </span>
+            </div>
+            <p className="text-xs text-[#A9B2C2] truncate mt-0.5">
               {ctx.bazi
                 ? `${profile.fullName || "Bạn"} · Nhật Chủ ${ctx.bazi.dayMaster.stem.name} ${ctx.bazi.dayMaster.stem.element} · Dụng Thần ${ctx.bazi.usefulGod.dungThan}`
-                : "Trợ lý luận giải cá nhân hóa"}
+                : "Chưa nhập ngày sinh — bấm Nhập ngày sinh để cá nhân hóa"}
             </p>
           </div>
 
@@ -153,7 +205,7 @@ export default function AiAdvisorDrawer({
             <button
               type="button"
               onClick={() => setShowSettings((v) => !v)}
-              title="Cài đặt Gemini API Key (tuỳ chọn)"
+              title="Chọn AI Engine (Open-Source Qwen2.5 hoặc Gemini API)"
               className={`p-2 rounded-lg transition-colors cursor-pointer ${
                 showSettings
                   ? "bg-[#C8A25A]/20 text-[#C8A25A]"
@@ -173,31 +225,65 @@ export default function AiAdvisorDrawer({
           </div>
         </div>
 
-        {/* Optional Gemini API Key panel */}
+        {/* AI Engine Settings Panel (Open-Source Qwen2.5 OR Gemini Key) */}
         {showSettings && (
-          <div className="px-5 py-4 bg-[#131722] border-b border-white/10 space-y-2.5">
-            <p className="text-xs font-medium text-[#C8A25A] inline-flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5" />
-              Kết nối Gemini AI miễn phí (tuỳ chọn — mặc định đã chạy sẵn không cần key)
-            </p>
-            <p className="text-[11px] text-[#A9B2C2] leading-relaxed">
-              Nếu bạn có Gemini API Key từ Google AI Studio, dán vào đây để trò chuyện tự do sâu hơn. Key chỉ lưu trong trình duyệt của bạn.
-            </p>
-            <div className="flex gap-2">
-              <input
-                type="password"
-                value={geminiKey}
-                onChange={(e) => setGeminiKey(e.target.value)}
-                placeholder="Dán AIza... (để trống để dùng AI cục bộ)"
-                className="flex-1 px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-xs text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
-              />
-              <button
-                type="button"
-                onClick={handleSaveKey}
-                className="px-3.5 py-2 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors cursor-pointer inline-flex items-center gap-1"
-              >
-                {keySavedNotice ? <Check className="w-3.5 h-3.5" /> : "Lưu"}
-              </button>
+          <div className="px-5 py-4 bg-[#131722] border-b border-white/10 space-y-4">
+            {/* Option A: Free In-Browser Open-Source LLM (No Key) */}
+            <div className="space-y-2 pb-3 border-b border-white/10">
+              <p className="text-xs font-semibold text-[#C8A25A] inline-flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5" />
+                Open-Source LLM chạy trên trình duyệt (Miễn phí · Không cần key)
+              </p>
+              <p className="text-[11px] text-[#A9B2C2] leading-relaxed">
+                Tải mô hình mã nguồn mở <span className="font-mono text-[#F3EFE6]">{HF_OPEN_SOURCE_MODEL_ID}</span> chạy trực tiếp bằng WebGPU/WASM để trả lời câu hỏi tự do hoàn toàn offline sau khi tải.
+              </p>
+              {llmStatus === "ready" ? (
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
+                  <Check className="w-3.5 h-3.5" />
+                  Qwen2.5 Open-Source đã sẵn sàng!
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  disabled={llmStatus === "loading"}
+                  onClick={() => void handleLoadOpenSourceLlm()}
+                  className="px-3.5 py-2 rounded-lg bg-[#1A2030] border border-[#C8A25A]/45 text-xs font-semibold text-[#F3EFE6] hover:border-[#C8A25A] disabled:opacity-70 transition-colors cursor-pointer tabular-nums"
+                >
+                  {llmStatus === "loading"
+                    ? `Đang tải Qwen2.5 (${llmProgress}%)...`
+                    : "Bật Open-Source LLM Qwen2.5 (~350 MB)"}
+                </button>
+              )}
+              {llmError && (
+                <p className="text-[11px] text-amber-300 inline-flex items-start gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  {llmError}
+                </p>
+              )}
+            </div>
+
+            {/* Option B: Optional Gemini API Key */}
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-[#C8A25A] inline-flex items-center gap-1.5">
+                <KeyRound className="w-3.5 h-3.5" />
+                Hoặc gắn Gemini API Key miễn phí (mạnh nhất, không cần tải)
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  value={geminiKey}
+                  onChange={(e) => setGeminiKey(e.target.value)}
+                  placeholder="Dán AIza... (chỉ lưu trên trình duyệt của bạn)"
+                  className="flex-1 px-3 py-2 rounded-lg bg-[#0B0E14] border border-white/15 text-xs text-[#F3EFE6] focus:outline-none focus:border-[#C8A25A]"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveKey}
+                  className="px-3.5 py-2 rounded-lg bg-[#C8A25A] text-[#0B0E14] text-xs font-semibold hover:bg-[#d8b46d] transition-colors cursor-pointer inline-flex items-center gap-1"
+                >
+                  {keySavedNotice ? <Check className="w-3.5 h-3.5" /> : "Lưu"}
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -268,7 +354,7 @@ export default function AiAdvisorDrawer({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Hỏi về công việc, tình duyên, mệnh, năm 2026..."
+            placeholder="Hỏi hợp tuổi 1999, mua xe màu gì, năm 2027..."
             className="flex-1 px-4 py-2.5 rounded-xl bg-[#131722] border border-white/15 text-sm text-[#F3EFE6] placeholder:text-[#A9B2C2]/60 focus:outline-none focus:border-[#C8A25A]"
           />
           <button

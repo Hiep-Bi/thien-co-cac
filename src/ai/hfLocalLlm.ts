@@ -1,4 +1,5 @@
-const TRANSFORMERS_ESM_URL = "https://esm.sh/@huggingface/transformers@3.5.1";
+const TRANSFORMERS_ESM_URL =
+  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1/dist/transformers.min.js";
 
 export const HF_OPEN_SOURCE_MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
 

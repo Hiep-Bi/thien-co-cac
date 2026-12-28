@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Shuffle, Bookmark, Check, AlertCircle, RotateCcw } from "lucide-react";
-import { MAJOR_ARCANA } from "../data/tarotDeck";
+import { FULL_TAROT_DECK, MAJOR_ARCANA } from "../data/tarotDeck";
 import { DrawnTarotCard, SavedReading, TarotCardData, TarotReading, UserBirthProfile } from "../types/divination";
 import { calculateBirthYearDestiny } from "../utils/fiveElements";
 import { synthesizeTarotReading } from "../ai/esotericEngine";
@@ -90,7 +90,8 @@ export default function TarotStudio({
     }
   }, [profile?.birthDate]);
   const [question, setQuestion] = useState<string>("");
-  const [deck, setDeck] = useState<TarotCardData[]>(() => shuffleDeck(MAJOR_ARCANA));
+  const [deckMode, setDeckMode] = useState<"full78" | "major22">("full78");
+  const [deck, setDeck] = useState<TarotCardData[]>(() => shuffleDeck(FULL_TAROT_DECK));
   const [drawn, setDrawn] = useState<DrawnTarotCard[]>([]);
   const [shuffling, setShuffling] = useState(false);
 
@@ -109,13 +110,24 @@ export default function TarotStudio({
     return calculateBirthYearDestiny(year);
   }, [birthDate]);
 
+  const activePool = deckMode === "full78" ? FULL_TAROT_DECK : MAJOR_ARCANA;
+
   const handleSpreadChange = (next: SpreadType) => {
     setSpread(next);
     setDrawn([]);
     setReading(null);
     setError(null);
     setSavedNotice(false);
-    setDeck(shuffleDeck(MAJOR_ARCANA));
+    setDeck(shuffleDeck(activePool));
+  };
+
+  const handleDeckModeChange = (nextMode: "full78" | "major22") => {
+    setDeckMode(nextMode);
+    setDrawn([]);
+    setReading(null);
+    setError(null);
+    setSavedNotice(false);
+    setDeck(shuffleDeck(nextMode === "full78" ? FULL_TAROT_DECK : MAJOR_ARCANA));
   };
 
   const handleShuffle = () => {
@@ -125,7 +137,7 @@ export default function TarotStudio({
     setError(null);
     setSavedNotice(false);
     setTimeout(() => {
-      setDeck(shuffleDeck(MAJOR_ARCANA));
+      setDeck(shuffleDeck(activePool));
       setShuffling(false);
     }, 280);
   };
@@ -149,7 +161,7 @@ export default function TarotStudio({
   };
 
   const handleAutoDraw = () => {
-    const fresh = shuffleDeck(MAJOR_ARCANA);
+    const fresh = shuffleDeck(activePool);
     setDeck(fresh);
     const picked = fresh.slice(0, config.count).map((card, idx) => ({
       card,
@@ -223,7 +235,7 @@ export default function TarotStudio({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-8">
         <div className="space-y-2 max-w-2xl">
           <p className="text-xs uppercase tracking-[0.18em] text-[#C8A25A]">
-            04 · Tarot Ẩn Chính Giao Hòa Đạo Giáo &amp; Nho Giáo
+            Tarot Đủ Bộ 78 Lá (22 Ẩn Chính + 56 Ẩn Phụ) · Giao Hòa Đạo – Nho
           </p>
           <h2 className="text-3xl sm:text-4xl font-serif font-semibold text-[#F3EFE6]">
             Trải Bài Tarot Minh Triết Đông – Tây
@@ -353,26 +365,57 @@ export default function TarotStudio({
         </div>
       </div>
 
-      {/* Interactive Face-Down Deck Fan */}
+      {/* Interactive Face-Down Deck Fan (shows 22 freshly shuffled cards from the 78-card deck) */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between text-xs text-[#A9B2C2]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A9B2C2]">
           <span>
             Chọn trực tiếp{" "}
             <strong className="text-[#F3EFE6] font-mono tabular-nums">
               {drawn.length}/{config.count}
             </strong>{" "}
-            lá bài theo trực giác của bạn
+            lá từ bộ{" "}
+            <strong className="text-[#C8A25A]">
+              {deckMode === "full78" ? "78 lá đầy đủ" : "22 lá Ẩn Chính"}
+            </strong>
           </span>
-          {drawn.length > 0 && (
-            <button
-              type="button"
-              onClick={handleShuffle}
-              className="inline-flex items-center gap-1.5 text-[#A9B2C2] hover:text-[#F3EFE6] cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Trải lại từ đầu
-            </button>
-          )}
+
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-lg bg-[#131722] border border-white/10 p-0.5">
+              <button
+                type="button"
+                onClick={() => handleDeckModeChange("full78")}
+                className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer ${
+                  deckMode === "full78"
+                    ? "bg-[#C8A25A] text-[#0B0E14] font-semibold"
+                    : "text-[#A9B2C2] hover:text-[#F3EFE6]"
+                }`}
+              >
+                Đủ 78 lá
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeckModeChange("major22")}
+                className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer ${
+                  deckMode === "major22"
+                    ? "bg-[#C8A25A] text-[#0B0E14] font-semibold"
+                    : "text-[#A9B2C2] hover:text-[#F3EFE6]"
+                }`}
+              >
+                22 Ẩn Chính
+              </button>
+            </div>
+
+            {drawn.length > 0 && (
+              <button
+                type="button"
+                onClick={handleShuffle}
+                className="inline-flex items-center gap-1.5 text-[#A9B2C2] hover:text-[#F3EFE6] cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Trải lại
+              </button>
+            )}
+          </div>
         </div>
 
         <div
@@ -380,7 +423,7 @@ export default function TarotStudio({
             shuffling ? "opacity-40" : "opacity-100"
           }`}
         >
-          {deck.map((card, idx) => {
+          {deck.slice(0, 22).map((card, idx) => {
             const picked = drawnIds.has(card.id);
             const disabled = picked || isComplete;
             return (
