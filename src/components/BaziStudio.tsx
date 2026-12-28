@@ -14,6 +14,7 @@ import { SavedReading, StudioTab, UserBirthProfile } from "../types/divination";
 import { BaziPillar, calculateBaziChart } from "../utils/bazi";
 import { ElementName } from "../utils/fiveElements";
 import FiveElementsDiagram from "./FiveElementsDiagram";
+import Tilt3DCard from "./Tilt3DCard";
 
 const STEPS = [
   { id: 0, short: "1. Tứ Trụ", title: "Bản Mệnh & 4 Trụ Của Bạn" },
@@ -290,52 +291,54 @@ export default function BaziStudio({
                       );
                     }
                     return (
-                      <button
+                      <Tilt3DCard
                         key={key}
-                        type="button"
+                        maxTilt={6}
                         onClick={() => setSelectedPillarKey(key)}
-                        className={`p-4 rounded-2xl border text-left space-y-3 transition-all cursor-pointer ${
+                        className={`rounded-2xl border text-left transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-[#192031] border-[#C8A25A]"
-                            : "bg-[#131722] border-white/10 hover:border-white/25"
+                            ? "mystic-glass border-[#C8A25A] shadow-[0_0_24px_rgba(200,162,90,0.18)]"
+                            : "mystic-glass border-white/10 hover:border-white/25"
                         }`}
                       >
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[#C8A25A]">{pillar.label}</span>
-                          <span className="text-[11px] text-[#A9B2C2] font-mono">
-                            {pillar.ageSpan}
-                          </span>
-                        </div>
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xl font-serif font-semibold text-[#F3EFE6]">
-                              {pillar.stem.name}
-                            </span>
-                            <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] border ${
-                                ELEMENT_BADGE_STYLES[pillar.stem.element]
-                              }`}
-                            >
-                              {pillar.stem.element}
+                        <div className="p-4 space-y-3">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-semibold text-[#C8A25A]">{pillar.label}</span>
+                            <span className="text-[11px] text-[#A9B2C2] font-mono">
+                              {pillar.ageSpan}
                             </span>
                           </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-xl font-serif font-semibold text-[#F3EFE6]">
-                              {pillar.branch.name}
-                            </span>
-                            <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] border ${
-                                ELEMENT_BADGE_STYLES[pillar.branch.element]
-                              }`}
-                            >
-                              {pillar.branch.element}
-                            </span>
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl font-serif font-semibold text-[#F3EFE6]">
+                                {pillar.stem.name}
+                              </span>
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[10px] border ${
+                                  ELEMENT_BADGE_STYLES[pillar.stem.element]
+                                }`}
+                              >
+                                {pillar.stem.element}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-xl font-serif font-semibold text-[#F3EFE6]">
+                                {pillar.branch.name}
+                              </span>
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[10px] border ${
+                                  ELEMENT_BADGE_STYLES[pillar.branch.element]
+                                }`}
+                              >
+                                {pillar.branch.element}
+                              </span>
+                            </div>
                           </div>
+                          <p className="text-[11px] text-[#A9B2C2] truncate">
+                            {key === "day" ? "★ Nhật Chủ" : pillar.stemTenGod}
+                          </p>
                         </div>
-                        <p className="text-[11px] text-[#A9B2C2] truncate">
-                          {key === "day" ? "★ Nhật Chủ" : pillar.stemTenGod}
-                        </p>
-                      </button>
+                      </Tilt3DCard>
                     );
                   })}
                 </div>

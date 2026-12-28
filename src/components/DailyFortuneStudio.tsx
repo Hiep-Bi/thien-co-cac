@@ -479,9 +479,37 @@ export default function DailyFortuneStudio({
             </div>
           )}
 
-          {/* Main Centered Shaker Stage */}
-          <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-[#171C2A] to-[#111520] border border-[#C8A25A]/30 space-y-6">
-            <div className="flex items-center justify-between gap-2">
+          {/* Main Centered Shaker Stage with Mystical 3D Rotating Halo */}
+          <div className="mystic-glass relative overflow-hidden p-6 sm:p-8 rounded-3xl border border-[#C8A25A]/35 space-y-6">
+            {/* Subtle rotating celestial Bagua ring behind the shaker */}
+            <svg
+              viewBox="0 0 260 260"
+              aria-hidden="true"
+              className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 w-64 h-64 opacity-20 animate-halo-spin"
+            >
+              <circle cx="130" cy="130" r="118" fill="none" stroke="#C8A25A" strokeWidth="1" strokeDasharray="4 6" />
+              <circle cx="130" cy="130" r="96" fill="none" stroke="#C8A25A" strokeWidth="0.7" />
+              {["☰", "☱", "☲", "☳", "☴", "☵", "☶", "☷"].map((sym, i) => {
+                const rad = (i * Math.PI) / 4;
+                const x = 130 + Math.cos(rad) * 107;
+                const y = 130 + Math.sin(rad) * 107;
+                return (
+                  <text
+                    key={sym}
+                    x={x}
+                    y={y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill="#E5C172"
+                    fontSize="13"
+                  >
+                    {sym}
+                  </text>
+                );
+              })}
+            </svg>
+
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C8A25A]">
                 {activeSlip.sourceLabel} · {activeSlip.vibeTitle}
               </span>

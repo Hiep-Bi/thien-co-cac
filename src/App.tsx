@@ -25,6 +25,9 @@ import IChingStudio from "./components/IChingStudio";
 import ArchiveDrawer from "./components/ArchiveDrawer";
 import AiAdvisorDrawer from "./components/AiAdvisorDrawer";
 import ProfileModal from "./components/ProfileModal";
+import Celestial3DBackground from "./components/Celestial3DBackground";
+import ArmillarySphere3D from "./components/ArmillarySphere3D";
+import Tilt3DCard from "./components/Tilt3DCard";
 import { calculateBaziChart } from "./utils/bazi";
 import { calculateNumerology } from "./utils/numerology";
 import { findZodiacByDate } from "./data/zodiacSigns";
@@ -184,9 +187,11 @@ export default function App() {
   const currentMeta = activeTab !== "home" ? STUDIO_META[activeTab] : null;
 
   return (
-    <div id="top" className="min-h-screen bg-[#0B0E14] text-[#F3EFE6] flex flex-col">
+    <div id="top" className="relative min-h-screen bg-[#0B0E14] text-[#F3EFE6] flex flex-col">
+      <Celestial3DBackground />
+
       {/* Ultra-Clean Top Bar — Zero Tab Clutter */}
-      <header className="sticky top-0 z-40 bg-[#0B0E14]/95 backdrop-blur-md border-b border-white/10">
+      <header className="sticky top-0 z-40 bg-[#0B0E14]/82 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {activeTab === "home" ? (
             <div className="flex items-center gap-2.5">
@@ -255,63 +260,84 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
-        {/* HOME HUB — Calm, Spacious, Impossible to Get Lost */}
+      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
+        {/* HOME HUB — Calm, Spacious, Mystical 3D */}
         {activeTab === "home" ? (
           <div className="space-y-10">
-            {/* 1. Personal Greeting & One-Glance Destiny Card */}
-            <section className="rounded-3xl bg-gradient-to-br from-[#161C2B] to-[#111520] border border-[#C8A25A]/30 p-6 sm:p-8 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <p className="text-xs uppercase tracking-[0.16em] text-[#C8A25A]">
-                    {todayFortune.dayLabel} · {todayFortune.vibeTitle}
-                  </p>
-                  <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-[#F3EFE6]">
-                    {profile.fullName
-                      ? `Xin chào, ${profile.fullName}`
-                      : "Khám Phá Bản Đồ Vận Mệnh Của Riêng Bạn"}
-                  </h1>
-                  <p className="text-sm text-[#A9B2C2]">
-                    {liveSummary.bazi
-                      ? `${liveSummary.bazi.inputSummary.solarDate} · ${liveSummary.bazi.inputSummary.timeLabel} · ${profile.gender}`
-                      : "Nhập họ tên và ngày giờ sinh để tự động lập Bát Tự, Thần Số Học, Hoàng Đạo và AI luận giải."}
-                  </p>
+            {/* 1. Mystical 3D Celestial Sphere + Personal Greeting Card */}
+            <section className="mystic-glass rounded-3xl border border-[#C8A25A]/35 p-6 sm:p-8 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div className="md:col-span-7 space-y-4">
+                  <div className="space-y-1.5">
+                    <p className="text-xs uppercase tracking-[0.18em] text-[#C8A25A]">
+                      {todayFortune.dayLabel} · {todayFortune.vibeTitle}
+                    </p>
+                    <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-[#F3EFE6] leading-snug">
+                      {profile.fullName
+                        ? `Xin chào, ${profile.fullName}`
+                        : "Khám Phá Bản Đồ Vận Mệnh Của Riêng Bạn"}
+                    </h1>
+                    <p className="text-sm text-[#A9B2C2] leading-relaxed">
+                      {liveSummary.bazi
+                        ? `${liveSummary.bazi.inputSummary.solarDate} · ${liveSummary.bazi.inputSummary.timeLabel} · ${profile.gender}`
+                        : "Nhập họ tên và ngày giờ sinh để tự động lập Bát Tự, Thần Số Học, Hoàng Đạo và AI luận giải."}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setProfileModalOpen(true)}
+                      className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                        liveSummary.bazi
+                          ? "bg-[#0B0E14]/85 border border-[#C8A25A]/45 text-[#F3EFE6] hover:border-[#C8A25A]"
+                          : "bg-[#C8A25A] text-[#0B0E14] hover:bg-[#d8b46d] shadow-[0_0_24px_rgba(200,162,90,0.35)]"
+                      }`}
+                    >
+                      {liveSummary.bazi ? "Đổi người tra cứu" : "Nhập ngày giờ sinh"}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => navigateTo("fortune")}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-xs font-semibold text-[#F3EFE6] hover:border-[#C8A25A] hover:text-[#C8A25A] transition-colors cursor-pointer"
+                    >
+                      <Cookie className="w-3.5 h-3.5 text-[#C8A25A]" />
+                      Lắc quẻ hôm nay
+                    </button>
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setProfileModalOpen(true)}
-                  className={`self-start px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    liveSummary.bazi
-                      ? "bg-[#0B0E14] border border-[#C8A25A]/45 text-[#F3EFE6] hover:border-[#C8A25A]"
-                      : "bg-[#C8A25A] text-[#0B0E14] hover:bg-[#d8b46d]"
-                  }`}
-                >
-                  {liveSummary.bazi ? "Đổi người tra cứu" : "Nhập ngày giờ sinh"}
-                </button>
+                {/* Interactive Draggable 3D Celestial Armillary Sphere */}
+                <div className="md:col-span-5 flex justify-center">
+                  <ArmillarySphere3D
+                    accentElement={liveSummary.bazi?.dayMaster.stem.element || "Thổ"}
+                    size={220}
+                  />
+                </div>
               </div>
 
               {liveSummary.bazi && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                  <div className="p-3.5 rounded-2xl bg-[#0B0E14]/75 border border-white/8">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/10">
+                  <div className="p-3.5 rounded-2xl bg-[#0B0E14]/70 border border-white/8">
                     <p className="text-[11px] text-[#A9B2C2]">Mệnh năm sinh</p>
                     <p className="text-sm font-semibold text-[#F3EFE6] mt-0.5">
                       {liveSummary.bazi.napAmYear.name}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-[#0B0E14]/75 border border-white/8">
+                  <div className="p-3.5 rounded-2xl bg-[#0B0E14]/70 border border-white/8">
                     <p className="text-[11px] text-[#A9B2C2]">Nhật Chủ (Bát Tự)</p>
                     <p className="text-sm font-semibold text-[#C8A25A] mt-0.5">
                       {liveSummary.bazi.dayMaster.stem.name} {liveSummary.bazi.dayMaster.stem.element}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-[#0B0E14]/75 border border-white/8">
+                  <div className="p-3.5 rounded-2xl bg-[#0B0E14]/70 border border-white/8">
                     <p className="text-[11px] text-[#A9B2C2]">Hành nên bổ sung</p>
                     <p className="text-sm font-semibold text-emerald-300 mt-0.5">
                       Hành {liveSummary.bazi.usefulGod.dungThan}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-[#0B0E14]/75 border border-white/8">
+                  <div className="p-3.5 rounded-2xl bg-[#0B0E14]/70 border border-white/8">
                     <p className="text-[11px] text-[#A9B2C2]">Số Chủ Đạo · Cung</p>
                     <p className="text-sm font-semibold text-[#F3EFE6] mt-0.5">
                       Số {liveSummary.num?.lifePath ?? "—"} · {liveSummary.zodiac?.viName ?? "—"}
@@ -321,57 +347,59 @@ export default function App() {
               )}
             </section>
 
-            {/* 2. Two Primary Featured Experiences */}
+            {/* 2. Two Primary Featured Experiences with 3D Perspective Tilt */}
             <section className="space-y-3">
               <h2 className="text-sm font-semibold text-[#A9B2C2] uppercase tracking-[0.14em]">
                 Bắt đầu ngay
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button
-                  type="button"
+                <Tilt3DCard
                   onClick={() => navigateTo("bazi")}
-                  className="group text-left p-6 rounded-2xl bg-[#131722] border border-white/10 hover:border-[#C8A25A] transition-all cursor-pointer flex flex-col justify-between gap-5"
+                  className="group mystic-glass rounded-2xl border border-white/12 hover:border-[#C8A25A] transition-colors cursor-pointer"
                 >
-                  <div className="space-y-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#C8A25A]/15 border border-[#C8A25A]/30 flex items-center justify-center text-[#C8A25A]">
-                      <Compass className="w-5 h-5" />
+                  <div className="p-6 flex flex-col justify-between gap-5 h-full">
+                    <div className="space-y-2.5">
+                      <div className="w-10 h-10 rounded-xl bg-[#C8A25A]/15 border border-[#C8A25A]/35 flex items-center justify-center text-[#C8A25A] shadow-[0_0_18px_rgba(200,162,90,0.2)]">
+                        <Compass className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-xl font-serif font-semibold text-[#F3EFE6] group-hover:text-[#C8A25A] transition-colors">
+                        Xem Lá Số Bát Tự
+                      </h3>
+                      <p className="text-sm text-[#A9B2C2] leading-relaxed">
+                        Đi từng bước rõ ràng: Tứ Trụ → Ngũ Hành &amp; Nghề hợp → Tiền, Trung, Hậu vận → Đại vận 10 năm.
+                      </p>
                     </div>
-                    <h3 className="text-xl font-serif font-semibold text-[#F3EFE6] group-hover:text-[#C8A25A] transition-colors">
-                      Xem Lá Số Bát Tự
-                    </h3>
-                    <p className="text-sm text-[#A9B2C2] leading-relaxed">
-                      Đi từng bước rõ ràng: Tứ Trụ → Ngũ Hành &amp; Nghề hợp → Tiền, Trung, Hậu vận → Đại vận 10 năm.
-                    </p>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8A25A]">
+                      Mở lá số từng bước <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8A25A]">
-                    Mở lá số từng bước <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </button>
+                </Tilt3DCard>
 
-                <button
-                  type="button"
+                <Tilt3DCard
                   onClick={() => navigateTo("fortune")}
-                  className="group text-left p-6 rounded-2xl bg-[#131722] border border-white/10 hover:border-[#C8A25A] transition-all cursor-pointer flex flex-col justify-between gap-5"
+                  className="group mystic-glass rounded-2xl border border-white/12 hover:border-[#C8A25A] transition-colors cursor-pointer"
                 >
-                  <div className="space-y-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#C8A25A]/15 border border-[#C8A25A]/30 flex items-center justify-center text-[#C8A25A]">
-                      <Cookie className="w-5 h-5" />
+                  <div className="p-6 flex flex-col justify-between gap-5 h-full">
+                    <div className="space-y-2.5">
+                      <div className="w-10 h-10 rounded-xl bg-[#C8A25A]/15 border border-[#C8A25A]/35 flex items-center justify-center text-[#C8A25A] shadow-[0_0_18px_rgba(200,162,90,0.2)]">
+                        <Cookie className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-xl font-serif font-semibold text-[#F3EFE6] group-hover:text-[#C8A25A] transition-colors">
+                        Lắc Quẻ Mở Vận Hôm Nay
+                      </h3>
+                      <p className="text-sm text-[#A9B2C2] leading-relaxed">
+                        Lắc ống xăm rớt quẻ vui cho {todayFortune.dayLabel} ({todayFortune.vibeTitle}), bốc 5 nhóm vận hoặc khắc câu chúc lên bánh.
+                      </p>
                     </div>
-                    <h3 className="text-xl font-serif font-semibold text-[#F3EFE6] group-hover:text-[#C8A25A] transition-colors">
-                      Lắc Quẻ Mở Vận Hôm Nay
-                    </h3>
-                    <p className="text-sm text-[#A9B2C2] leading-relaxed">
-                      Lắc ống xăm rớt quẻ vui cho {todayFortune.dayLabel} ({todayFortune.vibeTitle}), bốc 5 nhóm vận hoặc khắc câu chúc lên bánh.
-                    </p>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8A25A]">
+                      Lắc ống lấy vía vui <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8A25A]">
-                    Lắc ống lấy vía vui <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </button>
+                </Tilt3DCard>
               </div>
             </section>
 
-            {/* 3. Five Additional Studios — Clean Simple List */}
+            {/* 3. Five Additional Studios — Subtle 3D Tilt Cards */}
             <section className="space-y-3">
               <h2 className="text-sm font-semibold text-[#A9B2C2] uppercase tracking-[0.14em]">
                 Các bộ môn khác
@@ -381,22 +409,24 @@ export default function App() {
                   const item = STUDIO_META[key];
                   const Icon = item.icon;
                   return (
-                    <button
+                    <Tilt3DCard
                       key={key}
-                      type="button"
+                      maxTilt={5}
                       onClick={() => navigateTo(key)}
-                      className="group text-left p-4 rounded-2xl bg-[#131722] border border-white/10 hover:border-[#C8A25A]/70 transition-all cursor-pointer flex items-start gap-3.5"
+                      className="group mystic-glass rounded-2xl border border-white/10 hover:border-[#C8A25A]/70 transition-colors cursor-pointer"
                     >
-                      <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#C8A25A] shrink-0 mt-0.5">
-                        <Icon className="w-4 h-4" />
+                      <div className="p-4 flex items-start gap-3.5 h-full">
+                        <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#C8A25A] shrink-0 mt-0.5">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="space-y-0.5 min-w-0">
+                          <h3 className="text-sm font-semibold text-[#F3EFE6] group-hover:text-[#C8A25A] transition-colors">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs text-[#A9B2C2] leading-relaxed">{item.shortDesc}</p>
+                        </div>
                       </div>
-                      <div className="space-y-0.5 min-w-0">
-                        <h3 className="text-sm font-semibold text-[#F3EFE6] group-hover:text-[#C8A25A] transition-colors">
-                          {item.title}
-                        </h3>
-                        <p className="text-xs text-[#A9B2C2] leading-relaxed">{item.shortDesc}</p>
-                      </div>
-                    </button>
+                    </Tilt3DCard>
                   );
                 })}
               </div>
@@ -460,7 +490,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-white/8 bg-[#0B0E14]">
+      <footer className="relative z-10 border-t border-white/8 bg-[#0B0E14]/80 backdrop-blur-md">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-5 text-center text-xs text-[#A9B2C2]/75">
           Thiên Cơ Các · Xử lý cục bộ trên trình duyệt · Chiêm nghiệm &amp; truyền năng lượng tích cực
         </div>

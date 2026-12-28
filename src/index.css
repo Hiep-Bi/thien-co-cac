@@ -115,12 +115,38 @@
   animation: slip-unroll 0.42s ease-out both;
 }
 
+@keyframes halo-spin-slow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes mystic-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-halo-spin {
+  animation: halo-spin-slow 26s linear infinite;
+}
+
+.animate-mystic-float {
+  animation: mystic-float 4.2s ease-in-out infinite;
+}
+
+.mystic-glass {
+  background: linear-gradient(155deg, rgba(24, 30, 46, 0.86), rgba(13, 17, 26, 0.92));
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.08);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tarot-card-inner,
   .animate-shaker-wiggle,
   .animate-stick-rattle,
   .animate-stick-drop,
-  .animate-slip-unroll {
+  .animate-slip-unroll,
+  .animate-halo-spin,
+  .animate-mystic-float {
     transition: none;
     animation: none;
   }
