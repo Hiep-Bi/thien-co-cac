@@ -524,11 +524,20 @@ export async function synthesizeTarotReading(params: {
       ? "lăng kính Nho Giáo (Trung Dung, tu thân nhập thế)"
       : "sự giao hòa Đạo Giáo (tâm tĩnh) và Nho Giáo (chí bền)";
 
-  let coreMessage = `Trải bài ${spreadLabel} mở ra mạch thông điệp đi từ lá ${primary.card.viName} (${
-    primary.reversed ? "Ngược" : "Xuôi"
-  }) tới ${last.card.viName} (${last.reversed ? "Ngược" : "Xuôi"}) dưới ${lensSummary}. ${
-    destiny ? `Đối chiếu với bản mệnh ${destiny.canChi} (${destiny.napAm}), ` : ""
-  }Vấn đề bạn hỏi đang ở điểm chuyển hóa quan trọng: cần nhận diện rõ điều cốt lõi bên trong trước khi hành động dứt khoát ra bên ngoài.`;
+  const tarotOpenings = [
+    `Trải bài ${spreadLabel} mở mạch thông điệp đi từ lá ${primary.card.viName} (${primary.reversed ? "Ngược" : "Xuôi"}) đến ${last.card.viName} (${last.reversed ? "Ngược" : "Xuôi"}) qua ${lensSummary}. ${
+      destiny ? `Soi cùng bản mệnh ${destiny.canChi} (${destiny.napAm}), ` : ""
+    }trải bài cho thấy điều bạn quan tâm đang chạm điểm chuyển pha: nhìn thẳng gốc rễ trước rồi mới bước dứt khoát.`,
+    `Lá mở đầu ${primary.card.viName} (${primary.reversed ? "Ngược" : "Xuôi"}) ghép với lá kết ${last.card.viName} (${last.reversed ? "Ngược" : "Xuôi"}) vẽ nên bức tranh rất rõ cho "${question.slice(0, 50)}". Dưới ${lensSummary}${
+      destiny ? ` và khí chất ${destiny.napAm}` : ""
+    }, lời nhắn trọng tâm là đi đúng nhịp thay vì cố ép kết quả quá sớm.`,
+    `Giữa ${spreadLabel}, năng lượng chủ đạo dịch chuyển từ sắc thái "${primary.card.viName}" sang "${last.card.viName}". ${
+      reversedCount > yangCount
+        ? "Nhiều lá ngược nhắc bạn chậm lại một nhịp để tinh chỉnh từ bên trong;"
+        : "Các lá xuôi mở thế thuận dòng để bạn mạnh dạn triển khai bước tiếp theo;"
+    } tất cả đều xoay quanh ${lensSummary}.`,
+  ];
+  let coreMessage = tarotOpenings[(primary.card.id + last.card.id + drawn.length) % tarotOpenings.length];
 
   if (isLocalLlmReady()) {
     const hfNote = await generateHuggingFaceCommentary({
@@ -761,7 +770,14 @@ export async function synthesizeNumerologyReading(params: {
     };
   });
 
-  let overview = `Hồ sơ Thần Số Học Pythagoras của ${fullName} mang Con Số Chủ Đạo ${calc.lifePath} (${profile.title}), kết hợp Chỉ Số Sứ Mệnh ${calc.expression} và Chỉ Số Linh Hồn ${calc.soulUrge}. Đây là cấu trúc cho thấy nội lực rõ ràng, có lộ trình phát triển bền vững khi bạn chọn đúng môi trường phát huy thế mạnh tự nhiên.`;
+  const numSeed = calc.lifePath * 7 + calc.expression * 11 + calc.soulUrge * 5 + calc.personalYear;
+  const numOverviews = [
+    `Bản đồ Pythagoras của ${fullName} nổi bật ở bộ ba Số Chủ Đạo ${calc.lifePath} (${profile.title}) · Sứ Mệnh ${calc.expression} · Linh Hồn ${calc.soulUrge}. Sự giao thoa này tạo nên phong cách sống có màu sắc riêng, càng đi đúng thế mạnh tự nhiên càng bật nhanh.`,
+    `${fullName} mang trục năng lượng Đường Đời ${calc.lifePath} kết hợp Sứ Mệnh ${calc.expression}. Nếu Đường Đời là con đường bạn đi, thì Linh Hồn ${calc.soulUrge} chính là động cơ thầm lặng bên trong giúp bạn giữ lửa bền lâu.`,
+    `Cấu trúc ${calc.lifePath} – ${calc.expression} – ${calc.soulUrge} cho thấy ${fullName} thuộc nhóm "${profile.title}" nhưng lại sở hữu chiều sâu riêng từ tên gọi. Năm 2026 (${py2026.label}) là dấu mốc đáng chú ý để bạn điều chỉnh nhịp tiến.`,
+    `Nhìn vào ngày sinh và họ tên ${fullName}, nổi rõ dấu ấn Số Chủ Đạo ${calc.lifePath} đi cùng Nhân Cách ${calc.personality} và Linh Hồn ${calc.soulUrge} — sự kết hợp giữa cách người khác nhìn thấy bạn và khát khao sâu nhất bên trong tạo nên sức hút rất riêng.`,
+  ];
+  let overview = numOverviews[numSeed % numOverviews.length];
 
   if (isLocalLlmReady()) {
     const hfNote = await generateHuggingFaceCommentary({

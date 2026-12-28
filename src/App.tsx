@@ -69,7 +69,7 @@ const STUDIO_META: Record<
   },
   tarot: {
     title: "Trải Bài Tarot",
-    shortDesc: "Rút 1–3 lá Ẩn Chính giải đáp chuyện công việc, tình cảm",
+    shortDesc: "Rút 1–3 lá từ bộ đủ 78 lá Tarot giải đáp công việc, tình cảm",
     icon: Layers,
   },
   numerology: {
@@ -141,6 +141,7 @@ export default function App() {
       birthHour: profile.birthHour,
       birthMinute: profile.birthMinute,
       gender: profile.gender,
+      fullName: profile.fullName,
     });
     const zodiac = profile.birthDate ? findZodiacByDate(profile.birthDate) : null;
     const num =

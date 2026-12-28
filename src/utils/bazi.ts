@@ -1,4 +1,27 @@
 import { ElementName, FIVE_ELEMENTS_DATA } from "./fiveElements";
+import {
+  BaziSpecialPattern,
+  BirthSeason,
+  buildRichCorePersonality,
+  buildRichDailyHabit,
+  buildRichHauVanCopy,
+  buildRichTienVanCopy,
+  buildRichTrungVanCopy,
+  detectBaziSpecialPatterns,
+  getDetailedLoveCue,
+  getSeasonalDayMasterImage,
+  getStageHealthCue,
+  pickStageRatingLabel,
+} from "../data/baziNarratives";
+import {
+  analyzeNameBaziResonance,
+  HourBranchProfile,
+  NameBaziResonance,
+  SIXTY_DAY_PILLARS,
+  SixtyDayPillarProfile,
+  TWELVE_HOUR_PROFILES,
+  TWELVE_YEAR_ROOTS,
+} from "../data/baziSixtyPillars";
 
 export interface StemInfo {
   index: number;
@@ -123,6 +146,15 @@ export interface BaziAnalysisResult {
   };
   daYunDirection: "Thuận Hành" | "Nghịch Hành";
   daYunCycles: DaYunCycle[];
+  seasonalImage: {
+    season: BirthSeason;
+    title: string;
+    image: string;
+  };
+  dayPillarSignature: SixtyDayPillarProfile;
+  hourSignature: HourBranchProfile | null;
+  specialPatterns: BaziSpecialPattern[];
+  nameResonance: NameBaziResonance | null;
   aiSummaryNote: string;
 }
 
@@ -629,22 +661,6 @@ const DA_YUN_THEME_BY_GOD: Record<string, { good: string; mid: string; hard: str
   },
 };
 
-const HEALTH_NOTE_BY_ELEMENT: Record<ElementName, string> = {
-  Kim: "Lưu ý dưỡng hệ hô hấp, da và cổ vai gáy; không khí thoáng sạch và tập thở sâu rất có lợi.",
-  Mộc: "Chú ý giấc ngủ trước 23h để dưỡng gan mật, mắt và giảm căng thẳng thần kinh.",
-  Thủy: "Giữ ấm bàn chân, uống đủ nước và tránh thức khuya kéo dài để bảo vệ thận và lưng dưới.",
-  Hỏa: "Cân bằng nhịp làm việc để dưỡng tim mạch, huyết áp và tránh nóng trong người khi quá tải.",
-  Thổ: "Ăn uống đúng bữa, hạn chế đồ quá lạnh hoặc bỏ bữa để hệ tiêu hóa và dạ dày luôn khỏe.",
-};
-
-const LOVE_CUE_BY_GOD: Record<TenGodGroup, string> = {
-  tai: "Trong tình cảm chuộng sự thực tế, ấm áp và biết chăm lo đời sống chung; hợp người đồng điệu mục tiêu tài chính – gia đình.",
-  quan: "Coi trọng sự tin cậy, bản lĩnh và trách nhiệm; mối quan hệ bền chặt nhất khi cả hai cùng tôn trọng nguyên tắc sống của nhau.",
-  an: "Cần cảm giác an toàn, được lắng nghe và thấu hiểu tinh thần; hợp người điềm đạm, bao dung và biết chia sẻ chiều sâu.",
-  thuc: "Yêu bằng sự lãng mạn, hài hước và những cử chỉ tinh tế; giữ lửa tình yêu bằng các trải nghiệm mới mẻ thay vì khuôn mẫu khô khan.",
-  ty: "Tình cảm bình đẳng như đôi bạn tri kỷ; cần nhường nhịn cái tôi một bước khi bất đồng để hòa khí luôn ấm êm.",
-};
-
 const HAU_VAN_STYLE_BY_GOD: Record<TenGodGroup, string> = {
   tai: "Hậu vận có lộc tài sản tích lũy, dễ hưởng nguồn thu thụ động từ nhà đất, cổ tức hoặc cơ sở kinh doanh đã dựng nền.",
   quan: "Về sau có uy tín và tiếng nói trong gia đình lẫn cộng đồng; hợp vai trò cố vấn, điều phối hoặc quản lý nhẹ nhàng.",
@@ -838,33 +854,12 @@ function evaluateStageTone(
   return "Thuận Hòa";
 }
 
-function describeTenGodLifeCue(tenGod: string): string {
-  switch (tenGod) {
-    case "Chính Quan":
-    case "Thất Sát":
-      return "có duyên với vị thế, trách nhiệm, kỷ luật và cơ hội thăng tiến qua năng lực thật";
-    case "Chính Tài":
-    case "Thiên Tài":
-      return "nhạy bén tài lộc, dễ gặp cơ hội kinh doanh, đầu tư hoặc tích lũy nguồn thu thực tế";
-    case "Thực Thần":
-    case "Thương Quan":
-      return "giàu sức sáng tạo, tư duy độc lập, dễ nổi bật nhờ tài năng chuyên môn hoặc sản phẩm riêng";
-    case "Chính Ấn":
-    case "Thiên Ấn":
-      return "được quý nhân, gia đình hoặc tri thức nâng đỡ; càng học sâu càng mở đường rộng";
-    case "Tỷ Kiên":
-    case "Kiếp Tài":
-      return "tự lực cánh sinh mạnh, nhiều bạn bè đồng hành nhưng cần quản trị rạch ròi tài chính chung";
-    default:
-      return "vận khí đi theo bản lĩnh tự chủ của chính Nhật Chủ";
-  }
-}
-
 export function calculateBaziChart(params: {
   birthDate: string; // YYYY-MM-DD
   birthHour: string; // "00"-"23" or "unknown"
   birthMinute?: string;
   gender: "Nam" | "Nữ";
+  fullName?: string;
 }): BaziAnalysisResult | null {
   const parts = params.birthDate.split("-").map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
@@ -1121,70 +1116,150 @@ export function calculateBaziChart(params: {
     };
   });
 
-  // 7. Tiền Vận, Trung Vận, Hậu Vận
+  // 7. Combinatorial Signatures: 40 Seasonal Images, 60 Day Pillars, 12 Birth Hours, Thần Sát, & Name Resonance
+  const seasonalImage = getSeasonalDayMasterImage(dayStemIdx, monthBranchIdx);
+  const daySexagenaryIdx = getSexagenaryIndex(dayStemIdx, dayBranchIdx);
+  const dayPillarSignature = SIXTY_DAY_PILLARS[daySexagenaryIdx] || SIXTY_DAY_PILLARS[0];
+  const hourSignature = hourPillar ? TWELVE_HOUR_PROFILES[hourPillar.branch.index] : null;
+  const specialPatterns = detectBaziSpecialPatterns({
+    dayStem: dayStemIdx,
+    yearBranch: yearBranchIdx,
+    monthBranch: monthBranchIdx,
+    dayBranch: dayBranchIdx,
+    hourBranch: hourPillar ? hourPillar.branch.index : null,
+  });
+  const nameResonance = analyzeNameBaziResonance(params.fullName, dmElement, dungThan);
+
+  const chartSeed =
+    yearStemIdx * 7 +
+    yearBranchIdx * 13 +
+    monthBranchIdx * 5 +
+    dayStemIdx * 11 +
+    dayBranchIdx * 3 +
+    (hourPillar ? hourPillar.branch.index * 17 : 0) +
+    (params.gender === "Nữ" ? 19 : 0) +
+    (nameResonance ? nameResonance.seedOffset : 0);
+
+  const corePersonality = buildRichCorePersonality({
+    seed: chartSeed,
+    dayMasterName: dayMasterStem.name,
+    dayMasterEl: dmElement,
+    archetype: dayMasterStem.archetype,
+    seasonTitle: seasonalImage.title,
+    strengthStatus,
+    dominantGodLabel: dominantTenGodGroup.split("(")[0].trim(),
+  });
+
+  const dailyHabit = buildRichDailyHabit({
+    seed: chartSeed,
+    dungThan,
+    luckyColors: dungCycle.colors,
+    luckyDirections: dungCycle.directions,
+    workStyleHint,
+  });
+
+  // 8. Tiền Vận, Trung Vận, Hậu Vận — Combinatorial Multi-Voice Synthesis (1M+ distinct paths)
   const tienTone = evaluateStageTone(monthPillar, dungThan, hyThan, kyThan);
   const trungTone = evaluateStageTone(dayPillar, dungThan, hyThan, kyThan);
   const hauTone = evaluateStageTone(hourPillar, dungThan, hyThan, kyThan);
 
-  const monthGodGroup = mapTenGodToGroup(monthPillar.stemTenGod);
+  const hasEarlyClash = specialPatterns.some((p) => p.id.startsWith("lucxung-"));
+  const hasPeach = specialPatterns.some((p) => p.id === "dao-hoa");
+  const hasHorse = specialPatterns.some((p) => p.id === "dich-ma");
+  const hasNobleman = specialPatterns.some((p) => p.id === "thien-at-quy-nhan");
+  const hasWenChang = specialPatterns.some((p) => p.id === "van-xuong");
+  const hasVault = specialPatterns.some((p) => p.id === "tai-kho");
+
+  const tienRich = buildRichTienVanCopy({
+    seed: chartSeed,
+    yearCanChi: yearPillar.canChi,
+    yearNapAm: yearPillar.napAm,
+    yearRootCue: TWELVE_YEAR_ROOTS[yearBranchIdx] || "",
+    monthCanChi: monthPillar.canChi,
+    monthGod: monthPillar.stemTenGod,
+    dayMasterName: dayMasterStem.name,
+    dayMasterEl: dmElement,
+    seasonTitle: seasonalImage.title,
+    seasonImage: seasonalImage.image,
+    topCareer: personalizedCareers[0],
+    secondCareer: personalizedCareers[1],
+    tienTone,
+    hasEarlyClash,
+    hasPeach,
+    hasHorse,
+    hasNobleman,
+    hasWenChang,
+    loveCue: getDetailedLoveCue(monthPillar.stemTenGod, "early"),
+    healthCue: getStageHealthCue(dmElement, "early"),
+  });
+
   const tienVan: LifeStageAnalysis = {
     stageKey: "tienVan",
     label: "Tiền Vận",
     ageRange: "1 – 30 tuổi",
     governingPillars: `Trụ Năm (${yearPillar.canChi}) & Trụ Tháng (${monthPillar.canChi})`,
-    ratingLabel:
-      tienTone === "Vượng Cát"
-        ? "Khởi Đà Sáng"
-        : tienTone === "Rèn Lực"
-          ? "Tự Lập Rèn Chí"
-          : "Tích Lũy Nền Tảng",
-    headline: `Giai đoạn định hình gốc rễ dưới khí ${monthPillar.stemTenGod} (${monthPillar.canChi})`,
-    overview: `Tiền vận chịu ảnh hưởng trực tiếp từ Trụ Năm ${yearPillar.canChi} (${yearPillar.napAm}) và Lệnh Tháng ${monthPillar.canChi} (${seasonSupport}). Đây là chặng đường bạn ${describeTenGodLifeCue(
-      monthPillar.stemTenGod
-    )}. ${
-      tienTone === "Vượng Cát"
-        ? `Nhờ Trụ Tháng mang khí ${monthPillar.stem.element}/${monthPillar.branch.element} chạm Dụng–Hỷ Thần, tuổi trẻ dễ sớm gặp môi trường hợp vía hoặc quý nhân mở đường.`
-        : `Tuổi trẻ có phần tự xoay xở và trải nghiệm nhiều vai trò khác nhau, nhưng chính vốn thực tế trước tuổi 30 lại giúp bạn bật rất chắc về sau.`
-    }`,
-    careerAndWealth: `Khởi sự dễ bén duyên với nhóm việc ${personalizedCareers[0].toLowerCase()}. ${workStyleHint}`,
-    relationshipsAndHealth: `${LOVE_CUE_BY_GOD[monthGodGroup]} ${HEALTH_NOTE_BY_ELEMENT[dmElement]}`,
-    keyAdvice:
-      monthGodGroup === "thuc" || monthGodGroup === "tai"
-        ? `Tận dụng sự nhạy bén tuổi trẻ để thử sức thực tế và tạo sản phẩm/kết quả đo đếm được, nhưng nhớ giữ kỷ luật tích lũy.`
-        : `Ưu tiên rèn 1–2 kỹ năng lõi thật sâu và xây dựng uy tín cá nhân trước tuổi 30; nền móng càng chắc thì trung vận bật càng xa.`,
+    ratingLabel: pickStageRatingLabel("tienVan", tienTone, chartSeed),
+    headline: tienRich.headline,
+    overview: tienRich.overview,
+    careerAndWealth: `${tienRich.career} ${workStyleHint}`,
+    relationshipsAndHealth: tienRich.loveAndHealth,
+    keyAdvice: tienRich.advice,
   };
 
   const dayBranchMainGod = dayPillar.hiddenStemsDetail[0]?.tenGod || "Tỷ Kiên";
-  const dayGodGroup = mapTenGodToGroup(dayBranchMainGod);
+  const trungRich = buildRichTrungVanCopy({
+    seed: chartSeed,
+    dayCanChi: dayPillar.canChi,
+    dayPillarTitle: dayPillarSignature.title,
+    dayPillarEssence: dayPillarSignature.essence,
+    dayPillarSpouse: dayPillarSignature.spouse,
+    dayMasterName: dayMasterStem.name,
+    dayMasterEl: dmElement,
+    strengthStatus,
+    dayBranchMainGod,
+    dungThan,
+    hyThan,
+    secondCareer: personalizedCareers[1],
+    thirdCareer: personalizedCareers[2],
+    hasMidCatVan: daYunCycles.slice(2, 5).some((c) => c.favorability === "Cát Vận"),
+    hasVault,
+    loveCue: getDetailedLoveCue(dayBranchMainGod, "mid"),
+    healthCue: getStageHealthCue(kyThan, "mid"),
+  });
+
   const trungVan: LifeStageAnalysis = {
     stageKey: "trungVan",
     label: "Trung Vận",
     ageRange: "31 – 55 tuổi",
-    governingPillars: `Trụ Ngày (${dayPillar.canChi} · Nhật Chủ ${dayMasterStem.name} ${dmElement})`,
-    ratingLabel:
-      trungTone === "Vượng Cát"
-        ? "Đỉnh Cao Bứt Phá"
-        : trungTone === "Rèn Lực"
-          ? "Bản Lĩnh Chuyển Mình"
-          : "Vững Vàng Tích Sản",
-    headline: `Trụ cột cuộc đời xoay quanh Nhật Chủ ${dayMasterStem.name} ${dmElement} & Cung Phu Thê (${dayBranchMainGod})`,
-    overview: `Trung vận phản chiếu trực tiếp qua Trụ Ngày ${dayPillar.canChi}. Với Nhật Chủ ${dayMasterStem.natureTitle} (${strengthStatus}), từ ngoài 30 tuổi bạn bước vào giai đoạn ${describeTenGodLifeCue(
-      dayBranchMainGod
-    )}. ${
-      daYunCycles.slice(2, 5).some((c) => c.favorability === "Cát Vận")
-        ? `Các Đại Vận trung niên có nhịp Cát Vận chạm Dụng Thần ${dungThan}, tạo thời cơ rõ rệt để nâng tầm thu nhập và vị thế.`
-        : `Giai đoạn này thắng lớn nhờ chiến lược chắc chắn, chọn cộng sự bổ hành ${dungThan} và giữ nhịp phát triển đều đặn.`
-    }`,
-    careerAndWealth: `Từ ngoài 30 tuổi, tài vận mở mạnh nhất khi tập trung sâu vào mảng ${personalizedCareers[1].toLowerCase()} hoặc ${personalizedCareers[2].toLowerCase()} thay vì ôm đồm quá nhiều hướng.`,
-    relationshipsAndHealth: `Cung Phu Thê tọa ${dayPillar.branch.name} (${dayBranchMainGod}): ${LOVE_CUE_BY_GOD[dayGodGroup]} ${HEALTH_NOTE_BY_ELEMENT[kyThan]}`,
-    keyAdvice:
-      strengthStatus === "Thân Vượng"
-        ? `Nội lực trung vận rất mạnh — hãy chuyển năng lượng dư thành tài sản, thương hiệu riêng hoặc vai trò dẫn dắt thay vì để áp lực biến thành nóng vội.`
-        : `Đừng tự gánh mọi việc một mình: kết hợp với cộng sự hợp hành ${dungThan} và tập trung vào đúng thế mạnh lõi sẽ giúp bạn đi rất bền.`,
+    governingPillars: `Trụ Ngày (${dayPillar.canChi} · ${dayPillarSignature.title})`,
+    ratingLabel: pickStageRatingLabel("trungVan", trungTone, chartSeed + 1),
+    headline: trungRich.headline,
+    overview: trungRich.overview,
+    careerAndWealth: trungRich.career,
+    relationshipsAndHealth: trungRich.loveAndHealth,
+    keyAdvice: trungRich.advice,
   };
 
   const hourMainGod = hourPillar ? hourPillar.stemTenGod : "Thực Thần";
   const hourGodGroup = mapTenGodToGroup(hourMainGod);
+  const hauRich = buildRichHauVanCopy({
+    seed: chartSeed,
+    hourCanChi: hourPillar ? hourPillar.canChi : null,
+    hourNapAm: hourPillar ? hourPillar.napAm : null,
+    hourPeriodTitle: hourSignature ? hourSignature.periodTitle : null,
+    hourHiddenTalent: hourSignature ? hourSignature.hiddenTalent : null,
+    hourLateLifeSignature: hourSignature ? hourSignature.lateLifeSignature : null,
+    hourGod: hourMainGod,
+    dungThan,
+    hyThan,
+    fourthCareer: personalizedCareers[3],
+    hauTone,
+    hauStyle: HAU_VAN_STYLE_BY_GOD[hourGodGroup],
+    healthCue: getStageHealthCue(dungThan, "late"),
+    luckyColors: dungCycle.colors,
+    luckyDirections: dungCycle.directions,
+  });
+
   const hauVan: LifeStageAnalysis = {
     stageKey: "hauVan",
     label: "Hậu Vận",
@@ -1192,30 +1267,12 @@ export function calculateBaziChart(params: {
     governingPillars: hourPillar
       ? `Trụ Giờ (${hourPillar.canChi} · ${hourPillar.napAm})`
       : "Chưa nhập giờ sinh (ước lượng theo Dụng Thần & Đại Vận muộn)",
-    ratingLabel:
-      hauTone === "Vượng Cát"
-        ? "Phúc Lộc An Khang"
-        : hauTone === "Rèn Lực"
-          ? "Tĩnh Tâm Thủ Phúc"
-          : "Thanh Nhàn Vững Bền",
-    headline: hourPillar
-      ? `Cửa hậu phúc dưới Trụ Giờ ${hourPillar.canChi} (${hourPillar.stemTenGod})`
-      : `Hậu vận hướng về sự an hòa khi nuôi dưỡng Dụng Thần ${dungThan}`,
-    overview: hourPillar
-      ? `Trụ Giờ ${hourPillar.canChi} (${hourPillar.napAm}) là cung Con Cái và kết quả cuối đời. Khí ${hourMainGod} tại Trụ Giờ cho thấy về hậu vận bạn ${describeTenGodLifeCue(
-          hourMainGod
-        )}. ${
-          hauTone === "Vượng Cát"
-            ? `Vì Trụ Giờ trợ Dụng–Hỷ Thần (${dungThan}/${hyThan}), càng về sau cuộc sống càng thư thái, con cháu hoặc người kế thừa có lộc và hậu vận viên mãn.`
-            : `Hậu vận an yên khi bạn chủ động trao quyền dần, tận hưởng thành quả và sống gần không gian bổ hành ${dungThan}.`
-        }`
-      : `Do bạn chưa chọn giờ sinh cụ thể, phần Hậu Vận đang được ước lượng từ Dụng Thần ${dungThan} và các Đại Vận sau tuổi 55. Hãy chọn đúng khung giờ sinh (12 canh giờ Tý–Hợi) để mở khóa chính xác Trụ Giờ.`,
-    careerAndWealth: `${HAU_VAN_STYLE_BY_GOD[hourGodGroup]} Mảng ${personalizedCareers[3].toLowerCase()} cũng là hướng nhẹ nhàng, phù hợp nếu muốn duy trì công việc tuổi trung – cao niên.`,
-    relationshipsAndHealth: `${HEALTH_NOTE_BY_ELEMENT[dungThan]} Không gian sống ưu tiên hướng ${dungCycle.directions.toLowerCase()} với sắc ${dungCycle.colors.toLowerCase()} để dưỡng thân tâm.`,
-    keyAdvice:
-      hauTone === "Vượng Cát"
-        ? `Càng về sau càng có lộc hậu phúc — giữ thói quen sẻ chia, truyền kinh nghiệm và tận hưởng niềm vui bên gia đình sẽ giúp tuổi già trọn vẹn.`
-        : `Chủ động chuẩn bị quỹ an dưỡng và nhịp sống lành mạnh từ tuổi 45–50; biết buông bớt lo toan chuyện nhỏ thì hậu vận tự khắc nhẹ nhàng.`,
+    ratingLabel: pickStageRatingLabel("hauVan", hauTone, chartSeed + 2),
+    headline: hauRich.headline,
+    overview: hauRich.overview,
+    careerAndWealth: hauRich.career,
+    relationshipsAndHealth: hauRich.loveAndHealth,
+    keyAdvice: hauRich.advice,
   };
 
   const whyHourMatters = hasExactHour
@@ -1265,7 +1322,7 @@ export function calculateBaziChart(params: {
       supportRatio,
       seasonSupport,
       dominantTenGodGroup,
-      corePersonality: dayMasterStem.archetype,
+      corePersonality,
       whyHourMatters,
     },
     elementDistribution,
@@ -1280,7 +1337,7 @@ export function calculateBaziChart(params: {
       luckyDirections: dungCycle.directions,
       luckyMaterials: dungCycle.material,
       careerSuggestions: personalizedCareers,
-      dailyHabit: `${workStyleHint} Không gian hợp hướng ${dungCycle.directions}, điểm sắc ${dungCycle.colors.toLowerCase()} giúp kích hoạt Dụng Thần ${dungThan}.`,
+      dailyHabit,
     },
     kuaInfo,
     lifeStages: {
@@ -1290,8 +1347,13 @@ export function calculateBaziChart(params: {
     },
     daYunDirection,
     daYunCycles,
+    seasonalImage,
+    dayPillarSignature,
+    hourSignature,
+    specialPatterns,
+    nameResonance,
     aiSummaryNote: `Bát Tự ${yearPillar.canChi} · ${monthPillar.canChi} · ${dayPillar.canChi}${
       hourPillar ? ` · ${hourPillar.canChi}` : ""
-    } | Nhật Chủ ${dayMasterStem.name} ${dmElement} (${strengthStatus}) | Bản Mệnh ${napAmObj.name} | Dụng Thần ${dungThan}`,
+    } | "${seasonalImage.title}" · Nhật Trụ ${dayPillarSignature.title} | Nhật Chủ ${dayMasterStem.name} ${dmElement} (${strengthStatus}) | Dụng Thần ${dungThan}`,
   };
 }

@@ -39,6 +39,13 @@ const ELEMENT_BAR_STYLES: Record<ElementName, string> = {
   Thổ: "bg-amber-400",
 };
 
+const PATTERN_TONE_STYLES: Record<"gold" | "emerald" | "sky" | "rose", string> = {
+  gold: "bg-[#C8A25A]/15 text-[#E8C988] border-[#C8A25A]/35",
+  emerald: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
+  sky: "bg-sky-500/15 text-sky-300 border-sky-400/30",
+  rose: "bg-rose-500/15 text-rose-300 border-rose-400/30",
+};
+
 interface BaziStudioProps {
   profile: UserBirthProfile;
   onOpenProfileModal: () => void;
@@ -67,8 +74,9 @@ export default function BaziStudio({
       birthHour: profile.birthHour,
       birthMinute: profile.birthMinute,
       gender: profile.gender,
+      fullName: profile.fullName,
     });
-  }, [profile.birthDate, profile.birthHour, profile.birthMinute, profile.gender]);
+  }, [profile.birthDate, profile.birthHour, profile.birthMinute, profile.gender, profile.fullName]);
 
   const currentAge = useMemo(() => {
     const birthYear = Number(profile.birthDate.split("-")[0]);
@@ -242,10 +250,74 @@ export default function BaziStudio({
                   </div>
                 </div>
 
-                <p className="text-sm text-[#D7DDE8] leading-relaxed pt-4 border-t border-white/10">
-                  <strong className="text-[#F3EFE6]">{chart.dayMaster.stem.natureTitle}:</strong>{" "}
-                  {chart.dayMaster.corePersonality}
-                </p>
+                <div className="pt-4 border-t border-white/10 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-2.5 py-1 rounded-full bg-[#C8A25A]/15 border border-[#C8A25A]/35 text-[11px] font-semibold text-[#E8C988]">
+                      Khí Tượng Mùa {chart.seasonalImage.season}: {chart.seasonalImage.title}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-[#D7DDE8]">
+                      Nhật Trụ {chart.pillars.day.canChi}: {chart.dayPillarSignature.title}
+                    </span>
+                  </div>
+                  <p className="text-sm text-[#D7DDE8] leading-relaxed">
+                    {chart.dayMaster.corePersonality}
+                  </p>
+                </div>
+
+                {/* Unique Stars & Patterns (Thần Sát & Hợp/Xung) */}
+                {chart.specialPatterns.length > 0 && (
+                  <div className="pt-4 border-t border-white/10 space-y-2.5">
+                    <p className="text-xs font-semibold text-[#C8A25A]">
+                      Sao Đặc Trưng &amp; Cách Cục Riêng Trong Lá Số ({chart.specialPatterns.length})
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {chart.specialPatterns.map((pat) => (
+                        <div
+                          key={pat.id}
+                          className="p-3 rounded-xl bg-[#0B0E14]/80 border border-white/10 space-y-1.5"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${PATTERN_TONE_STYLES[pat.tone]}`}
+                            >
+                              {pat.badge}
+                            </span>
+                            <span className="text-xs font-semibold text-[#F3EFE6]">
+                              {pat.title}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#A9B2C2] leading-relaxed">{pat.meaning}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Name + Birth Hour Personal Resonance */}
+                {(chart.nameResonance || chart.hourSignature) && (
+                  <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {chart.nameResonance && (
+                      <div className="p-3.5 rounded-xl bg-[#0B0E14]/70 border border-white/10 space-y-1">
+                        <p className="text-[11px] font-semibold text-[#C8A25A]">
+                          Cộng Hưởng Họ Tên · {chart.nameResonance.harmonyLabel}
+                        </p>
+                        <p className="text-xs text-[#D7DDE8] leading-relaxed">
+                          {chart.nameResonance.summary}
+                        </p>
+                      </div>
+                    )}
+                    {chart.hourSignature && (
+                      <div className="p-3.5 rounded-xl bg-[#0B0E14]/70 border border-white/10 space-y-1">
+                        <p className="text-[11px] font-semibold text-sky-300">
+                          Dấu Ấn {chart.hourSignature.periodTitle}
+                        </p>
+                        <p className="text-xs text-[#D7DDE8] leading-relaxed">
+                          {chart.hourSignature.energyPeak}. {chart.hourSignature.hiddenTalent}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {!chart.inputSummary.hasExactHour && (
                   <div className="p-3.5 rounded-xl bg-[#0B0E14] border border-[#C8A25A]/30 flex items-start gap-2.5 text-xs text-[#A9B2C2]">

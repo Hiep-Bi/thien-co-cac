@@ -44,6 +44,7 @@ export function buildAdvisorContext(profile: UserBirthProfile): AdvisorContext {
     birthHour: profile.birthHour,
     birthMinute: profile.birthMinute,
     gender: profile.gender,
+    fullName: profile.fullName,
   });
   const num =
     profile.fullName.trim() && profile.birthDate
@@ -78,7 +79,9 @@ function buildContextPrompt(ctx: AdvisorContext): string {
         bazi.pillars.hour ? ` · Giờ ${bazi.pillars.hour.canChi}` : ""
       }`,
       `Mệnh Nạp Âm: ${bazi.napAmYear.name} (${bazi.napAmYear.element})`,
-      `Nhật Chủ: ${bazi.dayMaster.stem.name} ${bazi.dayMaster.stem.element} (${bazi.dayMaster.strengthStatus})`,
+      `Nhật Chủ: ${bazi.dayMaster.stem.name} ${bazi.dayMaster.stem.element} (${bazi.dayMaster.strengthStatus}) · Khí tượng: ${bazi.seasonalImage.title} · Nhật Trụ: ${bazi.dayPillarSignature.title}`,
+      `Sao đặc trưng: ${bazi.specialPatterns.map((p) => p.badge).join(", ")}`,
+      bazi.nameResonance ? `Cộng hưởng họ tên: ${bazi.nameResonance.harmonyLabel}` : "",
       `Dụng Thần: ${bazi.usefulGod.dungThan}, Hỷ Thần: ${bazi.usefulGod.hyThan}`,
       `Nghề hợp: ${bazi.usefulGod.careerSuggestions.slice(0, 2).join("; ")}`,
       `Màu hợp: ${bazi.usefulGod.luckyColors}; Hướng hợp: ${bazi.usefulGod.luckyDirections}`
@@ -300,13 +303,15 @@ function synthesizeLocalAdvisorAnswer(question: string, ctx: AdvisorContext): st
     return [
       `Giải thích thật dễ hiểu về mệnh của **${name}**:`,
       `• **Mệnh năm sinh (Nạp Âm):** **${bazi.napAmYear.name}** (hành ${bazi.napAmYear.element} · năm ${bazi.pillars.year.canChi}).`,
-      `• **Nhật Chủ (Mệnh thật Bát Tự):** **${dm.name} ${dm.element}** (${dm.yinYang} · ${bazi.dayMaster.strengthStatus}). ${
-        bazi.inputSummary.hasExactHour
-          ? `Đã tính đủ cả 8 chữ theo giờ sinh (${bazi.inputSummary.timeLabel}).`
-          : "Bạn có thể thêm giờ sinh trong hồ sơ để chốt chuẩn cả Trụ Giờ & Hậu Vận."
-      }`,
+      `• **Nhật Chủ (Mệnh thật Bát Tự):** **${dm.name} ${dm.element}** (${dm.yinYang} · ${bazi.dayMaster.strengthStatus}) — khí tượng **"${bazi.seasonalImage.title}"**, Nhật Trụ **${bazi.dayPillarSignature.title}**.`,
+      `• **Sao đặc trưng trong lá số:** ${bazi.specialPatterns.map((p) => `**${p.badge}**`).join(" · ")}.`,
+      bazi.nameResonance
+        ? `• **Cộng hưởng tên "${bazi.nameResonance.fullName}":** ${bazi.nameResonance.harmonyLabel} — ${bazi.nameResonance.summary}`
+        : "",
       `• **Hành cần bổ sung nhất (Dụng Thần):** **${dung}** (Hỷ Thần: **${hy}**). Màu hợp: **${bazi.usefulGod.luckyColors}** · Hướng tốt: **${bazi.usefulGod.luckyDirections}**.`,
-    ].join("\n");
+    ]
+      .filter(Boolean)
+      .join("\n");
   }
 
   // 10. Tiền / Trung / Hậu vận / Đại vận
