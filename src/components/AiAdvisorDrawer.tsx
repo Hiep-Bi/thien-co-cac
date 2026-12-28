@@ -72,14 +72,34 @@ export default function AiAdvisorDrawer({
   onClose,
 }: AiAdvisorDrawerProps) {
   const ctx = buildAdvisorContext(profile);
+  const buildWelcomeText = (name: string) =>
+    `Chào **${name.trim() || "bạn"}**! Bạn có thể hỏi về **mệnh, nghề hợp, hợp tuổi (vd: sinh năm 1999), mua xe/chọn màu, số may mắn, từng năm 2026–2030, tình duyên, sức khỏe**… hoặc bấm biểu tượng ⚙️ để bật **LLM mã nguồn mở Qwen2.5 miễn phí** chạy ngay trên trình duyệt!`;
+
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
       role: "assistant",
       engineLabel: "Cố Vấn Thiên Cơ AI",
-      text: `Chào **${profile.fullName.trim() || "bạn"}**! Bạn có thể hỏi về **mệnh, nghề hợp, hợp tuổi (vd: sinh năm 1999), mua xe/chọn màu, số may mắn, từng năm 2026–2030, tình duyên, sức khỏe**… hoặc bấm biểu tượng ⚙️ để bật **LLM mã nguồn mở Qwen2.5 miễn phí** chạy ngay trên trình duyệt!`,
+      text: buildWelcomeText(profile.fullName),
     },
   ]);
+
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === "welcome" ? { ...m, text: buildWelcomeText(profile.fullName) } : m
+      )
+    );
+  }, [profile.fullName]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [showSettings, setShowSettings] = useState(false);

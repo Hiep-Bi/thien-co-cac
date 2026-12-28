@@ -637,8 +637,8 @@ export default function BaziStudio({
                           : "bg-[#131722] border-white/10"
                       }`}
                     >
-                      <div className="flex items-center gap-4 shrink-0">
-                        <div className="w-24">
+                      <div className="flex items-start gap-4 flex-1 min-w-0">
+                        <div className="w-24 shrink-0">
                           <p className="text-xs font-mono font-semibold text-[#C8A25A] tabular-nums">
                             {cycle.startAge}–{cycle.endAge} tuổi
                           </p>
@@ -646,8 +646,8 @@ export default function BaziStudio({
                             {cycle.startYear}–{cycle.endYear}
                           </p>
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="text-base font-serif font-semibold text-[#F3EFE6]">
                               {cycle.canChi}
                             </span>
@@ -658,7 +658,9 @@ export default function BaziStudio({
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-[#A9B2C2] mt-0.5">{cycle.theme}</p>
+                          <p className="text-xs text-[#A9B2C2] mt-0.5 leading-relaxed break-words">
+                            {cycle.theme}
+                          </p>
                         </div>
                       </div>
 
