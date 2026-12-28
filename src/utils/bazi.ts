@@ -1021,7 +1021,7 @@ export function calculateBaziChart(params: {
     seed: chartSeed,
   });
 
-  const curatedLuckyColors = buildCuratedLuckyColors(dungThan, seasonalImage.season);
+  const curatedLuckyColors = buildCuratedLuckyColors(dungThan, seasonalImage.season, hyThan, chartSeed);
   const authenticKuaDirections = buildAuthenticKuaDirections(kuaInfo.trigram, dungThan);
   dungThanReason = buildRichUsefulGodReason({
     seed: chartSeed,

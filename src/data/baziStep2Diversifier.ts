@@ -362,27 +362,34 @@ export function buildPersonalizedCareerSet(params: {
   const bullet1 = pair[seed % 2];
   const bullet2 = SEASONAL_EXECUTION_CAREERS[dayStemIdx]?.[season] || pair[(seed + 1) % 2];
 
-  // Bullet 3 from Special Pattern (most distinctive one) or Birth Hour
+  // Bullet 3: ALWAYS reflect the user's exact 12-Hour Birth Branch when known (guaranteed 12/12 differentiation!),
+  // otherwise use their most distinctive Special Pattern
   const nonGenericPattern = specialPatterns.find((p) => PATTERN_CAREER_TRACKS[p.id]);
   const bullet3 =
-    hourBranchIdx !== null && seed % 2 === 1
+    hourBranchIdx !== null
       ? HOUR_CAREER_TRACKS[hourBranchIdx]
       : nonGenericPattern
         ? PATTERN_CAREER_TRACKS[nonGenericPattern.id]
-        : hourBranchIdx !== null
-          ? HOUR_CAREER_TRACKS[hourBranchIdx]
-          : pair[(seed + 1) % 2];
+        : pair[(seed + 1) % 2];
 
-  // Bullet 4 from Name Resonance or Birth Hour / alternate primary track
-  const bullet4 = nameResonance
-    ? NAME_NUM_CAREER_HINTS[nameResonance.resonanceNumber] || pair[(seed + 1) % 2]
-    : hourBranchIdx !== null
-      ? HOUR_CAREER_TRACKS[hourBranchIdx]
-      : pair[(seed + 1) % 2];
+  // Bullet 4: combine Name Resonance or Special Pattern so BOTH Name and Pattern visibly shape the 4th track
+  const bullet4 =
+    nameResonance && (seed % 2 === 0 || !nonGenericPattern)
+      ? NAME_NUM_CAREER_HINTS[nameResonance.resonanceNumber] || pair[(seed + 1) % 2]
+      : nonGenericPattern
+        ? PATTERN_CAREER_TRACKS[nonGenericPattern.id]
+        : pair[(seed + 1) % 2];
 
   // Guarantee 4 distinct entries
   const result: string[] = [];
-  for (const item of [bullet1, bullet2, bullet3, bullet4, pair[(seed + 1) % 2]]) {
+  for (const item of [
+    bullet1,
+    bullet2,
+    bullet3,
+    bullet4,
+    nonGenericPattern ? PATTERN_CAREER_TRACKS[nonGenericPattern.id] : "",
+    pair[(seed + 1) % 2],
+  ]) {
     if (item && !result.includes(item)) {
       result.push(item);
     }
@@ -471,8 +478,25 @@ const CURATED_COLOR_PALETTES: Record<ElementName, Record<BirthSeason, string>> =
   },
 };
 
-export function buildCuratedLuckyColors(dungThan: ElementName, season: BirthSeason): string {
-  return CURATED_COLOR_PALETTES[dungThan]?.[season] || CURATED_COLOR_PALETTES[dungThan].Xuân;
+const HY_THAN_ACCENT_TONES: Record<ElementName, string[]> = {
+  Kim: ["điểm ánh bạc", "phối ghi sáng"],
+  Mộc: ["điểm xanh ngọc", "phối sắc gỗ tự nhiên"],
+  Thủy: ["điểm xanh navy", "phối đen tuyền tinh gọn"],
+  Hỏa: ["điểm cam ấm", "phối hồng san hô"],
+  Thổ: ["điểm nâu caramel", "phối vàng cát ấm"],
+};
+
+export function buildCuratedLuckyColors(
+  dungThan: ElementName,
+  season: BirthSeason,
+  hyThan?: ElementName,
+  seed = 0
+): string {
+  const base = CURATED_COLOR_PALETTES[dungThan]?.[season] || CURATED_COLOR_PALETTES[dungThan].Xuân;
+  if (!hyThan || hyThan === dungThan) return base;
+  const accents = HY_THAN_ACCENT_TONES[hyThan];
+  const accent = accents[seed % accents.length];
+  return `${base} (${accent} trợ Hỷ Thần ${hyThan})`;
 }
 
 // ============================================================================

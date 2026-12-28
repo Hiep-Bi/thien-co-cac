@@ -247,8 +247,9 @@ export default function DailyFortuneStudio({
       birthHour: profile.birthHour,
       birthMinute: profile.birthMinute,
       gender: profile.gender,
+      fullName: profile.fullName,
     });
-  }, [profile.birthDate, profile.birthHour, profile.birthMinute, profile.gender]);
+  }, [profile.birthDate, profile.birthHour, profile.birthMinute, profile.gender, profile.fullName]);
 
   const triggerShakeAndDrop = (nextSlip: Omit<ActiveFortuneSlip, "stickNumber">) => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
